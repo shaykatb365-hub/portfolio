@@ -166,3 +166,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&certsOverlay&&certs
 (function(){const nav=document.getElementById('siteNav');if(!nav)return;let lastY=scrollY;
 addEventListener('scroll',()=>{const y=scrollY;if(innerWidth>600){nav.classList.remove('nav-hide');lastY=y;return}
 if(Math.abs(y-lastY)<6)return;nav.classList.toggle('nav-hide',y>lastY&&y>80);lastY=y},{passive:true})})();
+// Phones: while the first screen is in view, lift the quick-action buttons above the toolkit strip.
+(function(){const set=()=>document.body.classList.toggle('at-top',scrollY<60);set();addEventListener('scroll',set,{passive:true})})();

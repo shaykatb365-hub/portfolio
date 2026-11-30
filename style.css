@@ -756,3 +756,10 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 @media (max-width:600px){.career-map{height:200px}}
 @media (max-width:600px) and (max-height:760px){.career-map{height:170px}.cc-text{-webkit-line-clamp:3}.career-card{padding-top:16px;padding-bottom:16px}}
 @media (max-height:820px) and (min-width:601px){.career-map{height:200px}.career-sticky .career-head .eyebrow{display:none}}
+/* Phones v5: intro sits a little lower; hero leaves room so the toolkit strip shows at the
+   bottom of the first screen. While at the top, the quick-action buttons lift above it. */
+@media (max-width:600px){
+  .hero{min-height:calc(100svh - 50px);padding-top:122px;padding-bottom:12px}
+  body.at-top .m-fabs{transform:translateY(-54px)}
+}
+@media (max-width:600px) and (max-height:700px){.hero{padding-top:100px}}
