@@ -53,6 +53,8 @@
     steps.forEach((el,i)=>{const top=base-minH-i*rise;el.style.left=(pad+i*dx)+'px';el.style.width=(dx+1)+'px';el.style.top=top+'px';el.style.height=(base-top)+'px'});
     Object.values(balls).forEach(b=>{b.style.width=b.style.height=2*r+'px';b.style.margin=`${-r}px 0 0 ${-r}px`});
     Object.values(shadows).forEach(sh=>{sh.style.width=2.2*r+'px';sh.style.marginLeft=-1.1*r+'px'});
+    // Keep the whole pinned block (headline, legend, staircase, card) centred on screen.
+    if(pin){const st=pin.firstElementChild;st.style.top=phone?'14px':'96px'}
     if(pin)pin.style.height=`calc(${N*(phone?62:55)}vh + ${pin.firstElementChild.offsetHeight}px)`;
     update(true);
   }
