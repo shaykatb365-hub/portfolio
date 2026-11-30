@@ -162,3 +162,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&certsOverlay&&certs
   document.addEventListener('click',e=>{if(fab.classList.contains('open')&&!fab.contains(e.target))setOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fab.classList.contains('open')){setOpen(false);toggle.focus()}});
 })();
+// Phones: hide the header while scrolling down, bring it back on the way up.
+(function(){const nav=document.getElementById('siteNav');if(!nav)return;let lastY=scrollY;
+addEventListener('scroll',()=>{const y=scrollY;if(innerWidth>600){nav.classList.remove('nav-hide');lastY=y;return}
+if(Math.abs(y-lastY)<6)return;nav.classList.toggle('nav-hide',y>lastY&&y>80);lastY=y},{passive:true})})();
