@@ -316,3 +316,5 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
   .hero h1{margin-bottom:16px}
   .hero-copy .eyebrow{margin-bottom:14px}
 }
+/* Header is always visible (previously it only appeared after scrolling) */
+.nav{transform:none;opacity:1}
