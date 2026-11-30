@@ -81,7 +81,7 @@
       <div class="cc-nav"><button type="button" data-step="-1" aria-label="Previous stop" ${active===0?'disabled':''}>←</button><span>${active+1} / ${STOPS.length}</span><button type="button" data-step="1" aria-label="Next stop" ${active===STOPS.length-1?'disabled':''}>→</button></div>`;
     place(true);
   }
-  function select(i,focus){active=Math.max(0,Math.min(STOPS.length-1,i));render();if(focus)btns[active].focus({preventScroll:true});if(window.pfTrack)window.pfTrack('career_stop',{detail:STOPS[active].id})}
+  function select(i,focus){active=Math.max(0,Math.min(STOPS.length-1,i));render();if(focus)btns[active].focus({preventScroll:true})}
 
   map.addEventListener('click',e=>{const b=e.target.closest('.cm-stop');if(b)select(+b.dataset.i)});
   map.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();select(active+1,true)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();select(active-1,true)}});
