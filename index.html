@@ -215,7 +215,7 @@
       </div>
       </div>
 
-      <form class="contact-form" id="contactForm" name="contact" method="POST" action="/?sent=1" data-netlify="true" netlify-honeypot="bot-field">
+      <form class="contact-form" id="contactForm" name="contact" method="POST" action="/?sent=1" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="contact">
         <input type="hidden" name="ref" id="contactRef" value="">
         <p class="contact-form-hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -237,6 +237,10 @@
             </select>
           </label>
           <label class="contact-form-wide"><span>Message</span><textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+          <label class="contact-form-wide contact-file"><span>Attachment <small>(optional · brief, JD or reference, up to 8 MB)</small></span>
+            <input type="file" name="attachment" id="contactFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.key,.png,.jpg,.jpeg,.webp,.gif,.zip,.txt">
+            <span class="contact-file-box"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg><b id="contactFileName">Attach a file</b><em id="contactFileClear" hidden>Remove</em></span>
+          </label>
         </div>
         <div class="contact-form-foot">
           <button type="submit" class="contact-form-send" id="contactSend">Send message</button>
