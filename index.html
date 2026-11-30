@@ -118,6 +118,18 @@
       <div class="project-grid" id="projectGrid"></div>
     </section>
 
+    <section class="reel" id="reel" aria-labelledby="reelTitle">
+      <div class="reel-head">
+        <div><p class="eyebrow">THE FULL ARCHIVE · <span id="reelCount"></span> PROJECTS</p><h3 id="reelTitle">Everything I've made, <span>in motion.</span></h3></div>
+        <div class="reel-actions">
+          <button type="button" class="reel-btn" id="reelToggle" aria-pressed="false"><span>Pause</span></button>
+          <button type="button" class="reel-btn reel-btn-primary" id="reelAll">See them all</button>
+        </div>
+      </div>
+      <div class="reel-row"><div class="reel-track"></div></div>
+      <div class="reel-row reel-row-reverse"><div class="reel-track"></div></div>
+    </section>
+
 
     <section class="about reveal-section" id="about">
       <div class="section-intro">
@@ -343,6 +355,7 @@
 </div>
 
 <script src="script.js"></script>
+<script src="showcase.js"></script>
 <script src="analytics.js"></script>
 <script src="track.js"></script>
 <script src="contact.js"></script>
