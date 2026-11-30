@@ -723,3 +723,11 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .cs-like.pop svg{animation:likePop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
 @media (max-width:600px){#caseIntro .case-stats{display:flex;margin:0 0 14px}}
+/* Phones v4: hero fills the screen. Intro at the top, the avatar stage sits low with
+   room around it, and the toolkit strip starts below the fold instead of squeezing in. */
+@media (max-width:600px){
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:96px;padding-bottom:28px}
+  .hero-copy{flex:none}
+  .hero-stage{flex:1 1 auto;height:auto;min-height:min(56svh,430px);max-height:500px;margin-top:72px}
+}
+@media (max-width:600px) and (max-height:700px){.hero{padding-top:84px}.hero-stage{min-height:min(46svh,340px);margin-top:66px}}
