@@ -297,3 +297,22 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 @media(max-width:1180px){.hero-fan{--cw:170px;--ch:262px;--step:14deg}.fan-top strong{font-size:13.5px}}
 @media(max-width:900px){.hero-fan{--cw:132px;--ch:204px;--step:15deg;top:46%}.fan-face{border-radius:16px}.fan-top{padding:9px 10px 22px}.fan-top strong{font-size:11.5px}.fan-top em{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.fan-card{transition:none}}
+/* Phones: three cards, tucked behind the avatar's upper body, fading out above the feet */
+@media(max-width:600px){
+  .hero{padding-top:86px;padding-bottom:40px}
+  .hero-links{margin-top:22px}
+  .hero-stage{height:min(46svh,380px);min-height:300px;margin-top:4px}
+  .hero-fan{--cw:118px;--ch:176px;--step:19deg;top:40%}
+  .fan-card{transform-origin:50% 190%}
+  .fan-face{border-radius:14px;-webkit-mask-image:linear-gradient(to bottom,#000 40%,transparent 92%);mask-image:linear-gradient(to bottom,#000 40%,transparent 92%)}
+  .fan-face img{filter:brightness(.6) saturate(.85)}
+  .fan-top{padding:8px 9px 18px;gap:5px}.fan-top strong{font-size:11px}.fan-top em{font-size:6.5px;padding:3px 5px}
+  .hero-floor{bottom:15%;width:70%;height:50px}
+}
+/* Phones: header always visible, hero content starts right under it */
+@media(max-width:600px){
+  .nav{transform:none;opacity:1;background:rgba(13,13,13,.86)}
+  .hero{align-content:start;padding-top:96px;min-height:auto}
+  .hero h1{margin-bottom:16px}
+  .hero-copy .eyebrow{margin-bottom:14px}
+}

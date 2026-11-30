@@ -54,7 +54,7 @@
   if(!fan||typeof projects==='undefined')return;
   const short={uiux:'UI / UX',brand:'Branding',packaging:'Packaging',social:'Marketing'};
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const n=projects.length,SPAN=2; // cards shown each side of the centre
+  const n=projects.length,small=matchMedia('(max-width:600px)');let SPAN=small.matches?1:2; // cards shown each side of the centre
   fan.innerHTML=projects.map(p=>`<button type="button" class="fan-card fan-${p.cat}" tabindex="-1" data-id="${esc(p.id)}" aria-label="${esc(p.title)}"><span class="fan-face"><img src="${esc(p.img)}" alt="" decoding="async" loading="lazy"><span class="fan-top"><em>${short[p.cat]||''}</em><strong>${esc(p.title.split(/\s[—–-]\s/)[0])}</strong></span></span></button>`).join('');
   const cards=[...fan.children];let offset=0,hover=false,visible=true;
   function layout(){
@@ -66,6 +66,7 @@
     });
   }
   layout();
+  small.addEventListener&&small.addEventListener('change',()=>{SPAN=small.matches?1:2;layout()});
   // Cards only load their images once the hero is ready, so they never slow the first paint.
   fan.addEventListener('mouseover',e=>{if(e.target.closest('.fan-card'))hover=true});
   fan.addEventListener('mouseout',e=>{if(!e.relatedTarget||!fan.contains(e.relatedTarget))hover=false});
