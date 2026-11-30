@@ -8,14 +8,16 @@
 
   // The form lives in an overlay. "Let's talk", the Contact nav link and the
   // "Write a message" button all open it, on desktop and mobile.
-  const overlay=document.getElementById('contactOverlay');let lastFocus=null;
-  function open(){if(!overlay)return;lastFocus=document.activeElement;overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.classList.add('lock');
+  const overlay=document.getElementById('contactOverlay'),slot=document.getElementById('contactSlot'),home=document.createComment('contact-form-home');let lastFocus=null;
+  // One form: it sits open in the Contact section and moves into the overlay while that is open.
+  form.parentNode.insertBefore(home,form);
+  function open(){if(!overlay)return;lastFocus=document.activeElement;if(slot)slot.appendChild(form);overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.classList.add('lock');
     if(matchMedia('(hover:hover) and (pointer:fine)').matches)setTimeout(()=>{const f=form.querySelector('input[name=name]');if(f)f.focus({preventScroll:true})},260)}
-  function close(){if(!overlay||!overlay.classList.contains('open'))return;overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
+  function close(){if(!overlay||!overlay.classList.contains('open'))return;overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');setTimeout(()=>{if(!overlay.classList.contains('open'))home.parentNode.insertBefore(form,home)},320);
     if(!document.querySelector('.case-overlay.open,.resume-overlay.open'))document.body.classList.remove('lock');if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
   window.pfOpenContact=open;
   document.addEventListener('click',e=>{
-    const t=e.target.closest('[data-contact-open],a[href="#contact"]');
+    const t=e.target.closest('[data-contact-open],a[href="#contact"]');if(t&&overlay&&overlay.contains(t))return;
     if(t){e.preventDefault();open();return}
     if(e.target.closest('[data-contact-close]'))close();
   });
@@ -38,3 +40,5 @@
     }finally{btn.disabled=false}
   });
 })();
+// Phone quick-action buttons forward to the existing resume / certificate triggers.
+document.addEventListener('click',e=>{const b=e.target.closest('.m-fab[data-proxy]');if(b){const t=document.getElementById(b.dataset.proxy);if(t)t.click()}});

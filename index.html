@@ -45,9 +45,8 @@
   <main id="top">
     <section class="hero" id="hero">
       <div class="hero-copy">
-        <p class="eyebrow">UI/UX · PRODUCT DESIGN · VISUAL DESIGN</p>
         <h1>Hi, I'm <span>Shaykat.</span></h1>
-        <p class="hero-role">A UI/UX &amp; Product Designer with a background in visual design, branding &amp; graphic design.</p>
+        <p class="hero-role">A <strong>UI/UX &amp; Product Designer</strong> with a background in visual design, branding &amp; graphic design.</p>
         <div class="hero-links">
           <button class="text-btn" id="exploreButton">Show more <span>↓</span></button>
         </div>
@@ -245,10 +244,26 @@
       </div>
     </section>
 
+    <section class="career reveal-section" id="career" aria-labelledby="careerTitle">
+      <div class="career-head">
+        <div>
+          <p class="eyebrow">03 / CAREER MAP</p>
+          <h2 id="careerTitle">Two lines,<br><span>one designer.</span></h2>
+        </div>
+        <div class="career-legend" aria-hidden="true">
+          <span><i class="lg-visual"></i>Brand &amp; visual design</span>
+          <span><i class="lg-product"></i>Product &amp; UX design</span>
+        </div>
+      </div>
+      <p class="career-hint">Tap a stop to see what happened there.</p>
+      <div class="career-map" id="careerMap"></div>
+      <div class="career-card" id="careerCard" aria-live="polite"></div>
+    </section>
+
     <section class="contact reveal-section" id="contact">
       <div class="contact-layout">
       <div class="contact-side">
-      <p class="eyebrow">03 / SAY HELLO</p>
+      <p class="eyebrow">04 / SAY HELLO</p>
       <h2>Have a project<br>in mind? <span>Let's talk.</span></h2>
       <p class="contact-lede">Tell me a little about the role or project. The form lands straight in my inbox, or reach me directly below.</p>
       <div class="contact-row">
@@ -262,12 +277,34 @@
       </div>
       </div>
 
-      <div class="contact-cta">
-        <p class="eyebrow">SEND A MESSAGE</p>
-        <h3>Tell me about the role or project.</h3>
-        <p>A short form that lands straight in my inbox. I usually reply within a day.</p>
-        <button type="button" class="contact-open" data-contact-open aria-haspopup="dialog">Write a message <span aria-hidden="true">→</span></button>
-      </div>
+      <form class="contact-form" id="contactForm" name="contact" method="POST" action="/?sent=1" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="contact">
+        <input type="hidden" name="ref" id="contactRef" value="">
+        <p class="contact-form-hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <div class="contact-form-head">
+          <p class="eyebrow">SEND A MESSAGE</p>
+          <p class="contact-form-note">I usually reply within a day.</p>
+        </div>
+        <div class="contact-form-grid">
+          <label><span>Name</span><input name="name" autocomplete="name" required maxlength="120"></label>
+          <label><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
+          <label><span>Company <small>(optional)</small></span><input name="company" autocomplete="organization" maxlength="120" placeholder="Optional"></label>
+          <label><span>What's it about? <small>(optional)</small></span>
+            <select name="topic">
+              <option value="">Choose one</option>
+              <option>Full-time role</option>
+              <option>Freelance project</option>
+              <option>Collaboration</option>
+              <option>Just saying hi</option>
+            </select>
+          </label>
+          <label class="contact-form-wide"><span>Message</span><textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+        </div>
+        <div class="contact-form-foot">
+          <button type="submit" class="contact-form-send" id="contactSend">Send message</button>
+          <p class="contact-form-status" id="contactStatus" role="status" aria-live="polite"></p>
+        </div>
+      </form>
       </div>
     </section>
   </main>
@@ -282,30 +319,7 @@
       <h2 id="contactOverlayTitle">Let's <span>talk.</span></h2>
       <p>I usually reply within a day. Or email <a href="mailto:shaikatb365@gmail.com">shaikatb365@gmail.com</a></p>
     </div>
-  <form class="contact-form" id="contactForm" name="contact" method="POST" action="/?sent=1" data-netlify="true" netlify-honeypot="bot-field">
-    <input type="hidden" name="form-name" value="contact">
-    <input type="hidden" name="ref" id="contactRef" value="">
-    <p class="contact-form-hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-    <div class="contact-form-grid">
-      <label><span>Name</span><input name="name" autocomplete="name" required maxlength="120"></label>
-      <label><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="160"></label>
-      <label><span>Company <small>(optional)</small></span><input name="company" autocomplete="organization" maxlength="120" placeholder="Optional"></label>
-      <label><span>What's it about? <small>(optional)</small></span>
-        <select name="topic">
-          <option value="">Choose one</option>
-          <option>Full-time role</option>
-          <option>Freelance project</option>
-          <option>Collaboration</option>
-          <option>Just saying hi</option>
-        </select>
-      </label>
-      <label class="contact-form-wide"><span>Message</span><textarea name="message" rows="5" required maxlength="4000"></textarea></label>
-    </div>
-    <div class="contact-form-foot">
-      <button type="submit" class="contact-form-send" id="contactSend">Send message</button>
-      <p class="contact-form-status" id="contactStatus" role="status" aria-live="polite"></p>
-    </div>
-  </form>
+    <div class="contact-slot" id="contactSlot"></div>
   </div>
 </div>
 
@@ -363,6 +377,11 @@
   </div>
 </div>
 
+<div class="m-fabs" aria-label="Quick actions">
+  <button type="button" class="m-fab" data-proxy="certsTriggerFab" aria-label="View experience certificates"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg></button>
+  <button type="button" class="m-fab" data-proxy="resumeTriggerFab" aria-label="View resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5M9 13h6M9 17h4"/></svg></button>
+  <button type="button" class="m-fab m-fab-main" data-contact-open aria-label="Send me a message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
+</div>
 <div class="doc-fab" id="docFab">
   <div class="doc-fab-actions" id="docFabActions" aria-hidden="true">
     <button type="button" class="doc-fab-action" id="resumeTriggerFab" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5M9 13h6M9 17h4"/></svg><span>View resume</span></button>
@@ -373,6 +392,7 @@
 
 <script src="script.js"></script>
 <script src="showcase.js"></script>
+<script src="career.js"></script>
 <script src="ratings.js"></script>
 <script src="analytics.js"></script>
 <script src="track.js"></script>
