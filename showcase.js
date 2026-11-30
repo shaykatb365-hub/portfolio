@@ -46,51 +46,70 @@
   if(all)all.addEventListener('click',()=>{if(typeof renderProjects==='function'){renderProjects('all');document.getElementById('projectGrid').scrollIntoView({behavior:'smooth',block:'start'})}});
 })();
 
-// Hero fan: tall project cards fanned out behind the avatar. After the avatar's
-// entrance they spread out, then slowly deal through every project (hover pauses,
-// click opens the case study). Built from `projects`, so new work appears here too.
+// Hero fan: tall project cards fanned out behind the avatar, drifting in one smooth,
+// continuous motion through every project.
+//  - hover a card: it comes to the front, grows slightly, and the motion pauses
+//  - click a card: a frosted preview opens over the avatar (click it to open the case study)
+// Built from `projects`, so new work appears here automatically.
 (function(){
   const fan=document.getElementById('heroFan');
   if(!fan||typeof projects==='undefined')return;
   const short={uiux:'UI / UX',brand:'Branding',packaging:'Packaging',social:'Marketing'};
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const n=projects.length,small=matchMedia('(max-width:600px)');let SPAN=small.matches?1:2; // cards shown each side of the centre
+  const n=projects.length,small=matchMedia('(max-width:600px)');
   fan.innerHTML=projects.map(p=>`<button type="button" class="fan-card fan-${p.cat}" tabindex="-1" data-id="${esc(p.id)}" aria-label="${esc(p.title)}"><span class="fan-face"><span class="fan-top"><em>${short[p.cat]||''}</em><strong>${esc(p.title.split(/\s[—–-]\s/)[0])}</strong></span><span class="fan-shot"><img src="thumbs/reel/${esc(p.id)}.webp" onerror="this.onerror=null;this.src='${esc(p.img)}'" alt="" decoding="async" loading="lazy"></span><span class="fan-meta">${esc((String(p.meta||'').match(/\d{4}(–\d{4})?/)||[''])[0])}</span></span></button>`).join('');
-  const cards=[...fan.children];let offset=0,hover=false,visible=true;
-  function layout(){
+  const cards=[...fan.children];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SECONDS_PER_CARD=3.6;
+  let offset=0,spread=0,hot=null,previewOpen=false,visible=true,last=0;
+
+  let step=15;const readStep=()=>{step=parseFloat(getComputedStyle(fan).getPropertyValue('--step'))||15};readStep();addEventListener('resize',readStep,{passive:true});
+  function draw(){
+    const span=small.matches?1:2;
     cards.forEach((c,i)=>{
       let k=((i-offset)%n+n)%n;if(k>n/2)k-=n;
-      const on=Math.abs(k)<=SPAN;
-      c.style.setProperty('--k',Math.max(-SPAN-1,Math.min(SPAN+1,k)));
-      c.classList.toggle('fan-off',!on);c.style.zIndex=String(10-Math.abs(k));
+      const a=Math.abs(k),o=Math.max(0,Math.min(1,(span+.75-a)/.75));
+      const isHot=c===hot;
+      const kk=k*spread;
+      c.style.transform=`rotate(${kk*step}deg) translateY(${kk*kk*4+(isHot?-18:0)}px) scale(${(1-kk*kk*.025)*(isHot?1.1:1)*(.86+.14*spread)})`;
+      c.style.opacity=String(o*Math.min(1,spread*1.4));
+      c.style.zIndex=String(isHot?40:Math.round(30-a*4));
+      c.style.pointerEvents=o>.5?'auto':'none';
     });
   }
-  layout();
-  small.addEventListener&&small.addEventListener('change',()=>{SPAN=small.matches?1:2;layout()});
-  // Cards only load their images once the hero is ready, so they never slow the first paint.
-  // Hover (mouse only): the card steps forward and a landscape preview card appears.
-  const stage=fan.parentElement,prev=document.createElement('a');
-  prev.className='fan-preview';prev.href='#';prev.setAttribute('aria-hidden','true');prev.tabIndex=-1;stage.appendChild(prev);
-  let hot=null,hideT=0;
+  function frame(t){
+    const dt=last?Math.min(64,t-last):0;last=t;
+    if(spread<1)spread=Math.min(1,spread+dt/1100);
+    const paused=hot||previewOpen||!visible||document.hidden||reduce;
+    if(!paused&&spread>=1)offset=(offset+dt/1000/SECONDS_PER_CARD)%n;
+    draw();
+    if(visible&&!document.hidden)requestAnimationFrame(frame);else last=0;
+  }
+  draw();
+  setTimeout(()=>{fan.classList.add('fan-open');requestAnimationFrame(frame)},3000);
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{const was=visible;visible=e.isIntersecting;if(visible&&!was&&fan.classList.contains('fan-open'))requestAnimationFrame(frame)})).observe(fan);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&visible&&fan.classList.contains('fan-open'))requestAnimationFrame(frame)});
+
+  // Hover selects (mouse only).
   const canHover=matchMedia('(hover:hover) and (pointer:fine)');
-  function show(card){
-    clearTimeout(hideT);if(hot===card)return;
-    if(hot)hot.classList.remove('fan-hot');hot=card;card.classList.add('fan-hot');hover=true;
+  fan.addEventListener('mouseover',e=>{const c=e.target.closest('.fan-card');if(c&&canHover.matches&&!previewOpen){hot=c;fan.classList.add('fan-paused')}});
+  fan.addEventListener('mouseleave',()=>{if(!previewOpen){hot=null;setTimeout(()=>{if(!hot)fan.classList.remove('fan-paused')},380)}});
+
+  // Click opens the frosted preview over the avatar; clicking the preview opens the case study.
+  const stage=fan.parentElement,prev=document.createElement('div');
+  prev.className='fan-preview';prev.setAttribute('role','dialog');prev.setAttribute('aria-label','Project preview');stage.appendChild(prev);
+  function openPreview(card){
     const p=projects.find(x=>x.id===card.dataset.id);if(!p)return;
+    hot=card;previewOpen=true;fan.classList.add('fan-paused');
     prev.dataset.id=p.id;prev.className='fan-preview fan-'+p.cat;
-    prev.innerHTML=`<span class="fp-img"><img src="thumbs/reel/${esc(p.id)}.webp" onerror="this.onerror=null;this.src='${esc(p.img)}'" alt=""></span><span class="fp-body"><em>${short[p.cat]||''} · ${esc(p.meta||'')}</em><strong>${esc(p.title)}</strong><span>${esc(p.desc||'')}</span><b>Open case study →</b></span>`;
-    // Always centred over the avatar, in the lower half of the stage.
+    prev.innerHTML=`<span class="fp-img"><img src="thumbs/reel/${esc(p.id)}.webp" onerror="this.onerror=null;this.src='${esc(p.img)}'" alt=""></span><span class="fp-body"><em>${short[p.cat]||''} · ${esc(p.meta||'')}</em><strong>${esc(p.title)}</strong><span>${esc(p.desc||'')}</span><b>Open case study →</b></span><button type="button" class="fp-close" aria-label="Close preview">×</button>`;
     const sr=stage.getBoundingClientRect(),w=Math.min(480,sr.width-24);
-    prev.style.width=w+'px';prev.style.left=(sr.width-w)/2+'px';prev.style.top=Math.round(sr.height*.5)+'px';
+    prev.style.width=w+'px';prev.style.left=(sr.width-w)/2+'px';prev.style.top=Math.round(sr.height*(small.matches?.46:.5))+'px';
     requestAnimationFrame(()=>prev.classList.add('on'));
   }
-  function hide(){hideT=setTimeout(()=>{prev.classList.remove('on');if(hot)hot.classList.remove('fan-hot');hot=null;hover=false},160)}
-  fan.addEventListener('mouseover',e=>{const c=e.target.closest('.fan-card');if(c&&canHover.matches&&!c.classList.contains('fan-off'))show(c)});
-  fan.addEventListener('mouseout',e=>{if(!e.relatedTarget||(!fan.contains(e.relatedTarget)&&!prev.contains(e.relatedTarget)))hide()});
-  prev.addEventListener('mouseenter',()=>clearTimeout(hideT));prev.addEventListener('mouseleave',hide);
-  prev.addEventListener('click',e=>{e.preventDefault();if(typeof openCase==='function')openCase(prev.dataset.id)});
-  fan.addEventListener('click',e=>{const t=e.target.closest('.fan-card');if(t&&typeof openCase==='function')openCase(t.dataset.id)});
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>visible=e.isIntersecting)).observe(fan);
-  setTimeout(()=>fan.classList.add('fan-open'),3000);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>setInterval(()=>{if(!hover&&visible&&!document.hidden){offset=(offset+1)%n;layout()}},3200),6000);
+  function closePreview(){prev.classList.remove('on');previewOpen=false;hot=null;setTimeout(()=>{if(!hot)fan.classList.remove('fan-paused')},380)}
+  fan.addEventListener('click',e=>{const c=e.target.closest('.fan-card');if(c){e.stopPropagation();openPreview(c)}});
+  prev.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.target.closest('.fp-close'))return closePreview();closePreview();if(typeof openCase==='function')openCase(prev.dataset.id)});
+  document.addEventListener('click',e=>{if(previewOpen&&!prev.contains(e.target))closePreview()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&previewOpen)closePreview()});
 })();
