@@ -114,6 +114,39 @@ tr:last-child td{border-bottom:0}
 
     <div class="grid two">
       <div class="card">
+        <h2>How far down the home page</h2>
+        <p class="sub">Share of visits that actually saw each section.</p>
+        <ul class="list" id="sections"></ul>
+      </div>
+      <div class="card">
+        <h2>Busiest hours</h2>
+        <p class="sub">When visits start, in your time zone.</p>
+        <div class="bars hours" id="hours"></div>
+        <div class="bars-x"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
+      </div>
+    </div>
+
+    <div class="card full">
+      <h2>Ratings &amp; reviews</h2>
+      <p class="sub">Stars count right away. Written notes stay hidden on the site until you approve them here. Notes containing links are marked as spam automatically.</p>
+      <div class="table-wrap"><table id="ratingsTable"></table></div>
+      <ul class="list" id="reviews" style="margin-top:14px"></ul>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Browsers, systems &amp; screens</h2>
+        <ul class="list" id="tech"></ul>
+      </div>
+      <div class="card">
+        <h2>Campaigns &amp; languages</h2>
+        <p class="sub">Add <code>?utm_source=linkedin&amp;utm_campaign=post</code> to links you share to see which ones bring visitors.</p>
+        <ul class="list" id="campaigns"></ul>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
         <h2>Actions</h2>
         <p class="sub">Resume, certificates, contact and outbound clicks.</p>
         <ul class="list" id="actions"></ul>
@@ -152,7 +185,7 @@ tr:last-child td{border-bottom:0}
 
   const fmtSec=s=>{if(s==null)return'–';if(s<60)return s+'s';const m=Math.floor(s/60);return m<60?m+'m '+(s%60)+'s':Math.floor(m/60)+'h '+(m%60)+'m'};
   const fmtTime=iso=>{const d=new Date(iso);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
-  const ACTION_LABELS={resume_open:'Opened resume',resume_download:'Downloaded resume',certs_open:'Opened certificates',cert_download:'Downloaded a certificate',contact_sent:'Sent the contact form',share:'Copied a project link',category:'Switched category'};
+  const ACTION_LABELS={resume_open:'Opened resume',resume_download:'Downloaded resume',certs_open:'Opened certificates',cert_download:'Downloaded a certificate',contact_sent:'Sent the contact form',contact_start:'Started typing in the contact form',rate:'Rated a project',share:'Copied a project link',category:'Switched category'};
   const CLICK_LABELS={behance:'Clicked Behance',linkedin:'Clicked LinkedIn',email:'Clicked email'};
 
   async function load(){
@@ -172,6 +205,7 @@ tr:last-child td{border-bottom:0}
     const t=d.totals;
     $('#kpis').innerHTML=[
       ['Visitors',t.visitors],['Visits',t.sessions],['Avg. visit',fmtSec(t.avgSessionSeconds)],['Case studies opened',t.caseOpens],['Resume downloads',t.resumeDownloads]
+      ,['Engaged time',fmtSec(t.avgEngagedSeconds)],['Avg. scroll',t.avgScroll==null?'–':t.avgScroll+'%'],['New / returning',`${t.newVisitors||0} / ${t.returningVisits||0}`],['Contact started / sent',`${t.contactStarts||0} / ${t.contactSent||0}`]
     ].map(([l,v])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join('');
 
     // Daily bars, with empty days filled in
@@ -205,11 +239,32 @@ tr:last-child td{border-bottom:0}
     const rows=[...top(d.referrers).map(([k,v])=>['↗ '+k,v]),...top(d.countries).map(([k,v])=>['⌖ '+k,v]),...top(d.devices,3).map(([k,v])=>['▭ '+k,v])];
     $('#sources').innerHTML=rows.length?rows.map(([l,v])=>`<li><span>${esc(l)}</span><span>${v}</span></li>`).join(''):'<li class="empty">Nothing yet.</li>';
 
+    // Sections funnel
+    const SEC={work:'Selected work',reel:'Full archive reel',about:'About',contact:'Contact'};
+    $('#sections').innerHTML=(d.sections||[]).map(x=>`<li><span>${SEC[x.id]||x.id}<div class="meter"><i style="width:${x.pct}%"></i></div></span><span>${x.pct}%</span></li>`).join('')||'<li class="empty">Nothing yet.</li>';
+
+    // Busiest hours (local time)
+    const hrs=Array(24).fill(0);(d.starts||[]).forEach(iso=>hrs[new Date(iso).getHours()]++);const hmax=Math.max(1,...hrs);
+    $('#hours').innerHTML=hrs.map((n,h)=>`<div style="height:${Math.max(1.5,n/hmax*100)}%" title="${h}:00 – ${n} visit${n===1?'':'s'}"></div>`).join('');
+
+    // Tech + campaigns
+    const top2=(o,n=5)=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,n);
+    const tech=[...top2(d.browsers).map(([k,v])=>['Browser · '+k,v]),...top2(d.oses).map(([k,v])=>['System · '+k,v]),...top2(d.screens,4).map(([k,v])=>['Screen · '+k,v])];
+    $('#tech').innerHTML=tech.length?tech.map(([l,v])=>`<li><span>${esc(l)}</span><span>${v}</span></li>`).join(''):'<li class="empty">Nothing yet.</li>';
+    const camp=[...top2(d.campaigns,8).map(([k,v])=>['⚑ '+k.split('|').filter(Boolean).join(' / '),v]),...top2(d.languages,5).map(([k,v])=>['Language · '+k,v])];
+    $('#campaigns').innerHTML=camp.length?camp.map(([l,v])=>`<li><span>${esc(l)}</span><span>${v}</span></li>`).join(''):'<li class="empty">Nothing yet.</li>';
+
+    // Ratings
+    const rp=Object.entries((d.ratings||{}).projects||{}).sort((a,b)=>b[1].count-a[1].count);
+    $('#ratingsTable').innerHTML=rp.length?`<thead><tr><th>Project</th><th class="n">Ratings</th><th class="n">Average</th><th>Spread (1★ → 5★)</th></tr></thead><tbody>${rp.map(([id,r])=>`<tr><td>${esc(title(id))}</td><td class="n">${r.count}</td><td class="n">${(r.sum/r.count).toFixed(1)}★</td><td>${r.dist.map((n,i)=>`<span class="pill">${i+1}★ ${n}</span>`).join('')}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">No ratings yet. The average shows on the site once a project has 3.</td></tr></tbody>';
+    const rv=(d.ratings||{}).reviews||[];
+    $('#reviews').innerHTML=rv.length?rv.map(r=>`<li><span><strong>${esc(title(r.project))}</strong> · ${'★'.repeat(r.stars)} · ${fmtTime(r.at)}${r.name?' · '+esc(r.name):''}<br><span style="color:var(--muted)">${esc(r.text)}</span></span><span style="white-space:nowrap"><span class="pill ${r.status==='approved'?'ok':r.status==='spam'?'hot':''}">${esc(r.status)}</span> ${r.status!=='approved'?`<button class="btn" data-key="${esc(r.key)}" data-status="approved">Approve</button>`:`<button class="btn" data-key="${esc(r.key)}" data-status="hidden">Hide</button>`}</span></li>`).join(''):'<li class="empty">No written reviews yet.</li>';
+
     // Feed
     const describe=e=>{
       const who=e.ref?`<strong>${esc(e.ref)}</strong>`:'Someone';const where=[e.city,e.country].filter(Boolean).join(', ');
       const p=e.project?esc(title(e.project)):'';
-      const what={pageview:`visited${e.referrer?' from '+esc(e.referrer):''}${e.firstVisit?' for the first time':''}`,case_open:`opened ${p}`,case_close:`left ${p} after ${fmtSec(e.seconds)}${e.slides?` (slide ${e.maxSlide}/${e.slides})`:e.depth?` (${e.depth}% down)`:''}`,video_play:`played the ${p} video`,resume_open:'opened your resume',resume_download:'downloaded your resume',certs_open:'opened your certificates',cert_download:'downloaded a certificate',contact_sent:'sent you a message',share:`copied the link to ${p}`,click:`clicked ${esc(e.detail)}${p?' from '+p:''}`,leave:`left after ${fmtSec(e.seconds)}`,category:`browsed ${esc(e.detail)}`}[e.type]||esc(e.type);
+      const what={pageview:`visited${e.referrer?' from '+esc(e.referrer):''}${e.utm?' via '+esc(e.utm.split('|').filter(Boolean).join('/')):''}${e.firstVisit?' for the first time':e.visits>1?` (visit #${e.visits})`:''}${e.browser?` <span style="color:var(--faint)">· ${esc(e.browser)} on ${esc(e.os)}</span>`:''}`,case_open:`opened ${p}`,case_close:`left ${p} after ${fmtSec(e.seconds)}${e.slides?` (slide ${e.maxSlide}/${e.slides})`:e.depth?` (${e.depth}% down)`:''}`,video_play:`played the ${p} video`,resume_open:'opened your resume',resume_download:'downloaded your resume',certs_open:'opened your certificates',cert_download:'downloaded a certificate',contact_sent:'sent you a message',contact_start:'started typing in the contact form',rate:`rated ${p} ${e.stars||''}★`,share:`copied the link to ${p}`,click:`clicked ${esc(e.detail)}${p?' from '+p:''}`,leave:`left after ${fmtSec(e.seconds)}${e.engaged!=null?` (${fmtSec(e.engaged)} active`+(e.depth!=null?`, scrolled ${e.depth}%`:'')+')':''}`,category:`browsed ${esc(e.detail)}`}[e.type]||esc(e.type);
       return `${who}${where?` <span style="color:var(--faint)">(${esc(where)})</span>`:''} ${what}`;
     };
     const feed=d.recent.filter(e=>e.type!=='category');
@@ -218,6 +273,8 @@ tr:last-child td{border-bottom:0}
 
   $('#gateForm').onsubmit=e=>{e.preventDefault();key=$('#keyInput').value.trim();load()};
   $('#refresh').onclick=load;
+  $('#reviews').onclick=async e=>{const b=e.target.closest('button[data-key]');if(!b)return;b.disabled=true;b.textContent='…';
+    try{const r=await fetch('/.netlify/functions/stats',{method:'POST',headers:{'x-stats-key':key,'content-type':'application/json'},body:JSON.stringify({key:b.dataset.key,status:b.dataset.status})});if(!r.ok)throw 0;load()}catch(_){b.textContent='Failed';b.disabled=false}};
   $('#logout').onclick=()=>{ls.del('pf_stats_key');key='';showGate('')};
   $('#range').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;[...$('#range').children].forEach(x=>x.classList.toggle('on',x===b));load()};
   const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);

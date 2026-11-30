@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>/* The avatar videos carry real transparency, which Chrome, Edge and Firefox show. Safari/iOS can't, so they keep the old blend. */(function(u){if(!/AppleWebKit/.test(u)||/Chrome\/|Edg\//.test(u))document.documentElement.classList.add("alpha-video")})(navigator.userAgent)</script>
 </head>
 <body>
 <div class="site-shell">
@@ -53,6 +54,8 @@
 
       <div class="hero-stage" aria-label="Animated character bringing a chair">
         <div class="ambient-ring"></div>
+        <div class="hero-fan" id="heroFan" aria-hidden="true"></div>
+        <div class="hero-floor" aria-hidden="true"></div>
         <video id="chairLayer" class="hero-video chair-layer" muted playsinline preload="auto" aria-hidden="true">
           <source src="assets/chair-layer.webm" type="video/webm">
         </video>
@@ -116,6 +119,18 @@
       <p class="cat-bar-label">BROWSE BY DISCIPLINE</p>
       <div class="cat-bar" id="catBar" role="tablist" aria-label="Project categories"></div>
       <div class="project-grid" id="projectGrid"></div>
+    </section>
+
+    <section class="reel" id="reel" aria-labelledby="reelTitle">
+      <div class="reel-head">
+        <div><p class="eyebrow">THE FULL ARCHIVE · <span id="reelCount"></span> PROJECTS</p><h3 id="reelTitle">Everything I've made, <span>in motion.</span></h3></div>
+        <div class="reel-actions">
+          <button type="button" class="reel-btn" id="reelToggle" aria-pressed="false"><span>Pause</span></button>
+          <button type="button" class="reel-btn reel-btn-primary" id="reelAll">See them all</button>
+        </div>
+      </div>
+      <div class="reel-row"><div class="reel-track"></div></div>
+      <div class="reel-row reel-row-reverse"><div class="reel-track"></div></div>
     </section>
 
 
@@ -231,8 +246,11 @@
     </section>
 
     <section class="contact reveal-section" id="contact">
+      <div class="contact-layout">
+      <div class="contact-side">
       <p class="eyebrow">03 / SAY HELLO</p>
       <h2>Have a project<br>in mind? <span>Let's talk.</span></h2>
+      <p class="contact-lede">Tell me a little about the role or project. The form lands straight in my inbox, or reach me directly below.</p>
       <div class="contact-row">
         <a class="contact-mail" href="mailto:shaikatb365@gmail.com"><img src="assets/email.svg" alt="">shaikatb365@gmail.com</a>
         <div class="contact-links" aria-label="Social links">
@@ -242,13 +260,14 @@
           <button class="social-link resume-social" id="certsTriggerContact" aria-label="View experience certificates"><span class="resume-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg></span><span>View certs</span></button>
         </div>
       </div>
+      </div>
 
       <form class="contact-form" id="contactForm" name="contact" method="POST" action="/?sent=1#contact" data-netlify="true" netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="contact">
         <input type="hidden" name="ref" id="contactRef" value="">
         <p class="contact-form-hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="contact-form-head">
-          <p class="eyebrow">OR DROP A MESSAGE HERE</p>
+          <p class="eyebrow">SEND A MESSAGE</p>
           <p class="contact-form-note">I usually reply within a day.</p>
         </div>
         <div class="contact-form-grid">
@@ -271,6 +290,7 @@
           <p class="contact-form-status" id="contactStatus" role="status" aria-live="polite"></p>
         </div>
       </form>
+      </div>
     </section>
   </main>
 </div>
@@ -338,6 +358,8 @@
 </div>
 
 <script src="script.js"></script>
+<script src="showcase.js"></script>
+<script src="ratings.js"></script>
 <script src="analytics.js"></script>
 <script src="track.js"></script>
 <script src="contact.js"></script>
