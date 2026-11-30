@@ -33,6 +33,15 @@
      ai:'Draft specs, changelogs and handoff notes so fixes ship faster.',
      eg:'OMAF: post-launch audits and staff training; 3,500+ invoices processed since launch.'}
   ];
+  // Line icons per phase: search, target, pen, user test, loop.
+  const IC=[
+    '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
+    '<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5z"/><path d="M13.5 7l3 3"/>',
+    '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/><path d="M16.5 4.5l1.5 1.5 3-3"/>',
+    '<path d="M20 12a8 8 0 01-13.7 5.6"/><path d="M4 12a8 8 0 0113.7-5.6"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/>'
+  ];
+  const ico=i=>`<svg class="dd-ico" viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg>`;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const VW=1000,VH=360,Y=140;
@@ -47,7 +56,7 @@
     <div class="dd-card dd-c1"></div><div class="dd-card dd-c2"></div><div class="dd-card dd-c3"></div>
     <span class="st-ball st-v dd-ball" data-b="v"></span><span class="st-ball st-p dd-ball" data-b="p"></span><span class="st-ball st-m dd-ball" data-b="m"></span>
   </div>
-  <div class="dd-tabs" role="tablist" aria-label="Design process phases">${P.map((p,i)=>`<button type="button" role="tab" data-i="${i}"><b>0${i+1}</b>${esc(p.k)}</button>`).join('')}</div>`;
+  <div class="dd-tabs" role="tablist" aria-label="Design process phases">${P.map((p,i)=>`<button type="button" role="tab" data-i="${i}">${ico(i)}<b>0${i+1}</b>${esc(p.k)}</button>`).join('')}</div>`;
   const stage=dd.querySelector('.dd-stage'),svg=stage.querySelector('svg'),tabs=[...dd.querySelectorAll('.dd-tabs button')];
   const path=k=>svg.querySelector('.dd-'+k),L={};for(const k in D)L[k]=path(k).getTotalLength();
   const balls={};stage.querySelectorAll('.dd-ball').forEach(b=>balls[b.dataset.b]=b);
@@ -66,7 +75,7 @@
   function cardText(ph,it){
     const c=cards[ph<2?0:ph<4?1:2],p=P[ph];
     cards.forEach(x=>x.classList.toggle('on',x===c));
-    c.innerHTML=`<i class="dd-ico dd-ico-${ph}"></i><span>${esc(p.items[it])}</span><em>${it+1}/3</em>`;
+    c.innerHTML=`${ico(ph)}<span>${esc(p.items[it])}</span><em>${it+1}/3</em>`;
     c.classList.remove('dd-swap');void c.offsetWidth;c.classList.add('dd-swap');
   }
   function show(i){
@@ -75,7 +84,7 @@
     svg.querySelectorAll('.dd-path').forEach(el=>el.classList.remove('lit'));
     (i<2?['t1','b1']:i<4?['t2','b2']:['loop']).forEach(k=>path(k).classList.add('lit'));
     panel.classList.remove('dd-in');void panel.offsetWidth;panel.classList.add('dd-in');
-    panel.innerHTML=`<div class="dd-main"><p class="dd-kicker">0${i+1} · ${esc(p.k)} <span>· ${esc(p.mode)}</span></p><h4>${esc(p.q)}</h4><p>${esc(p.do)}</p></div>
+    panel.innerHTML=`<div class="dd-main"><p class="dd-kicker">${ico(i)}0${i+1} · ${esc(p.k)} <span>· ${esc(p.mode)}</span></p><h4>${esc(p.q)}</h4><p>${esc(p.do)}</p></div>
       <div class="dd-side"><div class="dd-ai"><span>With AI</span><p>${esc(p.ai)}</p></div><div class="dd-eg"><span>In practice</span><p>${esc(p.eg)}</p></div></div>`;
   }
   function loop(now){
@@ -90,7 +99,7 @@
   addEventListener('resize',frame,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&visible)start()});
   // Every card starts with its phase's first item, dimmed; the active one lights up.
-  [0,2,4].forEach((ph,n)=>{cards[n].innerHTML=`<i class="dd-ico dd-ico-${ph}"></i><span>${esc(P[ph].items[0])}</span><em>1/3</em>`});
+  [0,2,4].forEach((ph,n)=>{cards[n].innerHTML=`${ico(ph)}<span>${esc(P[ph].items[0])}</span><em>1/3</em>`});
   frame();
   if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{visible=e.isIntersecting;if(visible)start()}),{threshold:.25}).observe(dd);
 })();

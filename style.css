@@ -643,7 +643,7 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .dd svg{max-width:980px;margin:0 auto}
 /* Double Diamond v2: rounded diamonds, feedback loop, career balls */
 .dd-stage{position:relative;max-width:980px;margin:0 auto}
-.dd-stage svg{width:100%;height:auto;display:block;overflow:visible}
+.dd-stage>svg{width:100%;height:auto;display:block;overflow:visible}
 .dd-path{fill:none;stroke:rgba(241,238,232,.22);stroke-width:2.5;stroke-linecap:round;transition:stroke .5s ease}
 .dd-path.lit{stroke:rgba(241,238,232,.7)}
 .dd-loop{stroke-dasharray:3 9}
@@ -669,3 +669,16 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
   .dd-tabs button{font-size:11px;padding:8px 3px}
 }
 .dd-c1{top:38.9%}.dd-c2{top:38.9%}.dd-c3{top:90.5%}
+
+/* Phase icons (line SVGs) */
+.dd-ico{width:16px;height:16px;fill:none;stroke:var(--orange);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;border:0;border-radius:0;background:none;flex:none}
+.dd-tabs button{align-items:center;justify-content:flex-start;flex-wrap:nowrap}
+.dd svg.dd-ico{width:16px;height:16px;max-width:none;margin:0;display:block}
+#dd .dd-tabs button .dd-ico{width:20px;height:20px;stroke:var(--muted);transition:stroke .25s ease}
+.dd-tabs button.on .dd-ico{stroke:var(--orange)}
+.dd-kicker{display:flex;align-items:center;gap:8px}.dd-kicker .dd-ico{width:18px;height:18px}
+@media (max-width:600px){
+  #dd .dd-card .dd-ico{width:11px;height:11px;stroke-width:2}
+  .dd-tabs button{flex-direction:column;gap:3px}
+  #dd .dd-tabs button .dd-ico{width:18px;height:18px}
+}
