@@ -272,11 +272,11 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .project-rating b,.reel-rating b{color:var(--orange)}.project-rating span,.reel-rating span{color:var(--faint);font-weight:500}
 @media(max-width:520px){.case-stars button{width:40px;height:40px}.case-rate-row{flex-direction:column}.case-rate-send{padding:12px 20px}}
 /* Hero halo: project tiles orbiting the avatar on the ambient ring */
-.hero-halo{position:absolute;z-index:0;width:min(520px,65%);aspect-ratio:1;container-type:size;left:50%;top:51%;transform:translate(-50%,-50%);pointer-events:none}
+.hero-halo{position:absolute;z-index:0;width:min(610px,80%);aspect-ratio:1;container-type:size;left:50%;top:51%;transform:translate(-50%,-50%);pointer-events:none}
 .halo-spin{position:absolute;inset:0;animation:haloSpin 120s linear infinite}
-.halo-tile{position:absolute;left:50%;top:50%;width:58px;height:43px;margin:-21.5px 0 0 -29px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform:rotate(var(--a)) translateY(-50cqw) rotate(calc(var(--a) * -1))}
-.halo-tile span{display:block;width:100%;height:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(241,238,232,.14);box-shadow:0 10px 26px rgba(0,0,0,.55);opacity:0;transform:scale(.6);animation:haloIn .9s cubic-bezier(.2,.8,.2,1) forwards,haloCounter 120s linear infinite;animation-delay:calc(3.2s + var(--d)),0s;transition:border-color .3s ease,box-shadow .3s ease}
-.halo-tile img{width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.7);transition:filter .3s ease}
+.halo-tile{position:absolute;left:50%;top:50%;width:96px;height:72px;margin:-36px 0 0 -48px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform:rotate(var(--a)) translateY(-50cqw) rotate(calc(var(--a) * -1))}
+.halo-tile span{position:relative;display:block;width:100%;height:100%;border-radius:12px;overflow:hidden;border:1px solid rgba(241,238,232,.14);box-shadow:0 10px 26px rgba(0,0,0,.55);opacity:0;transform:scale(.6);animation:haloIn .9s cubic-bezier(.2,.8,.2,1) forwards,haloCounter 120s linear infinite;animation-delay:calc(3.2s + var(--d)),0s;transition:border-color .3s ease,box-shadow .3s ease}
+.halo-tile img{width:100%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.62);transition:filter .3s ease}
 .halo-tile:hover span{border-color:rgba(248,132,0,.7);box-shadow:0 0 0 1px rgba(248,132,0,.5),0 14px 30px rgba(0,0,0,.6)}
 .halo-tile:hover img{filter:none}
 .hero-halo:hover .halo-spin,.hero-halo:hover .halo-tile span,.hero-halo.halo-paused .halo-spin,.hero-halo.halo-paused .halo-tile span{animation-play-state:running,paused}
@@ -284,6 +284,19 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 @keyframes haloSpin{to{transform:rotate(360deg)}}
 @keyframes haloCounter{from{rotate:0deg}to{rotate:-360deg}}
 @keyframes haloIn{to{opacity:.85;transform:scale(1)}}
-@media(max-width:900px){.halo-tile{width:42px;height:31px;margin:-15.5px 0 0 -21px}.halo-tile span{border-radius:8px}}
+@media(max-width:1240px){.halo-tile{width:80px;height:60px;margin:-30px 0 0 -40px}.halo-card strong{display:none}}@media(max-width:900px){.halo-tile span{border-radius:8px}}
 @media(prefers-reduced-motion:reduce){.halo-spin,.halo-tile span{animation:none!important;opacity:.85;transform:none}}
 @media(max-width:600px){.hero-halo{display:none}}
+.halo-card em{position:absolute;left:7px;top:7px;font-style:normal;font-size:7.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 6px;border-radius:999px;background:rgba(13,13,13,.78);color:var(--orange);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);line-height:1}
+.halo-card strong{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font-family:var(--display);font-size:10px;font-weight:600;line-height:1.15;letter-spacing:-.01em;color:var(--text);background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,0));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.halo-brand .halo-card em{color:#f6c27a}.halo-packaging .halo-card em{color:#9fd3a8}.halo-social .halo-card em{color:#a9b8ff}
+.halo-tile:hover{z-index:3}
+/* Fanned-cards hero variant */
+.hero-fan{position:absolute;z-index:0;left:50%;top:51%;width:0;height:0;pointer-events:none}
+.fan-card{position:absolute;left:-70px;top:-52px;width:140px;height:104px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform-origin:50% 330px;transform:translateY(-150px) rotate(calc(var(--k) * 15deg)) translateY(calc(var(--k) * var(--k) * 2px));transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .7s ease;opacity:.9;animation:haloIn .9s cubic-bezier(.2,.8,.2,1) 3.2s backwards}
+.fan-card .halo-card{position:relative;display:block;width:100%;height:100%;border-radius:14px;overflow:hidden;border:1px solid rgba(241,238,232,.16);box-shadow:0 16px 34px rgba(0,0,0,.6)}
+.fan-card img{width:100%;height:100%;object-fit:cover;filter:saturate(.85) brightness(.62);transition:filter .3s ease}
+.fan-card .halo-card em{font-size:8px}
+.fan-card .halo-card strong{font-size:11.5px;padding:20px 10px 8px}
+.fan-card:hover .halo-card{border-color:rgba(248,132,0,.7)}.fan-card:hover img{filter:none}
+@media(max-width:600px){.hero-fan{display:none}}
