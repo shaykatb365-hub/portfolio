@@ -2,7 +2,7 @@
 // that branch at OMAF in 2022 and merge at VIXII in 2026. Each stop is a button;
 // picking one moves the glowing marker there and shows its story in the card below.
 //
-// To add a stop: add an entry to STOPS (slot = column 0-7, line = v | p | m).
+// To add a stop: add an entry to STOPS (slot = column 0-6, line = v | p | m).
 (function(){
   const map=document.getElementById('careerMap'),card=document.getElementById('careerCard');
   if(!map||!card)return;
@@ -19,22 +19,16 @@
     {id:'brand24',slot:3,line:'v',year:'2024',label:'Upsilon · Forus',title:'International identity systems',org:'Upsilon Estate, Bali · Forus Logistics, Germany',
      text:'A timeless luxury identity rooted in Balinese heritage, and a kinetic identity built for motion for a transport brand operating across Europe.',
      chips:['Luxury real estate','Logistics','Motion-ready'],cases:['upsilon','forus']},
-    {id:'prism',slot:4,line:'v',year:'2025',label:'Prism Pop',title:'From dieline to shelf',org:'Prism Pop · Packaging',
-     text:'Brand identity and structural packaging for a children’s magnetic tile toy, from dieline engineering to retail-ready shelf presence across SKUs.',
-     chips:['Structural packaging','Multi-SKU'],cases:['prism']},
-    {id:'serene',slot:4,line:'p',year:'2025',label:'Serene',title:'Decluttering a wellness app',org:'Serene Wellness · Personal UI/UX project',
-     text:'A redesign exploration: simpler navigation, elevated cycle tracking and a streamlined onboarding flow.',
-     chips:['Onboarding','Mobile UI'],cases:['serene']},
-    {id:'deep',slot:5,line:'p',year:'2026',label:'Case studies',title:'Product design deep-dives',org:'Hoomanely · Smart Food Safe · Sahi',
-     text:'Activation and community for a pet-health platform, a supplier food-safety portal designed in seven days, and a 20+ screen school-review PWA with four role contexts.',
-     chips:['Activation','B2B SaaS','Trust & safety'],cases:['hoomanely','smart','sahi']},
-    {id:'art',slot:5,line:'v',year:'2026',label:'Art in Context',title:'Curating folk art into interiors',org:'MeMeraki · Design exercise',
-     text:'Placing Indian folk and craft artworks into three fully realised interior aesthetics.',
-     chips:['Art direction','Curation'],cases:['memeraki']},
-    {id:'vixii',slot:6,line:'x',year:'Jun – Oct 2026',label:'VIXII',title:'UI/UX & Graphic Designer',org:'VIXII (Dawn Haven Jewellery) · UK · Remote',
+    {id:'studies',slot:4,line:'v',year:'2025 – 26',label:'Skill studies',title:'Self-initiated skill studies',org:'Prism Pop · Art in Context (MeMeraki)',
+     text:'Not client work: exercises to show range. Structural packaging for a toy brand from dieline to shelf, and a research-based presentation and social media series placing Indian folk art into interiors.',
+     chips:['Packaging','Research presentation','Social media'],cases:['prism','memeraki']},
+    {id:'deep',slot:4,line:'p',year:'2025 – 26',label:'Case studies',title:'Product design case studies',org:'Serene · Hoomanely · Smart Food Safe · Sahi',
+     text:'Self-initiated and assignment work, not paid projects: a wellness-app UI study (Serene), activation and community for a pet-health platform, a supplier food-safety portal designed in seven days, and a 20+ screen school-review PWA.',
+     chips:['Onboarding','Activation','B2B SaaS','Trust & safety'],cases:['serene','hoomanely','smart','sahi']},
+    {id:'vixii',slot:5,line:'x',year:'Jun – Oct 2026',label:'VIXII',title:'UI/UX & Graphic Designer',org:'VIXII (Dawn Haven Jewellery) · UK · Remote',
      text:'Both lines in one role: mobile and web UI, an AI shopping concierge and post-sales support, plus packaging, pop-up store, emailers and e-vites for a UK demi-fine jewellery brand.',
      chips:['AI experiences','E-commerce','Brand system'],cases:['vixii']},
-    {id:'next',slot:7,line:'m',year:'2027',label:'Next stop',title:'Your team?',org:'Open to on-site, hybrid and remote product design roles',
+    {id:'next',slot:6,line:'m',year:'2027',label:'Next stop',title:'Your team?',org:'Open to on-site, hybrid and remote product design roles',
      text:'Looking for a team where research, structure and visual craft all matter. Finishing a BCA in January 2027.',
      chips:['Product design','UI/UX'],cases:[],cta:true}
   ];
@@ -50,7 +44,7 @@
   const svg=map.querySelector('svg'),pv=svg.querySelector('.cm-v'),pp=svg.querySelector('.cm-p'),pm=svg.querySelector('.cm-m'),marker=map.querySelector('.cm-marker'),btns=[...map.querySelectorAll('.cm-stop')];
 
   function geo(){
-    W=map.clientWidth;H=map.clientHeight;const phone=W<560,padL=phone?24:Math.min(70,W*.06),padR=phone?72:padL,dx=(W-padL-padR)/7;
+    W=map.clientWidth;H=map.clientHeight;const phone=W<560,padL=phone?24:Math.min(70,W*.06),padR=phone?72:padL,dx=(W-padL-padR)/6;
     const X=s=>padL+s*dx,yv=H*.3,yp=H*.72,ym=H*.51;
     const Y=l=>l==='p'?yp:l==='m'?ym:yv;
     return {X,dx,yv,yp,ym,Y};
@@ -58,11 +52,11 @@
   function layout(){
     const g=geo();svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     const {X,dx,yv,yp,ym}=g;
-    pv.setAttribute('d',`M${X(0)},${yv} L${X(5)},${yv} C${X(5)+dx/2},${yv} ${X(5)+dx/2},${ym} ${X(6)},${ym}`);
-    pp.setAttribute('d',`M${X(2)},${yv} C${X(2)+dx*.4},${yv} ${X(2)+dx*.4},${yp} ${X(2)+dx*.85},${yp} L${X(5)},${yp} C${X(5)+dx/2},${yp} ${X(5)+dx/2},${ym} ${X(6)},${ym}`);
-    pm.setAttribute('d',`M${X(6)},${ym} L${X(7)},${ym}`);
-    STOPS.forEach((s,i)=>{const y=s.line==='x'?(s.slot===6?ym:yv):g.Y(s.line);s._x=X(s.slot);s._y=y;btns[i].style.left=s._x+'px';btns[i].style.top=y+'px';
-      btns[i].classList.toggle('cm-below',s.line==='p'||s.slot>=6)});
+    pv.setAttribute('d',`M${X(0)},${yv} L${X(4)},${yv} C${X(4)+dx/2},${yv} ${X(4)+dx/2},${ym} ${X(5)},${ym}`);
+    pp.setAttribute('d',`M${X(2)},${yv} C${X(2)+dx*.4},${yv} ${X(2)+dx*.4},${yp} ${X(2)+dx*.85},${yp} L${X(4)},${yp} C${X(4)+dx/2},${yp} ${X(4)+dx/2},${ym} ${X(5)},${ym}`);
+    pm.setAttribute('d',`M${X(5)},${ym} L${X(6)},${ym}`);
+    STOPS.forEach((s,i)=>{const y=s.line==='x'?(s.slot===5?ym:yv):g.Y(s.line);s._x=X(s.slot);s._y=y;btns[i].style.left=s._x+'px';btns[i].style.top=y+'px';
+      btns[i].classList.toggle('cm-below',s.line==='p'||s.slot>=5)});
     [pv,pp].forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;if(!drawn)p.style.strokeDashoffset=L});
     place(false);
   }
