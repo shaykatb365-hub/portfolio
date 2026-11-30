@@ -25,14 +25,21 @@
   const q=new URLSearchParams(location.search);
   if(q.get('sent')==='1'&&status){status.textContent='Thanks! Your message is on its way.';status.className='contact-form-status ok';open()}
   else if(location.hash==='#contact'||q.get('contact')==='1')open();
+  // Optional attachment: one file, max 8 MB (Netlify's limit per submission).
+  const file=document.getElementById('contactFile'),fname=document.getElementById('contactFileName'),fclear=document.getElementById('contactFileClear');
+  const MAXB=8*1024*1024;
+  function fileUI(){const f=file&&file.files[0];if(!fname)return;
+    if(f&&f.size>MAXB){file.value='';fname.textContent='Too big, keep it under 8 MB';fclear.hidden=true;file.closest('label').classList.add('bad');return}
+    file.closest('label').classList.remove('bad');fname.textContent=f?`${f.name} · ${(f.size/1048576).toFixed(1)} MB`:'Attach a file';fclear.hidden=!f;file.closest('label').classList.toggle('has',!!f)}
+  if(file){file.addEventListener('change',fileUI);fclear.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();file.value='';fileUI()})}
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!form.reportValidity())return;
     btn.disabled=true;status.className='contact-form-status';status.textContent='Sending…';
     try{
-      const res=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
+      const res=await fetch('/',{method:'POST',body:new FormData(form)}); // multipart, so the attachment goes too
       if(!res.ok)throw new Error(res.status);
-      form.reset();if(ref&&window.pfRef)ref.value=window.pfRef;
+      form.reset();fileUI();if(ref&&window.pfRef)ref.value=window.pfRef;
       status.textContent='Thanks! Your message is on its way. I’ll get back to you soon.';status.className='contact-form-status ok';
       if(window.pfTrack)window.pfTrack('contact_sent');
     }catch(err){
