@@ -48,6 +48,9 @@ function positionOverlays(){
   if(seat&&take){take.style.left=seat.x+'px';take.style.top=seat.y+'px'}
   const head=anchorPx(HEAD_FX,HEAD_FY);
   if(head&&bubble){bubble.style.left=head.x+'px';bubble.style.top=head.y+'px'}
+  // Ground glow: centred under the feet of the avatar + chair (native frame: x≈0.49, floor y≈0.95).
+  const floor=document.querySelector('.hero-floor'),feet=anchorPx(0.49,0.95),left=anchorPx(0.2,0.95),right=anchorPx(0.78,0.95);
+  if(floor&&feet&&left&&right){const w=right.x-left.x;Object.assign(floor.style,{left:feet.x+'px',top:feet.y+'px',bottom:'auto',width:w+'px',height:Math.max(34,w*.16)+'px',transform:'translate(-50%,-50%)'})}
   applyEdgeTrim();
 }
 function applyEdgeTrim(){
