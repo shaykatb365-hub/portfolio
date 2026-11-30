@@ -2,6 +2,7 @@
 // (set it in Netlify: Site configuration > Environment variables) and the same
 // value sent as the x-stats-key header.
 import { eventStore } from '../lib/store.mjs';
+import { ratingStore, rebuildSummary } from '../lib/ratings.mjs';
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -49,6 +50,15 @@ export function summarize(events) {
   const countries = {};
   const referrers = {};
   const devices = {};
+  const browsers = {};
+  const oses = {};
+  const campaigns = {};
+  const languages = {};
+  const screens = {};
+  const visitorKind = { new: 0, returning: 0 };
+  const sectionsSeen = {};
+  const leaves = []; // {depth, engaged}
+  const starts = []; // session start times, for the busiest-hours chart
 
   for (const e of events) {
     const day = e.at.slice(0, 10);
@@ -64,6 +74,20 @@ export function summarize(events) {
     }
     if (e.vid) (daily[day] = daily[day] || { visitors: new Set(), sessions: 0 }).visitors.add(e.vid);
     if (e.type === 'pageview' && e.referrer) inc(referrers, e.referrer);
+    if (e.type === 'pageview') {
+      inc(browsers, e.browser);
+      inc(oses, e.os);
+      inc(campaigns, e.utm);
+      inc(languages, (e.lang || '').split('-')[0]);
+      if (e.w) inc(screens, e.w < 600 ? 'phone (<600px)' : e.w < 1024 ? 'tablet / small laptop' : e.w < 1600 ? 'laptop' : 'large screen (1600px+)');
+      if (e.firstVisit) visitorKind.new++;
+      else visitorKind.returning++;
+      if (!s.counted) { s.counted = true; starts.push(e.at); }
+    }
+    if (e.type === 'leave') {
+      leaves.push({ sid: e.sid, depth: e.depth, engaged: e.engaged });
+      for (const sec of (e.detail || '').split(',')) if (sec) (sectionsSeen[sec] = sectionsSeen[sec] || new Set()).add(e.sid);
+    }
     if (e.type === 'leave' && e.seconds > s.seconds) s.seconds = e.seconds;
 
     if (e.project && ['case_open', 'case_close', 'video_play'].includes(e.type)) {
@@ -83,7 +107,7 @@ export function summarize(events) {
       p.views.set(e.sid, v);
     }
 
-    if (['resume_open', 'resume_download', 'certs_open', 'cert_download', 'share', 'category', 'contact_sent'].includes(e.type)) inc(actions, e.type);
+    if (['resume_open', 'resume_download', 'certs_open', 'cert_download', 'share', 'category', 'contact_sent', 'contact_start', 'rate'].includes(e.type)) inc(actions, e.type);
     if (e.type === 'click') inc(clicks, e.detail);
 
     if (e.ref) {
@@ -129,6 +153,15 @@ export function summarize(events) {
   projectRows.sort((a, b) => b.opens - a.opens);
 
   const sessionSeconds = [...sessions.values()].map((s) => s.seconds).filter((x) => x > 0);
+  // Keep only each session's last 'leave' (it has the furthest scroll and full time).
+  const lastLeave = new Map();
+  for (const l of leaves) lastLeave.set(l.sid, l);
+  const ll = [...lastLeave.values()];
+  const withSections = ll.length;
+  const sections = ['work', 'reel', 'about', 'contact'].map((id) => ({
+    id,
+    pct: withSections ? Math.round(((sectionsSeen[id]?.size || 0) / withSections) * 100) : 0,
+  }));
 
   return {
     totals: {
@@ -137,7 +170,20 @@ export function summarize(events) {
       avgSessionSeconds: avg(sessionSeconds),
       caseOpens: projectRows.reduce((t, p) => t + p.opens, 0),
       resumeDownloads: actions.resume_download || 0,
+      avgEngagedSeconds: avg(ll.map((l) => l.engaged).filter((x) => x > 0)),
+      avgScroll: avg(ll.map((l) => l.depth).filter((x) => x >= 0)),
+      newVisitors: visitorKind.new,
+      returningVisits: visitorKind.returning,
+      contactStarts: actions.contact_start || 0,
+      contactSent: actions.contact_sent || 0,
     },
+    sections,
+    browsers,
+    oses,
+    campaigns,
+    languages,
+    screens,
+    starts: starts.slice(-3000),
     daily: Object.entries(daily)
       .map(([day, d]) => ({ day, visitors: d.visitors.size, sessions: d.sessions }))
       .sort((a, b) => (a.day < b.day ? -1 : 1)),
@@ -157,8 +203,35 @@ export default async (req, context) => {
   if (!expected) return json({ error: 'STATS_KEY is not set in Netlify environment variables yet.' }, 503);
   if (!sameKey(req.headers.get('x-stats-key') || '', expected)) return json({ error: 'Wrong key.' }, 401);
 
+  // Approve / hide a written review: POST {key, status}
+  if (req.method === 'POST') {
+    let body;
+    try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
+    if (!/^r\/[a-z0-9-]{1,40}\/[a-z0-9]{6,24}$/.test(body?.key || '') || !['approved', 'hidden', 'pending'].includes(body?.status)) return json({ error: 'Bad request' }, 400);
+    const rs = ratingStore(context);
+    const r = await rs.get(body.key, { type: 'json' });
+    if (!r) return json({ error: 'Not found' }, 404);
+    r.status = body.status;
+    await rs.setJSON(body.key, r);
+    await rebuildSummary(rs);
+    return json({ ok: true });
+  }
+
   const url = new URL(req.url);
   const days = Math.max(1, Math.min(90, parseInt(url.searchParams.get('days') || '30', 10) || 30));
   const events = await loadEvents(eventStore(context), days);
-  return json({ days, generatedAt: new Date().toISOString(), ...summarize(events) });
+  let ratings = { projects: {}, reviews: [] };
+  try {
+    const rs = ratingStore(context);
+    const { blobs } = await rs.list({ prefix: 'r/' });
+    const all = await Promise.all(blobs.map(async (b) => ({ key: b.key, ...((await rs.get(b.key, { type: 'json' }).catch(() => null)) || {}) })));
+    for (const r of all) {
+      if (!r.project) continue;
+      const p = (ratings.projects[r.project] = ratings.projects[r.project] || { count: 0, sum: 0, dist: [0, 0, 0, 0, 0] });
+      p.count++; p.sum += r.stars; p.dist[r.stars - 1]++;
+      if (r.text) ratings.reviews.push({ key: r.key, project: r.project, stars: r.stars, text: r.text, name: r.name, at: r.at, status: r.status, country: r.country });
+    }
+    ratings.reviews.sort((a, b) => (a.at < b.at ? 1 : -1));
+  } catch {}
+  return json({ days, generatedAt: new Date().toISOString(), ...summarize(events), ratings });
 };

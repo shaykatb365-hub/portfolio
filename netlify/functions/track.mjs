@@ -7,7 +7,7 @@ import { eventStore } from '../lib/store.mjs';
 const TYPES = new Set([
   'pageview', 'case_open', 'case_close', 'video_play', 'category',
   'resume_open', 'resume_download', 'certs_open', 'cert_download',
-  'share', 'click', 'leave', 'contact_sent',
+  'share', 'click', 'leave', 'contact_sent', 'contact_start', 'rate', 'reel_open',
 ]);
 
 const str = (v, n = 80) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -29,6 +29,11 @@ export default async (req, context) => {
   const ua = req.headers.get('user-agent') || '';
   if (/bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(ua)) return new Response(null, { status: 204 });
   const device = /mobi|android|iphone/i.test(ua) ? 'mobile' : /ipad|tablet/i.test(ua) ? 'tablet' : 'desktop';
+  const browser = /edg\//i.test(ua) ? 'Edge' : /opr\/|opera/i.test(ua) ? 'Opera' : /samsungbrowser/i.test(ua) ? 'Samsung Internet'
+    : /firefox|fxios/i.test(ua) ? 'Firefox' : /chrome|crios/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : 'Other';
+  const os = /windows/i.test(ua) ? 'Windows' : /iphone|ipad|ipod/i.test(ua) ? 'iOS' : /mac os/i.test(ua) ? 'macOS'
+    : /android/i.test(ua) ? 'Android' : /linux/i.test(ua) ? 'Linux' : 'Other';
+  const isView = body.type === 'pageview';
 
   const now = new Date();
   const event = {
@@ -46,6 +51,16 @@ export default async (req, context) => {
     maxSlide: num(body.maxSlide, 500),
     slides: num(body.slides, 500),
     video: num(body.video, 100),
+    engaged: num(body.engaged, 6 * 3600),
+    utm: isView ? str(body.utm, 120) : '',
+    visits: isView ? num(body.visits, 100000) : undefined,
+    lang: isView ? str(body.lang, 12) : '',
+    tz: isView ? str(body.tz, 40) : '',
+    page: isView ? str(body.page, 60) : '',
+    w: isView ? num(body.w, 10000) : undefined,
+    browser: isView ? browser : '',
+    os: isView ? os : '',
+    stars: body.type === 'rate' ? num(body.stars, 5) : undefined,
     country: context?.geo?.country?.name || context?.geo?.country?.code || '',
     city: context?.geo?.city || '',
     device,

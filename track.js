@@ -47,7 +47,25 @@
   // 1. Page view
   let referrer='';
   try{if(document.referrer){const r=new URL(document.referrer);if(r.hostname!==location.hostname)referrer=r.hostname}}catch(e){}
-  send('pageview',{referrer,firstVisit,project:url.searchParams.get('project')||'',w:innerWidth});
+  // Campaign tags (?utm_source=linkedin&utm_campaign=jobs...), visit number, language,
+  // time zone and screen size. Nothing here identifies a person.
+  const utm=['source','medium','campaign'].map(k=>clean(url.searchParams.get('utm_'+k))).join('|').replace(/^\|+$/,'');
+  const visits=(parseInt(store.get('pf_visits')||'0',10)||0)+1;store.set('pf_visits',String(visits));
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+  send('pageview',{referrer,firstVisit,project:url.searchParams.get('project')||'',w:innerWidth,sh:screen.height,utm,visits,lang:(navigator.language||'').slice(0,12),tz,page:location.pathname});
+
+  // Home page: how far down people scroll and which sections they actually see.
+  let maxScroll=0;const seen=new Set();
+  addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;if(max>0){const d=Math.min(100,Math.round(scrollY/max*100));if(d>maxScroll)maxScroll=d}},{passive:true});
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.add(e.target.id);io.unobserve(e.target)}}),{threshold:.35});
+    ['work','reel','about','contact'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
+  }
+  // Time the tab was actually in front of them (not just open in the background).
+  let engaged=0,since=document.visibilityState==='visible'?Date.now():0;
+  // First interaction with the contact form (shows interest even without sending).
+  const cf=document.getElementById('contactForm');
+  if(cf)cf.addEventListener('focusin',()=>send('contact_start'),{once:true});
 
   // 2. Case studies: open, how far they got, how long they stayed
   const overlay=document.getElementById('caseOverlay');
@@ -124,13 +142,15 @@
   const started=Date.now();let lastSent=0;
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState!=='hidden'){
+      since=Date.now();
       // Back on the tab with a case study still open: keep measuring it.
       if(!current&&overlay&&overlay.classList.contains('open')&&caseId())openCurrent(caseId(),true);
       return;
     }
     closeCurrent();
+    if(since){engaged+=Date.now()-since;since=0}
     const s=Math.round((Date.now()-started)/1000);
-    if(s-lastSent>=5){lastSent=s;send('leave',{seconds:s})}
+    if(s-lastSent>=5){lastSent=s;send('leave',{seconds:s,engaged:Math.round(engaged/1000),depth:maxScroll,detail:[...seen].join(',')})}
   });
 
   // Expose the ref so the contact form can attach it to inquiries.

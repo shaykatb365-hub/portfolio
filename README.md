@@ -47,3 +47,25 @@ browsers you opted out with `?notrack=1`.
 ## History
 
 See `CHANGELOG.txt`.
+
+## Adding a case study
+
+1. Add an entry to the `projects` list at the top of `script.js` (copy an existing one).
+   Its position in the list is its order everywhere: the category grid and the
+   "full archive" reel under Selected Work.
+2. Put a cover image in `thumbs/` (about 1400px wide, JPG) and a small reel image at
+   `thumbs/reel/<id>.webp` (560x420). If the reel image is missing, the cover is used.
+
+## Ratings
+
+Every case study ends with a 5-star rating and an optional note (`ratings.js`,
+`netlify/functions/rate.mjs`). Stars count straight away; the average shows on cards
+once a project has 3 ratings. Written notes only appear after you approve them on
+`/stats.html`. Spam protection: honeypot field, minimum time on the case, one rating
+per browser per project, 12 per network per day, and notes with links are auto-marked spam.
+
+## Previewing without using Netlify credits
+
+Deploy previews are turned off in Netlify. To check a change before merging, open
+`index.html` from a downloaded copy of the branch, or ask Claude for screenshots.
+Only merging to `main` builds the live site.

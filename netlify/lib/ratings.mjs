@@ -1,0 +1,36 @@
+import { getStore } from '@netlify/blobs';
+
+// Ratings live in their own store. Deploy previews use a separate one.
+export function ratingStore(context) {
+  const env = context?.deploy?.context;
+  return getStore(!env || env === 'production' ? 'ratings' : 'ratings-preview');
+}
+
+// A project's average is only shown publicly once it has this many ratings.
+export const MIN_PUBLIC = 3;
+
+// Rebuild the public summary blob (one small JSON the site reads on load).
+// Only approved written reviews are included; star ratings count straight away.
+export async function rebuildSummary(store) {
+  const { blobs } = await store.list({ prefix: 'r/' });
+  const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: 'json' }).catch(() => null)))).filter(Boolean);
+  const out = {};
+  for (const r of all) {
+    if (r.status === 'spam') continue; // spam doesn't count toward the average
+    const p = (out[r.project] = out[r.project] || { sum: 0, count: 0, reviews: [] });
+    p.sum += r.stars;
+    p.count++;
+    if (r.text && r.status === 'approved') p.reviews.push({ stars: r.stars, text: r.text, name: r.name || '', at: r.at });
+  }
+  const summary = {};
+  for (const [id, p] of Object.entries(out)) {
+    p.reviews.sort((a, b) => (a.at < b.at ? 1 : -1));
+    summary[id] = {
+      count: p.count,
+      avg: p.count >= MIN_PUBLIC ? Math.round((p.sum / p.count) * 10) / 10 : null,
+      reviews: p.reviews.slice(0, 6),
+    };
+  }
+  await store.setJSON('summary', { updatedAt: new Date().toISOString(), projects: summary });
+  return { summary, all };
+}
