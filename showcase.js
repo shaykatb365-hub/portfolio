@@ -78,10 +78,10 @@
     if(hot)hot.classList.remove('fan-hot');hot=card;card.classList.add('fan-hot');hover=true;
     const p=projects.find(x=>x.id===card.dataset.id);if(!p)return;
     prev.dataset.id=p.id;prev.className='fan-preview fan-'+p.cat;
-    prev.innerHTML=`<span class="fp-img"><img src="${esc(p.img)}" alt=""></span><span class="fp-body"><em>${short[p.cat]||''} · ${esc(p.meta||'')}</em><strong>${esc(p.title)}</strong><span>${esc(p.desc||'')}</span><b>Open case study →</b></span>`;
-    const sr=stage.getBoundingClientRect(),cr=card.getBoundingClientRect(),w=Math.min(330,sr.width-20);
-    let x=cr.left+cr.width/2-sr.left-w/2;x=Math.max(10-0,Math.min(sr.width-w-10,x));
-    prev.style.width=w+'px';prev.style.left=x+'px';prev.style.top=Math.max(0,cr.top-sr.top-10)+'px';
+    prev.innerHTML=`<span class="fp-img"><img src="thumbs/reel/${esc(p.id)}.webp" onerror="this.onerror=null;this.src='${esc(p.img)}'" alt=""></span><span class="fp-body"><em>${short[p.cat]||''} · ${esc(p.meta||'')}</em><strong>${esc(p.title)}</strong><span>${esc(p.desc||'')}</span><b>Open case study →</b></span>`;
+    // Always centred over the avatar, in the lower half of the stage.
+    const sr=stage.getBoundingClientRect(),w=Math.min(480,sr.width-24);
+    prev.style.width=w+'px';prev.style.left=(sr.width-w)/2+'px';prev.style.top=Math.round(sr.height*.5)+'px';
     requestAnimationFrame(()=>prev.classList.add('on'));
   }
   function hide(){hideT=setTimeout(()=>{prev.classList.remove('on');if(hot)hot.classList.remove('fan-hot');hot=null;hover=false},160)}

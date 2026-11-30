@@ -343,3 +343,12 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 @media(max-width:1180px){.fan-top{padding:11px 11px 0}.fan-shot{margin:9px 8px 0}}
 @media(max-width:900px){.fan-top{padding:8px 9px 0;gap:4px}.fan-shot{margin:7px 6px 0;border-radius:7px}.fan-meta{display:none}}
 @media(max-width:600px){.hero-links{display:none}.hero-stage{margin-top:18px}}
+/* Hover preview v2: frosted glass, centred over the avatar, image beside text */
+.fan-preview{display:grid;grid-template-columns:44% 1fr;align-items:stretch;transform:translateY(calc(-50% + 14px)) scale(.95);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:22px;
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.fan-preview.on{transform:translateY(-50%)}
+.fan-preview .fp-img{aspect-ratio:4/3;align-self:center;margin:10px 0 10px 10px;border-radius:14px}
+.fan-preview .fp-body{padding:16px 18px 16px 16px;justify-content:center}
+.fan-preview .fp-body span{-webkit-line-clamp:3}
