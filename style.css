@@ -641,3 +641,31 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 @media (prefers-reduced-motion:reduce){.dd-ray,.dd-dot,.dd-half polygon{transition:none}.dd-panel.dd-in>*{animation:none}}
 .dd-half text{display:none}
 .dd svg{max-width:980px;margin:0 auto}
+/* Double Diamond v2: rounded diamonds, feedback loop, career balls */
+.dd-stage{position:relative;max-width:980px;margin:0 auto}
+.dd-stage svg{width:100%;height:auto;display:block;overflow:visible}
+.dd-path{fill:none;stroke:rgba(241,238,232,.22);stroke-width:2.5;stroke-linecap:round;transition:stroke .5s ease}
+.dd-path.lit{stroke:rgba(241,238,232,.7)}
+.dd-loop{stroke-dasharray:3 9}
+.dd-loop.lit{stroke:rgba(248,132,0,.85)}
+.dd-arrow{fill:none;stroke:rgba(248,132,0,.85);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dd-node{fill:#0d0d0d;stroke:rgba(241,238,232,.75);stroke-width:2.5}
+.dd-ball{width:18px;height:18px;margin:-9px 0 0 -9px;transition:opacity .35s ease}
+.dd-card{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(24,24,24,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13.5px;font-weight:600;color:var(--faint);white-space:nowrap;min-width:170px;opacity:.35;transition:opacity .4s ease,border-color .4s ease,box-shadow .4s ease}
+.dd-card:empty{display:none}
+.dd-c1{left:28%;top:42.4%}.dd-c2{left:72%;top:42.4%}.dd-c3{left:72%;top:86%}
+.dd-card.on{opacity:1;color:var(--text);border-color:rgba(248,132,0,.4);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.dd-card em{margin-left:auto;font-style:normal;font-size:10px;color:var(--faint);font-weight:700}
+.dd-card.dd-swap span{animation:ddSwap .45s cubic-bezier(.2,.82,.2,1)}
+@keyframes ddSwap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dd-ico{width:14px;height:14px;border-radius:50%;border:2px solid var(--orange);flex:none}
+.dd-ico-0{border-style:dashed}.dd-ico-1{border-radius:4px}.dd-ico-2{background:rgba(248,132,0,.3)}.dd-ico-3{border-color:#f1eee8}.dd-ico-4{border-style:dotted}
+.dd-tabs{grid-template-columns:repeat(5,1fr)}
+@media (max-width:600px){
+  .dd-card{font-size:10.5px;padding:5px 8px;gap:5px;min-width:0;border-radius:8px}
+  .dd-card em{display:none}.dd-ico{width:9px;height:9px;border-width:1.5px}
+  .dd-ball{width:12px;height:12px;margin:-6px 0 0 -6px}
+  .dd-tabs{grid-template-columns:repeat(5,1fr);gap:5px}
+  .dd-tabs button{font-size:11px;padding:8px 3px}
+}
+.dd-c1{top:38.9%}.dd-c2{top:38.9%}.dd-c3{top:90.5%}

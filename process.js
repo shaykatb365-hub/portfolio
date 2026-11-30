@@ -1,61 +1,96 @@
-// "How I work": the Double Diamond, in my own context. Four phases; the active one
-// lights up and its rays fan out (diverge) or pull together (converge). It steps
-// through the phases on its own while on screen, and stops once someone picks one.
+// "How I work": a rounded Double Diamond with a feedback loop, in my own context.
+// The same two balls as the career map run along it: they split around each diamond
+// (cream on top, orange below), meet at the nodes, and a merged ball runs the
+// feedback loop back into design. The card in each diamond cycles through what
+// I'm doing at that moment; the panel below explains the current phase.
 (function(){
   const dd=document.getElementById('dd'),panel=document.getElementById('ddPanel');
   if(!dd||!panel)return;
   const P=[
-    {k:'Discover',verb:'Understand',mode:'Open up',q:'What are we actually trying to solve?',
-     do:'Talk to the people doing the work, watch the floor, read the old logs and look at what others do. Collect more than I need.',
+    {k:'Research',mode:'Open up',items:['User interviews','Field observation','Competitor scan'],
+     q:'Who are we designing for, and what do they struggle with?',
+     do:'Talk to users, watch them work, read the old logs and look at what others do. Collect more than I need.',
      ai:'Brainstorm research questions, summarise interview notes, map competitors fast.',
      eg:'OMAF: worker conversations, floor observation and paper-log reviews before a single screen.'},
-    {k:'Define',verb:'Structure',mode:'Narrow down',q:'What is the real problem, and for whom?',
-     do:'Frame the problem, map each role’s workflow, information architecture and user flows. Decide what matters most.',
+    {k:'Define',mode:'Narrow down',items:['Journeys & personas','Problem framing','User flows'],
+     q:'What is the real problem, and for whom?',
+     do:'Frame the problem, map each role’s journey, information architecture and flows. Decide what matters most.',
      ai:'Stress-test assumptions and surface edge cases before they reach design.',
      eg:'OMAF: separate flows for plant managers, supervisors, sales and accountants.'},
-    {k:'Develop',verb:'Design',mode:'Open up',q:'What are the ways this could work?',
-     do:'Explore directions, wireframe, then build high-fidelity UI and reusable components. Test with real users where I can.',
+    {k:'Design',mode:'Open up',items:['Wireframes','High-fidelity UI','Prototype'],
+     q:'What are the ways this could work?',
+     do:'Explore directions, wireframe, then build high-fidelity UI and reusable components.',
      ai:'Generate alternative directions and scaffold quick prototypes to test ideas early.',
-     eg:'Hoomanely: four hypotheses, five high-fidelity screens, three user test sessions.'},
-    {k:'Deliver',verb:'Refine',mode:'Narrow down',q:'What can be removed, simplified or made better?',
-     do:'Polish, hand off with clear specs, support rollout and training, then audit after launch and iterate.',
-     ai:'Draft specs, handoff notes and documentation so engineers get answers faster.',
-     eg:'OMAF: trained 20+ staff; 3,500+ invoices processed since launch.'}
+     eg:'Hoomanely: four hypotheses turned into five high-fidelity screens.'},
+    {k:'Test',mode:'Narrow down',items:['Usability tests','Friction found','Fix list'],
+     q:'Where do people get stuck?',
+     do:'Put prototypes in front of real users, watch where they hesitate, and log every friction point.',
+     ai:'Draft test scripts and cluster findings into themes.',
+     eg:'Hoomanely: three real-user test sessions shaped the final screens.'},
+    {k:'Iterate',mode:'Feedback loop',items:['Feedback','Iterate','Ship & audit'],
+     q:'What did we learn, and what changes?',
+     do:'Feed findings back into the design, ship, then audit after launch and keep improving.',
+     ai:'Draft specs, changelogs and handoff notes so fixes ship faster.',
+     eg:'OMAF: post-launch audits and staff training; 3,500+ invoices processed since launch.'}
   ];
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const VW=1000,VH=360,Y=140;
+  // Rounded diamond halves (top + bottom) and the feedback loop under diamond two.
+  const half=(x0,dir)=>{const xa=x0+220,x1=x0+440;return `M${x0},${Y} L${xa-45},${Y+dir*88} Q${xa},${Y+dir*112} ${xa+45},${Y+dir*88} L${x1},${Y}`};
+  const D={t1:half(60,-1),b1:half(60,1),t2:half(500,-1),b2:half(500,1),loop:`M940,${Y} C975,330 465,330 500,${Y}`};
+  dd.innerHTML=`<div class="dd-stage"><svg viewBox="0 0 ${VW} ${VH}" aria-hidden="true">
+      ${Object.entries(D).map(([k,d])=>`<path class="dd-path dd-${k}" d="${d}"/>`).join('')}
+      <path class="dd-arrow" d="M728,274.5 L716,282.5 L728,290.5"/>
+      ${[60,500,940].map(x=>`<circle class="dd-node" cx="${x}" cy="${Y}" r="13"/>`).join('')}
+    </svg>
+    <div class="dd-card dd-c1"></div><div class="dd-card dd-c2"></div><div class="dd-card dd-c3"></div>
+    <span class="st-ball st-v dd-ball" data-b="v"></span><span class="st-ball st-p dd-ball" data-b="p"></span><span class="st-ball st-m dd-ball" data-b="m"></span>
+  </div>
+  <div class="dd-tabs" role="tablist" aria-label="Design process phases">${P.map((p,i)=>`<button type="button" role="tab" data-i="${i}"><b>0${i+1}</b>${esc(p.k)}</button>`).join('')}</div>`;
+  const stage=dd.querySelector('.dd-stage'),svg=stage.querySelector('svg'),tabs=[...dd.querySelectorAll('.dd-tabs button')];
+  const path=k=>svg.querySelector('.dd-'+k),L={};for(const k in D)L[k]=path(k).getTotalLength();
+  const balls={};stage.querySelectorAll('.dd-ball').forEach(b=>balls[b.dataset.b]=b);
+  const cards=[stage.querySelector('.dd-c1'),stage.querySelector('.dd-c2'),stage.querySelector('.dd-c3')];
 
-  // Two diamonds on a 1000 x 240 canvas. Each half is one phase.
-  const Y=120,T=16,B=224,xs=[40,270,500,730,960];
-  const halves=[0,1,2,3].map(i=>{const a=xs[i],b=xs[i+1],div=i%2===0;
-    return div?`${a},${Y} ${b},${T} ${b},${B}`:`${a},${T} ${b},${Y} ${a},${B}`});
-  // Rays: from the point out to the wide edge (diverge) or from the wide edge into the point (converge).
-  const rays=i=>{const a=xs[i],b=xs[i+1],div=i%2===0,out=[];
-    for(let n=0;n<7;n++){const y=T+14+(B-T-28)*n/6;out.push(div?`M${a},${Y} L${b-6},${y}`:`M${a+6},${y} L${b},${Y}`)}return out};
-  dd.innerHTML=`<svg viewBox="0 0 1000 240" role="img" aria-label="Double Diamond: Discover, Define, Develop, Deliver">
-    <defs><linearGradient id="ddFill" x1="0" x2="1"><stop offset="0" stop-color="#f88400" stop-opacity=".28"/><stop offset="1" stop-color="#f88400" stop-opacity=".06"/></linearGradient></defs>
-    ${P.map((p,i)=>`<g class="dd-half" data-i="${i}"><polygon points="${halves[i]}"/>${rays(i).map((d,n)=>`<path class="dd-ray" d="${d}" style="--n:${n}"/>`).join('')}
-      <text x="${(xs[i]+xs[i+1])/2+(i%2?-30:30)}" y="${Y+5}" text-anchor="middle">${esc(p.k)}</text></g>`).join('')}
-    <path class="dd-outline" d="M40,${Y} L270,${T} L500,${Y} L730,${T} L960,${Y} L730,${B} L500,${Y} L270,${B} Z"/>
-    <circle class="dd-dot" r="9" cx="40" cy="${Y}"/>
-  </svg>
-  <div class="dd-tabs" role="tablist" aria-label="Design phases">${P.map((p,i)=>`<button type="button" role="tab" data-i="${i}"><b>0${i+1}</b>${esc(p.k)}<small>${esc(p.verb)}</small></button>`).join('')}</div>`;
-  const halvesEl=[...dd.querySelectorAll('.dd-half')],tabs=[...dd.querySelectorAll('.dd-tabs button')],dot=dd.querySelector('.dd-dot');
-  let cur=-1,auto=!reduce,timer=null,visible=false;
-
+  const PHASE_S=3.6;let t=0,last=0,visible=false,cur=-1,item=-1,raf=0;
+  const at=(k,f)=>{const p=path(k).getPointAtLength(L[k]*Math.max(0,Math.min(1,f)));return p};
+  function place(b,p,o){const s=stage.clientWidth/VW;balls[b].style.transform=`translate(${p.x*s}px,${p.y*s}px)`;balls[b].style.opacity=o}
+  function frame(){
+    const n=P.length,ph=Math.floor(t)%n,f=t-Math.floor(t),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2; // ease in-out
+    if(ph<4){const d=ph<2?'1':'2',g=(ph%2)*.5+e*.5;place('v',at('t'+d,g),1);place('p',at('b'+d,g),1);const m=at('t'+d,g);place('m',m,0)}
+    else{const p=at('loop',e);place('m',p,1);place('v',p,0);place('p',p,0)}
+    if(ph!==cur)show(ph);
+    const it=Math.min(2,Math.floor(f*3));if(it!==item){item=it;cardText(ph,it)}
+  }
+  function cardText(ph,it){
+    const c=cards[ph<2?0:ph<4?1:2],p=P[ph];
+    cards.forEach(x=>x.classList.toggle('on',x===c));
+    c.innerHTML=`<i class="dd-ico dd-ico-${ph}"></i><span>${esc(p.items[it])}</span><em>${it+1}/3</em>`;
+    c.classList.remove('dd-swap');void c.offsetWidth;c.classList.add('dd-swap');
+  }
   function show(i){
-    cur=i;const p=P[i];
-    halvesEl.forEach((g,k)=>{g.classList.toggle('on',k===i);g.classList.toggle('done',k<i)});
-    tabs.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i)});
-    dot.setAttribute('cx',xs[i+1]);
+    cur=i;item=-1;const p=P[i];
+    tabs.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-selected',k===i);b.tabIndex=k===i?0:-1});
+    svg.querySelectorAll('.dd-path').forEach(el=>el.classList.remove('lit'));
+    (i<2?['t1','b1']:i<4?['t2','b2']:['loop']).forEach(k=>path(k).classList.add('lit'));
     panel.classList.remove('dd-in');void panel.offsetWidth;panel.classList.add('dd-in');
     panel.innerHTML=`<div class="dd-main"><p class="dd-kicker">0${i+1} · ${esc(p.k)} <span>· ${esc(p.mode)}</span></p><h4>${esc(p.q)}</h4><p>${esc(p.do)}</p></div>
       <div class="dd-side"><div class="dd-ai"><span>With AI</span><p>${esc(p.ai)}</p></div><div class="dd-eg"><span>In practice</span><p>${esc(p.eg)}</p></div></div>`;
   }
-  function tick(){if(!auto||!visible)return;show((cur+1)%P.length);timer=setTimeout(tick,4200)}
-  function pick(i){auto=false;clearTimeout(timer);show(i)}
-  dd.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)pick(+t.dataset.i)});
-  dd.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();pick((cur+1)%4);tabs[cur].focus()}if(e.key==='ArrowLeft'){e.preventDefault();pick((cur+3)%4);tabs[cur].focus()}});
-  show(0);
-  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{visible=e.isIntersecting;clearTimeout(timer);if(visible&&auto)timer=setTimeout(tick,3200)}),{threshold:.4}).observe(dd);
+  function loop(now){
+    const dt=last?Math.min(80,now-last):0;last=now;
+    if(!reduce)t=(t+dt/1000/PHASE_S)%P.length;
+    frame();
+    if(visible&&!document.hidden)raf=requestAnimationFrame(loop);else last=0;
+  }
+  function start(){cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop)}
+  dd.addEventListener('click',e=>{const b=e.target.closest('.dd-tabs button');if(b){t=+b.dataset.i+.001;frame()}});
+  dd.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const i=(cur+(e.key==='ArrowRight'?1:P.length-1))%P.length;t=i+.001;frame();tabs[i].focus()}});
+  addEventListener('resize',frame,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&visible)start()});
+  // Every card starts with its phase's first item, dimmed; the active one lights up.
+  [0,2,4].forEach((ph,n)=>{cards[n].innerHTML=`<i class="dd-ico dd-ico-${ph}"></i><span>${esc(P[ph].items[0])}</span><em>1/3</em>`});
+  frame();
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{visible=e.isIntersecting;if(visible)start()}),{threshold:.25}).observe(dd);
 })();
