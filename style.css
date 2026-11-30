@@ -318,3 +318,28 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 }
 /* Header is always visible (previously it only appeared after scrolling) */
 .nav{transform:none;opacity:1}
+/* Fan cards v2: full (uncropped) project shot inside a tinted card, so no cut-off words */
+.fan-face{background:linear-gradient(170deg,#262019 0%,#141414 60%)}
+.fan-brand .fan-face{background:linear-gradient(170deg,#2a2418 0%,#141414 60%)}.fan-packaging .fan-face{background:linear-gradient(170deg,#1b2620 0%,#141414 60%)}.fan-social .fan-face{background:linear-gradient(170deg,#1d2030 0%,#141414 60%)}
+.fan-face>img{display:none}
+.fan-top{position:relative;background:none;padding:14px 14px 0}
+.fan-shot{position:relative;display:block;margin:12px 10px 0;aspect-ratio:4/3;border-radius:10px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.45);border:1px solid rgba(241,238,232,.08)}
+.fan-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.85) saturate(.9);transition:filter .4s ease,transform .6s ease}
+.fan-meta{display:block;padding:10px 14px 0;font-size:10px;letter-spacing:.08em;color:var(--faint)}
+.fan-card:hover .fan-shot img{filter:none;transform:scale(1.03)}
+.fan-open .fan-card.fan-hot{z-index:30!important;transform:rotate(calc(var(--k) * var(--step) * .35)) translateY(-26px) scale(1.07)}
+.fan-open .fan-card.fan-hot .fan-face{border-color:rgba(248,132,0,.65);box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 0 1px rgba(248,132,0,.35)}
+/* Landscape preview that appears in front on hover */
+.fan-preview{position:absolute;z-index:12;display:block;border-radius:18px;overflow:hidden;background:rgba(22,22,22,.96);border:1px solid rgba(241,238,232,.14);box-shadow:0 30px 70px rgba(0,0,0,.65);
+  opacity:0;transform:translateY(14px) scale(.94);pointer-events:none;transition:opacity .28s ease,transform .38s cubic-bezier(.22,1,.36,1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.fan-preview.on{opacity:1;transform:none;pointer-events:auto}
+.fp-img{display:block;aspect-ratio:16/10;overflow:hidden;background:#111}.fp-img img{width:100%;height:100%;object-fit:cover;display:block}
+.fp-body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
+.fp-body em{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.fan-brand .fp-body em{color:#f6c27a}.fan-packaging .fp-body em{color:#9fd3a8}.fan-social .fp-body em{color:#a9b8ff}
+.fp-body strong{font-family:var(--display);font-size:18px;line-height:1.15;letter-spacing:-.02em;color:var(--text)}
+.fp-body span{font-size:12.5px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fp-body b{margin-top:4px;font-size:12px;font-weight:600;color:var(--orange)}
+@media(max-width:1180px){.fan-top{padding:11px 11px 0}.fan-shot{margin:9px 8px 0}}
+@media(max-width:900px){.fan-top{padding:8px 9px 0;gap:4px}.fan-shot{margin:7px 6px 0;border-radius:7px}.fan-meta{display:none}}
+@media(max-width:600px){.hero-links{display:none}.hero-stage{margin-top:18px}}
