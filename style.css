@@ -352,3 +352,11 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .fan-preview .fp-img{aspect-ratio:4/3;align-self:center;margin:10px 0 10px 10px;border-radius:14px}
 .fan-preview .fp-body{padding:16px 18px 16px 16px;justify-content:center}
 .fan-preview .fp-body span{-webkit-line-clamp:3}
+/* Fan v3: positions are driven by script for a continuous drift */
+.fan-card,.fan-open .fan-card{transition:opacity .4s ease,filter .4s ease;transform:none}
+.fan-open .fan-card:hover,.fan-open .fan-card.fan-hot{transform:none}
+.fan-paused .fan-card{transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .4s ease}
+.fan-card .fan-face{transition:border-color .3s ease,box-shadow .3s ease}
+.fan-card:hover .fan-face{border-color:rgba(248,132,0,.65);box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 0 1px rgba(248,132,0,.35)}
+.fp-close{position:absolute;top:8px;right:10px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:var(--text);font-size:18px;line-height:1;cursor:pointer}
+.fan-preview{cursor:pointer}
