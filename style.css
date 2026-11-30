@@ -763,3 +763,14 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
   body.at-top .m-fabs{transform:translateY(-54px)}
 }
 @media (max-width:600px) and (max-height:700px){.hero{padding-top:100px}}
+/* YouTube case videos: poster + play button, iframe loads on tap */
+.case-yt{position:relative;aspect-ratio:16/9;background:#050505;overflow:hidden}
+.case-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.case-yt-play{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer}
+.case-yt-play img{width:100%;height:100%;object-fit:cover;filter:brightness(.7);transition:filter .3s ease,transform .6s ease}
+.case-yt-play:hover img{filter:brightness(.85);transform:scale(1.02)}
+.case-yt-btn{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 12px 40px rgba(248,132,0,.45);transition:transform .25s ease}
+.case-yt-play:hover .case-yt-btn{transform:scale(1.08)}
+.case-yt-btn svg{width:30px;height:30px;fill:#111;margin-left:4px}
+@media (max-width:600px){.case-yt-btn{width:60px;height:60px;margin:-30px 0 0 -30px}.case-yt-btn svg{width:24px;height:24px}}
+.case-header-actions .close-btn{position:static;line-height:1}
