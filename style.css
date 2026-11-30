@@ -552,3 +552,32 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
   .st-ball.st-m{background:radial-gradient(circle at 35% 30%,#fff 0,#ffc271 30%,#f88400 65%,#b45f00);box-shadow:0 0 22px rgba(248,132,0,.7),0 0 0 3px rgba(241,238,232,.25)}
   .st-shadow{position:absolute;left:0;top:0;width:18px;height:5px;margin:-3px 0 0 -9px;border-radius:50%;background:rgba(0,0,0,.65);filter:blur(1.5px);z-index:2}
 }
+/* Career staircase on every screen size (desktop gets names on the steps) */
+.career-map{height:380px}
+.cm-stairs{display:block;position:absolute;inset:0;overflow:hidden}
+.st-step{position:absolute;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#232323,#161616 70%);border-top:3px solid rgba(241,238,232,.16);box-shadow:inset 1px 0 0 rgba(0,0,0,.5);transition:border-color .3s ease,background .3s ease;cursor:pointer}
+.st-step em{position:absolute;left:0;right:0;top:10px;text-align:center;font-style:normal;font-size:10px;letter-spacing:.1em;font-weight:700;color:rgba(241,238,232,.25);transition:color .3s ease}
+.st-names{position:absolute;left:4px;right:4px;top:27px;display:flex;justify-content:center;gap:4px}
+.st-name{flex:1 1 0;min-width:0;border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:600;color:rgba(241,238,232,.3);cursor:pointer;line-height:1.25;transition:color .3s ease}
+.st-step.reached .st-name{color:var(--muted)}
+.st-step .st-name.on{color:var(--text)}
+.st-step .st-name.on.st-l-p{color:var(--orange)}
+.st-name:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:4px}
+.st-step.reached.sk-v{border-top-color:rgba(241,238,232,.8)}
+.st-step.reached.sk-split{border-image:linear-gradient(90deg,rgba(241,238,232,.8) 50%,var(--orange) 50%) 1;border-top-width:3px;border-top-style:solid}
+.st-step.reached.sk-m{border-image:linear-gradient(90deg,var(--orange),rgba(241,238,232,.8)) 1;border-top-width:3px;border-top-style:solid}
+.st-step.st-next{background:repeating-linear-gradient(135deg,rgba(248,132,0,.08) 0 6px,transparent 6px 12px);border-top:2px dashed rgba(248,132,0,.5);border-image:none!important}
+.st-step.reached em{color:var(--muted)}
+.st-step.on em{color:var(--orange)}
+.st-step.on{background:linear-gradient(180deg,rgba(248,132,0,.16),#161616 75%)}
+.st-ball{position:absolute;left:0;top:0;border-radius:50%;will-change:transform;z-index:3}
+.st-ball.st-v{background:radial-gradient(circle at 35% 30%,#fff,#d9d3c9 55%,#a8a197);box-shadow:0 0 14px rgba(241,238,232,.35)}
+.st-ball.st-p{background:radial-gradient(circle at 35% 30%,#ffd29a,#f88400 55%,#b45f00);box-shadow:0 0 16px rgba(248,132,0,.55)}
+.st-ball.st-m{background:radial-gradient(circle at 35% 30%,#fff 0,#ffc271 30%,#f88400 65%,#b45f00);box-shadow:0 0 22px rgba(248,132,0,.7),0 0 0 3px rgba(241,238,232,.25)}
+.st-shadow{position:absolute;left:0;top:0;height:6px;margin-top:-3px;border-radius:50%;background:rgba(0,0,0,.65);filter:blur(1.5px);z-index:2}
+.career-map{background:radial-gradient(circle at 80% 20%,rgba(248,132,0,.09),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,0))}
+@media (max-height:820px) and (min-width:601px){.career-map{height:300px}}
+@media (max-width:600px){.career-map{height:210px}.st-names{display:none}.st-step em{font-size:9px;letter-spacing:.06em;top:9px}}
+.career-legend i{width:12px;height:12px;border-radius:50%}
+.lg-visual{background:radial-gradient(circle at 35% 30%,#fff,#d9d3c9 55%,#a8a197)}.lg-product{background:radial-gradient(circle at 35% 30%,#ffd29a,#f88400 55%,#b45f00)}
+@media (max-width:600px){.career-legend i{width:10px;height:10px}}
