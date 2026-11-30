@@ -728,9 +728,9 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 @media (max-width:600px){
   .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:96px;padding-bottom:28px}
   .hero-copy{flex:none}
-  .hero-stage{flex:1 1 auto;height:auto;min-height:min(56svh,430px);max-height:500px;margin-top:72px}
+  .hero-stage{flex:1 1 auto;width:100%;align-self:stretch;height:auto;min-height:min(46svh,360px);max-height:460px;margin-top:24px}
 }
-@media (max-width:600px) and (max-height:700px){.hero{padding-top:84px}.hero-stage{min-height:min(46svh,340px);margin-top:66px}}
+@media (max-width:600px) and (max-height:700px){.hero{padding-top:84px}.hero-stage{min-height:min(44svh,300px);margin-top:30px}}
 /* Career: headline + legend pinned with the staircase and card */
 .career-sticky .career-head{gap:12px 30px;margin-bottom:14px}
 .career-sticky .career-head .eyebrow{margin-bottom:8px}
