@@ -708,3 +708,18 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .contact-file.has .contact-file-box{border-style:solid;border-color:rgba(248,132,0,.45);color:var(--text)}
 .contact-file.bad .contact-file-box{border-color:#e5484d;color:#ff8a8d}
 @media (max-width:600px){.contact-file-box{padding:11px 12px;font-size:13px}}
+/* Unique views + likes */
+.project-views{display:inline-flex;align-items:center;gap:12px;margin-left:10px;padding-left:10px;border-left:1px solid var(--line);color:var(--faint);letter-spacing:.06em}
+.project-views i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+.project-views svg,.case-stats svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.project-views .pv-like svg{fill:rgba(248,132,0,.55);stroke:var(--orange)}
+.case-stats{display:inline-flex;align-items:center;gap:12px;margin-left:12px;vertical-align:middle}
+.cs-views{display:inline-flex;align-items:center;gap:5px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.cs-like{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:border-color .2s ease,color .2s ease,background .2s ease}
+.cs-like svg{width:14px;height:14px}
+.cs-like:hover{border-color:rgba(248,132,0,.5);color:var(--text)}
+.cs-like.on{border-color:rgba(248,132,0,.6);background:rgba(248,132,0,.1);color:var(--text)}
+.cs-like.on svg{fill:var(--orange);stroke:var(--orange)}
+.cs-like.pop svg{animation:likePop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@media (max-width:600px){#caseIntro .case-stats{display:flex;margin:0 0 14px}}

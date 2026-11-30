@@ -2,6 +2,7 @@
 // (set it in Netlify: Site configuration > Environment variables) and the same
 // value sent as the x-stats-key header.
 import { eventStore } from '../lib/store.mjs';
+import { viewStore, seedViews } from '../lib/views.mjs';
 import { ratingStore, rebuildSummary } from '../lib/ratings.mjs';
 
 const json = (data, status = 200) =>
@@ -232,6 +233,12 @@ export default async (req, context) => {
       if (r.text) ratings.reviews.push({ key: r.key, project: r.project, stars: r.stars, text: r.text, name: r.name, at: r.at, status: r.status, country: r.country });
     }
     ratings.reviews.sort((a, b) => (a.at < b.at ? 1 : -1));
+  } catch {}
+  // Public view counts: make sure every case study opened in this window is counted
+  // (catches views from before the counter existed). Cheap: only new pairs are written.
+  try {
+    const pairs = events.filter((e) => e.vid && e.project && (e.type === 'case_open' || e.type === 'pageview')).map((e) => [e.project, e.vid]);
+    await seedViews(viewStore(context), pairs);
   } catch {}
   return json({ days, generatedAt: new Date().toISOString(), ...summarize(events), ratings });
 };
