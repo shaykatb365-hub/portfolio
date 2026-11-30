@@ -45,3 +45,15 @@
   const all=document.getElementById('reelAll');
   if(all)all.addEventListener('click',()=>{if(typeof renderProjects==='function'){renderProjects('all');document.getElementById('projectGrid').scrollIntoView({behavior:'smooth',block:'start'})}});
 })();
+
+// Hero halo: small project tiles slowly orbiting the avatar. Built from the same
+// `projects` list, so it stays in sync. Clicking a tile opens that case study.
+(function(){
+  const spin=document.getElementById('haloSpin');
+  if(!spin||typeof projects==='undefined')return;
+  const list=projects.slice(0,12),n=list.length;
+  spin.innerHTML=list.map((p,i)=>`<button type="button" class="halo-tile" tabindex="-1" data-id="${p.id}" title="${p.title.replace(/"/g,'&quot;')}" style="--a:${(360/n)*i}deg;--d:${(i*0.12).toFixed(2)}s"><span><img src="thumbs/reel/${p.id}.webp" onerror="this.onerror=null;this.src='${p.img}'" alt="" loading="lazy" decoding="async"></span></button>`).join('');
+  spin.addEventListener('click',e=>{const t=e.target.closest('.halo-tile');if(t&&typeof openCase==='function')openCase(t.dataset.id)});
+  const halo=document.getElementById('heroHalo');
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>halo.classList.toggle('halo-paused',!e.isIntersecting))).observe(halo);
+})();

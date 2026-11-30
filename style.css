@@ -271,3 +271,19 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .project-rating{font-size:12px;font-weight:600;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
 .project-rating b,.reel-rating b{color:var(--orange)}.project-rating span,.reel-rating span{color:var(--faint);font-weight:500}
 @media(max-width:520px){.case-stars button{width:40px;height:40px}.case-rate-row{flex-direction:column}.case-rate-send{padding:12px 20px}}
+/* Hero halo: project tiles orbiting the avatar on the ambient ring */
+.hero-halo{position:absolute;z-index:0;width:min(520px,65%);aspect-ratio:1;container-type:size;left:50%;top:51%;transform:translate(-50%,-50%);pointer-events:none}
+.halo-spin{position:absolute;inset:0;animation:haloSpin 120s linear infinite}
+.halo-tile{position:absolute;left:50%;top:50%;width:58px;height:43px;margin:-21.5px 0 0 -29px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform:rotate(var(--a)) translateY(-50cqw) rotate(calc(var(--a) * -1))}
+.halo-tile span{display:block;width:100%;height:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(241,238,232,.14);box-shadow:0 10px 26px rgba(0,0,0,.55);opacity:0;transform:scale(.6);animation:haloIn .9s cubic-bezier(.2,.8,.2,1) forwards,haloCounter 120s linear infinite;animation-delay:calc(3.2s + var(--d)),0s;transition:border-color .3s ease,box-shadow .3s ease}
+.halo-tile img{width:100%;height:100%;object-fit:cover;filter:saturate(.75) brightness(.7);transition:filter .3s ease}
+.halo-tile:hover span{border-color:rgba(248,132,0,.7);box-shadow:0 0 0 1px rgba(248,132,0,.5),0 14px 30px rgba(0,0,0,.6)}
+.halo-tile:hover img{filter:none}
+.hero-halo:hover .halo-spin,.hero-halo:hover .halo-tile span,.hero-halo.halo-paused .halo-spin,.hero-halo.halo-paused .halo-tile span{animation-play-state:running,paused}
+.hero-halo:hover .halo-spin,.hero-halo.halo-paused .halo-spin{animation-play-state:paused}
+@keyframes haloSpin{to{transform:rotate(360deg)}}
+@keyframes haloCounter{from{rotate:0deg}to{rotate:-360deg}}
+@keyframes haloIn{to{opacity:.85;transform:scale(1)}}
+@media(max-width:900px){.halo-tile{width:42px;height:31px;margin:-15.5px 0 0 -21px}.halo-tile span{border-radius:8px}}
+@media(prefers-reduced-motion:reduce){.halo-spin,.halo-tile span{animation:none!important;opacity:.85;transform:none}}
+@media(max-width:600px){.hero-halo{display:none}}
