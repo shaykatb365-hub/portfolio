@@ -360,3 +360,50 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .fan-card:hover .fan-face{border-color:rgba(248,132,0,.65);box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 0 1px rgba(248,132,0,.35)}
 .fp-close{position:absolute;top:8px;right:10px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:var(--text);font-size:18px;line-height:1;cursor:pointer}
 .fan-preview{cursor:pointer}
+/* Contact overlay: the form opens over the page on desktop and as a sheet on phones */
+.nav-talk{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--orange);color:#111;border-radius:999px;padding:10px 15px;font-size:12px;font-weight:700;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.nav-talk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.nav-talk:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(248,132,0,.3)}
+.contact-cta{padding:34px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(248,132,0,.07),rgba(255,255,255,.01));align-self:center}
+.contact-cta h3{font-family:var(--display);font-size:clamp(26px,2.6vw,36px);line-height:1.08;letter-spacing:-.035em;margin:0 0 12px}
+.contact-cta p:not(.eyebrow){color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 26px;max-width:420px}
+.contact-open{border:0;background:var(--orange);color:#111;font-weight:700;font-size:15px;border-radius:999px;padding:15px 22px;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.contact-open span{margin-left:6px;display:inline-block;transition:transform .25s ease}
+.contact-open:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(248,132,0,.28)}.contact-open:hover span{transform:translateX(3px)}
+.contact-overlay{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;visibility:hidden;pointer-events:none}
+.contact-overlay.open{visibility:visible;pointer-events:auto}
+.contact-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .3s ease}
+.contact-overlay.open .contact-backdrop{opacity:1}
+.contact-window{position:relative;width:min(620px,100%);max-height:calc(100svh - 32px);overflow:auto;padding:34px 34px 30px;border:1px solid rgba(255,255,255,.13);border-radius:26px;background:rgba(24,24,24,.86);backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%);box-shadow:0 40px 120px rgba(0,0,0,.6);opacity:0;transform:translateY(18px) scale(.98);transition:opacity .3s ease,transform .4s cubic-bezier(.2,.82,.2,1)}
+.contact-overlay.open .contact-window{opacity:1;transform:none}
+.contact-close{position:absolute;right:16px;top:14px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.04);color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.contact-close:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+.contact-window-head h2{font-family:var(--display);font-size:clamp(34px,4vw,46px);line-height:1;letter-spacing:-.045em;margin:0 0 10px}
+.contact-window-head h2 span{color:var(--orange)}
+.contact-window-head .eyebrow{margin-bottom:14px}
+.contact-window-head p:not(.eyebrow){color:var(--muted);font-size:14px;margin:0 0 24px}
+.contact-window-head a{color:var(--text);border-bottom:1px solid rgba(248,132,0,.5)}
+.contact-window .contact-form{margin:0;padding:0;border:0;background:none}
+@media (max-width:600px){
+  .nav-talk{padding:9px 11px;font-size:11px}.nav-talk svg{display:none}
+  .contact-overlay{place-items:end stretch;padding:0}
+  .contact-window{width:100%;max-height:92svh;border-radius:24px 24px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(40px)}
+  .contact-cta{padding:24px}
+}
+@media (prefers-reduced-motion:reduce){.contact-window,.contact-backdrop{transition:none}}
+/* Phones: the whole form fits on one screen, no scrolling */
+@media (max-width:600px){
+  .contact-window-head .eyebrow{display:none}
+  .contact-window-head h2{font-size:32px;margin-bottom:6px}
+  .contact-window-head p:not(.eyebrow){font-size:13px;margin-bottom:16px}
+  .contact-window .contact-form-grid{grid-template-columns:1fr 1fr;gap:12px 10px}
+  .contact-window .contact-form-grid label{gap:6px;font-size:12px}
+  .contact-window .contact-form-grid label small{display:none}
+  .contact-window .contact-form input,.contact-window .contact-form select,.contact-window .contact-form textarea{font-size:16px;padding:10px 12px}
+  .contact-window .contact-form textarea{min-height:96px;height:96px}
+  .contact-window .contact-form-foot{margin-top:14px}
+  .contact-window .contact-form-send{width:100%}
+  .contact-close{top:16px;width:34px;height:34px;font-size:20px}
+}
+.nav-actions button{white-space:nowrap}
+@media (max-width:360px){.nav-actions{gap:5px}.nav-talk,.nav-resume{padding:8px 9px;font-size:10.5px}.nav-resume svg{display:none}.nav-resume span{margin-left:0}.brand img{width:42px}}
