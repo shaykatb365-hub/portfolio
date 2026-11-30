@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>/* The avatar videos carry real transparency, which Chrome, Edge and Firefox show. Safari/iOS can't, so they keep the old blend. */(function(u){if(!/AppleWebKit/.test(u)||/Chrome\/|Edg\//.test(u))document.documentElement.classList.add("alpha-video")})(navigator.userAgent)</script>
 </head>
 <body>
 <div class="site-shell">
@@ -53,7 +54,8 @@
 
       <div class="hero-stage" aria-label="Animated character bringing a chair">
         <div class="ambient-ring"></div>
-        <div class="hero-halo" id="heroHalo" aria-hidden="true"><div class="halo-spin" id="haloSpin"></div></div>
+        <div class="hero-fan" id="heroFan" aria-hidden="true"></div>
+        <div class="hero-floor" aria-hidden="true"></div>
         <video id="chairLayer" class="hero-video chair-layer" muted playsinline preload="auto" aria-hidden="true">
           <source src="assets/chair-layer.webm" type="video/webm">
         </video>
