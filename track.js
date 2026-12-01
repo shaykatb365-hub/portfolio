@@ -20,7 +20,7 @@
   if(nt==='1')store.set('pf_notrack','1');
   if(nt==='0')store.del('pf_notrack');
   if(nt!==null){url.searchParams.delete('notrack');history.replaceState(history.state,'',url)}
-  if(store.get('pf_notrack')==='1'||/^(localhost|127\.)/.test(location.hostname)&&!url.searchParams.has('trackdev'))return;
+  if(nt==='1'||store.get('pf_notrack')==='1'||/^(localhost|127\.)/.test(location.hostname)&&!url.searchParams.has('trackdev'))return;
 
   const clean=s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
   const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
