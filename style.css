@@ -790,3 +790,13 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
   .case-header-actions{gap:6px}
 }
 .case-window header .case-share-btn span,.case-window header .case-behance-btn span{color:inherit;font-size:12px;text-transform:none;letter-spacing:.02em}
+/* Show more (no pager): extra projects stay in the DOM, hidden until expanded */
+.project-grid .project-card.is-extra{display:none}
+.project-grid.expanded .project-card.is-extra{display:block;animation:pmIn .45s ease both}
+@keyframes pmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.project-more{display:flex;justify-content:center;margin-top:30px}
+.project-more:empty{display:none}
+.project-more button{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:14px 22px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .3s,background .3s}
+.project-more button:hover{border-color:rgba(248,132,0,.5);background:rgba(248,132,0,.06)}
+.project-more button i{font-style:normal;color:var(--orange);transition:transform .3s}
+.project-more button[aria-expanded="true"] i{transform:rotate(180deg)}
