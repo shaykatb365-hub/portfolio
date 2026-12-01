@@ -800,13 +800,13 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .project-tags .project-tag:nth-child(n+4){display:none}
 }
 @media(max-width:600px){
-.project-grid{gap:12px}
-.project-card{display:grid;grid-template-columns:44% 1fr;align-items:center;border-radius:16px}
+.project-grid{grid-template-columns:1fr 1fr;gap:10px}
+.project-card{border-radius:14px}
 .project-card::after{display:none}
-.project-image{aspect-ratio:16/10;height:auto}
-.project-info{padding:12px 14px}
-.project-title{font-size:17px!important;line-height:1.15}
-.project-meta{font-size:8.5px;margin-top:6px}
+.project-image{aspect-ratio:16/10}
+.project-info{padding:10px 11px 12px}
+.project-title{font-size:14.5px!important;line-height:1.18;letter-spacing:-.015em}
+.project-meta{font-size:8px;letter-spacing:.06em;margin-top:5px;line-height:1.4}
 .project-desc,.project-tags{display:none}
 }
 /* Category bar on phones: one swipeable row of chips instead of four big tiles */
