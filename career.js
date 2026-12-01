@@ -5,6 +5,7 @@
 //
 // To add a stop: add an entry to STOPS (slot = step 0-6, line = v | p | x | m).
 (function(){
+  const nextCue=document.getElementById('careerNext');
   const map=document.getElementById('careerMap'),card=document.getElementById('careerCard'),pin=document.getElementById('careerPin');
   if(!map||!card)return;
   const STOPS=[
@@ -55,7 +56,7 @@
     Object.values(shadows).forEach(sh=>{sh.style.width=2.2*r+'px';sh.style.marginLeft=-1.1*r+'px'});
     // Keep the whole pinned block (headline, legend, staircase, card) centred on screen.
     if(pin){const st=pin.firstElementChild;st.style.top=phone?'14px':'96px'}
-    if(pin)pin.style.height=`calc(${N*(phone?62:55)}vh + ${pin.firstElementChild.offsetHeight}px)`;
+    if(pin)pin.style.height=`calc(${N*(phone?45:45)}vh + ${pin.firstElementChild.offsetHeight}px)`;
     update(true);
   }
   // Where each ball rests at stop i: left / right half of a step while split, centre otherwise.
@@ -87,6 +88,7 @@
     for(const k in vis){balls[k].style.opacity=vis[k];shadows[k].style.opacity=vis[k]*.5}
     const now=Math.min(N-1,Math.round(f));
     steps.forEach((el,k)=>{el.classList.toggle('reached',STOPS.some((s,n)=>s.slot===k&&n<=f+.001));el.classList.toggle('on',STOPS[now].slot===k)});
+    if(nextCue){nextCue.querySelector('i').style.transform=`scaleX(${f/(N-1)})`;const end=f>N-1.35;nextCue.classList.toggle('cn-end',end);const tx=end?'Up next: a little about me':`Keep scrolling to climb · ${now+1} / ${N}`;const el=nextCue.querySelector('.cn-text');if(el.textContent!==tx)el.textContent=tx}
     if(now!==active||force){active=now;render()}
   }
   function render(){
@@ -109,6 +111,7 @@
     scrollTo({top:pin.getBoundingClientRect().top+scrollY-top+run*(i/(N-1))+1,behavior:reduce?'auto':'smooth'});
     if(focus){const b=names.find(x=>+x.dataset.i===i);if(b)b.focus({preventScroll:true})}
   }
+  if(nextCue)nextCue.addEventListener('click',()=>{if(nextCue.classList.contains('cn-end')){const a=document.getElementById('about');if(a)a.scrollIntoView({behavior:reduce?'auto':'smooth'})}else goTo(active+1)});
   stairs.addEventListener('click',e=>{
     const nm=e.target.closest('.st-name');if(nm)return goTo(+nm.dataset.i);
     const st=e.target.closest('.st-step');if(!st)return;

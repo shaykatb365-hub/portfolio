@@ -850,3 +850,14 @@ body:has(.nav.nav-hide) .cat-bar{top:10px}
 }
 @media(max-width:600px) and (max-height:700px){.career-sticky{height:auto}.career-sticky .career-card{min-height:0}.career-sticky .career-map{flex:none;height:170px!important}}
 @media(max-width:600px){.about-lead p:first-child{font-size:23px;line-height:1.25}}
+/* Career: progress + "up next" cue so the pinned staircase never reads as the end of the page */
+.career-next{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.025);color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;text-align:left;transition:border-color .3s,background .3s,color .3s}
+.career-next .cn-bar{flex:0 0 72px;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.career-next .cn-bar i{display:block;height:100%;background:var(--orange);transform-origin:left;transform:scaleX(0)}
+.career-next .cn-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.career-next .cn-arrow{color:var(--orange);font-size:15px;animation:cnBob 1.4s ease-in-out infinite}
+.career-next.cn-end{border-color:rgba(248,132,0,.55);background:rgba(248,132,0,.1);color:var(--text);font-weight:600}
+@keyframes cnBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.career-next .cn-arrow{animation:none}}
+@media(max-width:600px){.career-next{flex:none;margin-top:10px;padding:9px 14px}.career-sticky .career-card{min-height:min(380px,46svh)}}
+@media(max-height:820px) and (min-width:601px){.career-next{margin-top:8px;padding:7px 14px}}
