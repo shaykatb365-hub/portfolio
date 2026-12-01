@@ -104,7 +104,7 @@ function caseVideo(p){
   if(!p.video&&!p.youtube)return'';
   const short=p.title.split(/\s[—–-]\s/)[0];
   const head=`<div class="case-video-heading"><div><p class="eyebrow">WATCH THE WALKTHROUGH</p><h3>${p.videoTitle||short+', in 90 seconds.'}</h3><p>${p.videoText||'A guided overview of the problem framing, design decisions and proposed experience.'}</p></div>${p.url?`<a href="${p.url}" target="_blank" rel="noopener noreferrer">View on Behance</a>`:''}</div>`;
-  const frame=p.youtube?`<div class="case-video-frame case-yt" data-yt="${p.youtube}"><button type="button" class="case-yt-play" aria-label="Play the ${short} video"><img src="${p.poster||p.img}" alt="" loading="lazy"><span class="case-yt-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></button></div>`
+  const frame=p.youtube?`<div class="case-video-frame case-yt" data-yt="${p.youtube}"><button type="button" class="case-yt-play" aria-label="Play the ${short} video"><img src="${p.poster||p.img}" alt="" loading="lazy"><span class="case-yt-btn"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 24 L36 76 L80 50 Z"/></svg></span></button></div>`
     :`<div class="case-video-frame"><video controls playsinline preload="metadata" poster="${p.poster}"><source src="${p.video}" type="video/mp4">Your browser does not support embedded video. <a href="${p.video}">Watch the video</a>.</video></div>`;
   return `<section class="case-video-section">${head}${frame}</section>`;
 }
