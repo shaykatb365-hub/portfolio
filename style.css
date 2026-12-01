@@ -878,3 +878,6 @@ body:has(.nav.nav-hide) .cat-bar{top:10px}
 .case-yt-btn svg{width:56%;height:56%;margin:0;fill:#fff;stroke:#fff;stroke-width:9;stroke-linejoin:round;filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
 .case-yt-play:hover .case-yt-btn{transform:scale(1.07);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 40px 8px rgba(255,255,255,.45),inset 0 0 22px rgba(255,255,255,.22)}
 @media(max-width:600px){.case-yt-btn{width:76px;height:76px;margin:-38px 0 0 -38px;border-width:2.5px}.case-yt-btn svg{width:56%;height:56%;margin:0}}
+.case-yt-unmute{display:inline-flex;align-items:center;gap:8px;left:50%;right:auto;bottom:18px;transform:translateX(-50%);padding:12px 20px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:unmutePulse 1.6s ease-in-out infinite}
+.case-yt-unmute svg{width:18px;height:18px;fill:currentColor}
+@keyframes unmutePulse{50%{box-shadow:0 0 0 8px rgba(248,132,0,.25),0 10px 30px rgba(0,0,0,.4)}}
