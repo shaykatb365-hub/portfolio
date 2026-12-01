@@ -23,9 +23,9 @@
     {id:'studies',slot:4,line:'v',year:'2025 – 26',label:'Skill studies',title:'Self-initiated skill studies',org:'Prism Pop · Art in Context (MeMeraki)',
      text:'Not client work: exercises to show range. Structural packaging for a toy brand from dieline to shelf, and a research-based presentation and social media series placing Indian folk art into interiors.',
      chips:['Packaging','Research presentation','Social media'],cases:['prism','memeraki']},
-    {id:'deep',slot:4,line:'p',year:'2025 – 26',label:'Case studies',title:'Product design case studies',org:'Serene · Hoomanely · Smart Food Safe · Sahi',
-     text:'Self-initiated and assignment work, not paid projects: a wellness-app UI study (Serene), activation and community for a pet-health platform, a supplier food-safety portal designed in seven days, and a 20+ screen school-review PWA.',
-     chips:['Onboarding','Activation','B2B SaaS','Trust & safety'],cases:['serene','hoomanely','smart','sahi']},
+    {id:'deep',slot:4,line:'p',year:'2025 – 26',label:'Case studies',title:'Product design case studies',org:'Easy Order · Helium Air · Hoomanely · Sahi · Smart Food Safe · Serene',
+     text:'Self-initiated and assignment work, not paid projects: a QR ordering system for dine-in and hotel room service with five staff and guest roles, an e-commerce Book Now redesign with a UX and WCAG audit, activation and community for a pet-health platform, a supplier food-safety portal designed in seven days, a 20+ screen school-review PWA and a wellness-app UI study.',
+     chips:['Service design','UX audit','E-commerce','Activation'],cases:['easyorder','helium','hoomanely','sahi']},
     {id:'vixii',slot:5,line:'x',year:'Jun – Oct 2026',label:'VIXII',title:'UI/UX & Graphic Designer',org:'VIXII (Dawn Haven Jewellery) · UK · Remote',
      text:'Both lines in one role: mobile and web UI, an AI shopping concierge and post-sales support, plus packaging, pop-up store, emailers and e-vites for a UK demi-fine jewellery brand.',
      chips:['AI experiences','E-commerce','Brand system'],cases:['vixii']},
@@ -53,6 +53,8 @@
     steps.forEach((el,i)=>{const top=base-minH-i*rise;el.style.left=(pad+i*dx)+'px';el.style.width=(dx+1)+'px';el.style.top=top+'px';el.style.height=(base-top)+'px'});
     Object.values(balls).forEach(b=>{b.style.width=b.style.height=2*r+'px';b.style.margin=`${-r}px 0 0 ${-r}px`});
     Object.values(shadows).forEach(sh=>{sh.style.width=2.2*r+'px';sh.style.marginLeft=-1.1*r+'px'});
+    // Keep the whole pinned block (headline, legend, staircase, card) centred on screen.
+    if(pin){const st=pin.firstElementChild;st.style.top=phone?'14px':'96px'}
     if(pin)pin.style.height=`calc(${N*(phone?62:55)}vh + ${pin.firstElementChild.offsetHeight}px)`;
     update(true);
   }

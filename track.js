@@ -58,8 +58,9 @@
   let maxScroll=0;const seen=new Set();
   addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;if(max>0){const d=Math.min(100,Math.round(scrollY/max*100));if(d>maxScroll)maxScroll=d}},{passive:true});
   if('IntersectionObserver' in window){
-    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.add(e.target.id);io.unobserve(e.target)}}),{threshold:.35});
-    ['work','reel','about','contact'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
+    // A section counts as reached once it fills the middle of the screen (works for sections taller than the screen too).
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.add(e.target.id);io.unobserve(e.target)}}),{rootMargin:'-45% 0px -45% 0px'});
+    ['work','career','about','contact'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
   }
   // Time the tab was actually in front of them (not just open in the background).
   let engaged=0,since=document.visibilityState==='visible'?Date.now():0;
