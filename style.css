@@ -849,3 +849,4 @@ body:has(.nav.nav-hide) .cat-bar{top:10px}
 .career-sticky .career-card>:last-child{margin-top:auto}
 }
 @media(max-width:600px) and (max-height:700px){.career-sticky{height:auto}.career-sticky .career-card{min-height:0}.career-sticky .career-map{flex:none;height:170px!important}}
+@media(max-width:600px){.about-lead p:first-child{font-size:23px;line-height:1.25}}
