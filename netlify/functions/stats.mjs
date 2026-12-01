@@ -159,7 +159,7 @@ export function summarize(events) {
   for (const l of leaves) lastLeave.set(l.sid, l);
   const ll = [...lastLeave.values()];
   const withSections = ll.length;
-  const sections = ['work', 'reel', 'about', 'contact'].map((id) => ({
+  const sections = ['work', 'career', 'about', 'contact'].map((id) => ({
     id,
     pct: withSections ? Math.round(((sectionsSeen[id]?.size || 0) / withSections) * 100) : 0,
   }));
