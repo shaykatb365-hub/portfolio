@@ -790,6 +790,9 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
   .case-header-actions{gap:6px}
 }
 .case-window header .case-share-btn span,.case-window header .case-behance-btn span{color:inherit;font-size:12px;text-transform:none;letter-spacing:.02em}
+/* Tag ticker scaffolding: invisible on desktop, where tags stay a wrapped list */
+.pt-track,.pt-set{display:contents}.pt-dup{display:none}
+@keyframes ptTick{to{transform:translateX(-50%)}}
 /* Compact work grid: every project stays visible, cards take less height */
 @media(min-width:901px){
 .project-grid{grid-template-columns:repeat(3,1fr);gap:18px}
@@ -808,9 +811,13 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .project-title{font-size:13px!important;line-height:1.22;letter-spacing:-.01em}
 .project-meta{font-size:7.5px;letter-spacing:.06em;margin-top:4px;line-height:1.4}
 .project-desc{display:none}
-.project-tags{margin-top:auto;padding-top:9px;gap:4px;flex-wrap:wrap}
-.project-tags .project-tag{font-size:9px;padding:3px 7px;line-height:1.3;letter-spacing:0}
-.project-tags .project-tag:nth-child(n+3){display:none}
+.project-tags{margin-top:auto;padding-top:9px;display:block;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 88%,transparent)}
+.project-tags .pt-track{display:flex;width:max-content;animation:ptTick var(--pt-d,12s) linear infinite}
+.project-tags .pt-set{display:flex;gap:4px;padding-right:4px}
+.project-tags .pt-dup{display:flex}
+.project-tags .project-tag{font-size:9px;padding:3px 7px;line-height:1.3;letter-spacing:0;white-space:nowrap;flex:none}
+.project-card:active .pt-track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.project-tags{overflow-x:auto;scrollbar-width:none}.project-tags .pt-track{animation:none}.project-tags .pt-dup{display:none}}
 }
 /* Category bar on phones: one swipeable row of chips instead of four big tiles */
 .cat-tab-count b{font-weight:inherit}.cat-tab-count i{font-style:normal}
