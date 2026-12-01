@@ -84,7 +84,7 @@ function countFor(cat){return projects.filter(p=>p.cat===cat||(p.also||[]).inclu
 // category is chosen so a visitor can switch without reopening the picker.
 function renderCatBar(active){
   const bar=$('#catBar');if(!bar)return;
-  bar.innerHTML=cats.map(c=>`<button class="cat-tab${c[0]===active?' active':''}" role="tab" aria-selected="${c[0]===active}" data-cat="${c[0]}"><img src="${c[3]}" alt="" loading="lazy"><span class="cat-tab-overlay"><span class="cat-tab-name">${c[1]}</span><span class="cat-tab-count">${countFor(c[0])} projects</span></span><span class="cat-tab-dot"></span></button>`).join('');
+  bar.innerHTML=cats.map(c=>`<button class="cat-tab${c[0]===active?' active':''}" role="tab" aria-selected="${c[0]===active}" data-cat="${c[0]}"><img src="${c[3]}" alt="" loading="lazy"><span class="cat-tab-overlay"><span class="cat-tab-name">${c[1]}</span><span class="cat-tab-count"><b>${countFor(c[0])}</b><i> projects</i></span></span><span class="cat-tab-dot"></span></button>`).join('');
   $$('.cat-tab').forEach(b=>b.onclick=()=>renderProjects(b.dataset.cat));
 }
 // UI/UX is the default discipline: the work section opens on it whether the visitor

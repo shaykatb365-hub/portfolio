@@ -809,3 +809,21 @@ body.lock .doc-fab{opacity:0;pointer-events:none;transform:translateY(10px)}
 .project-meta{font-size:8.5px;margin-top:6px}
 .project-desc,.project-tags{display:none}
 }
+/* Category bar on phones: one swipeable row of chips instead of four big tiles */
+.cat-tab-count b{font-weight:inherit}.cat-tab-count i{font-style:normal}
+@media(max-width:600px){
+.cat-bar-label{margin:34px 0 12px}
+.cat-bar{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:22px;margin:0 -22px;padding:2px 22px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cat-bar::-webkit-scrollbar{display:none}
+.cat-tab{flex:0 0 auto;aspect-ratio:auto;display:flex;align-items:center;gap:9px;padding:5px 12px 5px 5px;border-radius:999px;scroll-snap-align:start;background:var(--surface)}
+.cat-tab:hover{transform:none}
+.cat-tab img,.cat-tab:hover img,.cat-tab.active img{position:static;width:30px;height:30px;border-radius:50%;flex:none;transform:none;filter:saturate(.85)}
+.cat-tab-overlay{position:static;inset:auto;background:none;padding:0;flex-direction:row;align-items:center;gap:7px}
+.cat-tab-name{font-family:inherit;font-size:13.5px;font-weight:600;letter-spacing:0;white-space:nowrap}
+.cat-tab-count{margin:0;font-size:10.5px;letter-spacing:0;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(255,255,255,.08);color:var(--muted)}
+.cat-tab-count i,.cat-tab-dot{display:none}
+.cat-tab.active{background:rgba(248,132,0,.12);border-color:var(--orange);box-shadow:none}
+.cat-tab.active .cat-tab-count{background:var(--orange);color:#111;font-weight:700}
+.project-grid{margin-top:18px}
+.work-head .filter-trigger{display:none}
+}
