@@ -69,7 +69,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
 
 ## Open items (update as they close)
-- PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search) is waiting for "deploy".
+- PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
 - Still need YouTube links for Sahi, Smart Food Safe and Serene.
 - Need real testimonials or LinkedIn recommendations for `CURATED`.
