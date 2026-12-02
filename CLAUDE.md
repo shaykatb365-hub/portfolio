@@ -63,6 +63,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - When a project or service changes, update `llms.txt` and the noscript list too.
 
 ## Recipes
+- **Resume:** `assets/shaykat_bhattacharjee_product_designer_resume.pdf`. Editable source is `/mnt/project-files/portfolio/resume/resume-source.html` (not in the repo); render it to PDF with Playwright (Letter, Carlito font). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). Portfolio link points to `/cv`. OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
 - **New case study:** add an entry to `projects` in `script.js`, a cover in `thumbs/`, a reel image at `thumbs/reel/<id>.webp`, and slides in `assets/<id>-slides/slide-NN.jpg`. Add `youtube:'ID'` for a video. Use the owner's own cover in place of the PDF's cover.
 - **Real testimonial:** add `{name, role, relation, stars, text, source, at}` to `CURATED` in `reviews.js`.
 - **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
@@ -72,5 +73,4 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
 - Still need YouTube links for Sahi, Smart Food Safe and Serene.
 - Need real testimonials or LinkedIn recommendations for `CURATED`.
-- Resume PDF should get the `/cv` link (needs the editable source file).
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.
