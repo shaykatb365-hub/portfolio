@@ -139,7 +139,7 @@ export function summarize(events) {
       }
     }
 
-    if (['resume_open', 'resume_download', 'certs_open', 'cert_download', 'share', 'category', 'contact_sent', 'contact_start', 'rate'].includes(e.type)) inc(actions, e.type);
+    if (['resume_open', 'resume_download', 'certs_open', 'cert_download', 'share', 'category', 'contact_sent', 'contact_start', 'contact_open', 'rate'].includes(e.type)) inc(actions, e.type);
     if (e.type === 'click') inc(clicks, e.detail);
 
     if (e.ref) {
@@ -228,6 +228,7 @@ export function summarize(events) {
       avgScroll: avg(ll.map((l) => l.depth).filter((x) => x >= 0)),
       newVisitors: visitorKind.new,
       returningVisits: visitorKind.returning,
+      contactOpens: actions.contact_open || 0,
       contactStarts: actions.contact_start || 0,
       contactSent: actions.contact_sent || 0,
     },

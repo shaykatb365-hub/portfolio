@@ -159,6 +159,7 @@
     if(el.matches('a[download]')&&/resume/i.test(href))return send('resume_download');
     if(el.matches('a[download]'))return send('cert_download',{detail:href.split('/').pop()});
     if(id==='caseShare')return send('share',{project:where});
+    if(el.matches('[data-contact-open]'))return send('contact_open',{project:where,detail:el.dataset.contactFrom||(where?'case':'page')});
     if(/^mailto:/i.test(href))return send('click',{detail:'email',project:where});
     if(/behance\.net/i.test(href))return send('click',{detail:'behance',project:where});
     if(/linkedin\.com/i.test(href))return send('click',{detail:'linkedin',project:where});

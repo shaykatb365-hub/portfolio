@@ -21,7 +21,8 @@
     if(t){e.preventDefault();open();return}
     if(e.target.closest('[data-contact-close]'))close();
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  // Escape closes only the contact form when it sits on top of a project page.
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay&&overlay.classList.contains('open')){e.stopImmediatePropagation();e.preventDefault();close()}},true);
   const q=new URLSearchParams(location.search);
   if(q.get('sent')==='1'&&status){status.textContent='Thanks! Your message is on its way.';status.className='contact-form-status ok';open()}
   else if(location.hash==='#contact'||q.get('contact')==='1')open();
