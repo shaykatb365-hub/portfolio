@@ -55,3 +55,12 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');i
 // Service icons animate only while their card is on screen.
 (function(){const cards=document.querySelectorAll('.service-card');if(!cards.length)return;if(!('IntersectionObserver'in window)){cards.forEach(c=>c.classList.add('in'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.25});cards.forEach(c=>io.observe(c))})();
+// Recruiter version: take the freelance pitch out of the page entirely (not just hidden),
+// and lead the contact form with "Full-time role".
+(function(){if(window.pfMode!=='recruiter')return;
+  document.querySelectorAll('[data-mode="client"]').forEach(el=>el.remove());
+  const sel=document.querySelector('#contactForm select[name=topic]');
+  if(sel){const ft=[...sel.options].find(o=>o.text==='Full-time role');if(ft)sel.insertBefore(ft,sel.options[1])}
+  if(sel){const fl=[...sel.options].find(o=>o.text==='Freelance project');if(fl)fl.remove()}
+  const ld=document.getElementById('schema');if(ld)ld.remove();
+})();

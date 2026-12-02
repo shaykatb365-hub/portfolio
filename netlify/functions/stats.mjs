@@ -63,9 +63,22 @@ export function summarize(events) {
   const layoutOf = new Map(); // sid|project -> layout the visitor saw
   const layoutViews = new Map(); // project|layout|sid -> {seconds, depth, video, sliders, tabs, zooms, chapters, nChapters}
   const interactions = {}; // project -> {detail: count}
+  // Freelance (default) vs recruiter (?for=recruiters) version of the site.
+  const modes = {};
+  const modeOf = (e) => e.mode || 'before split';
 
   for (const e of events) {
     const day = e.at.slice(0, 10);
+    {
+      const m = (modes[modeOf(e)] = modes[modeOf(e)] || { visitors: new Set(), sessions: new Set(), actions: {}, ui: {}, faq: {}, services: {}, seconds: new Map() });
+      if (e.vid) m.visitors.add(e.vid);
+      if (e.sid) m.sessions.add(e.sid);
+      inc(m.actions, e.type);
+      if (e.type === 'ui') inc(m.ui, e.detail);
+      if (e.type === 'faq_open') inc(m.faq, e.detail);
+      if (e.type === 'service_click') inc(m.services, (e.detail || '') + ' → ' + e.project);
+      if (e.type === 'leave' && e.sid) m.seconds.set(e.sid, Math.max(m.seconds.get(e.sid) || 0, e.engaged || 0));
+    }
     if (e.vid) visitors.add(e.vid);
     let s = sessions.get(e.sid);
     if (!s) {
@@ -212,7 +225,7 @@ export function summarize(events) {
   for (const l of leaves) lastLeave.set(l.sid, l);
   const ll = [...lastLeave.values()];
   const withSections = ll.length;
-  const sections = ['work', 'career', 'about', 'contact'].map((id) => ({
+  const sections = ['work', 'services', 'career', 'about', 'reviews', 'faq', 'contact'].map((id) => ({
     id,
     pct: withSections ? Math.round(((sectionsSeen[id]?.size || 0) / withSections) * 100) : 0,
   }));
@@ -233,6 +246,11 @@ export function summarize(events) {
       contactSent: actions.contact_sent || 0,
     },
     sections,
+    modes: Object.fromEntries(Object.entries(modes).map(([k, m]) => [k, {
+      visitors: m.visitors.size, sessions: m.sessions.size, actions: m.actions,
+      avgEngagedSeconds: avg([...m.seconds.values()].filter((x) => x > 0)),
+      ui: m.ui, faq: m.faq, services: m.services,
+    }])),
     browsers,
     oses,
     campaigns,
@@ -286,7 +304,7 @@ export default async (req, context) => {
       if (!r.project) continue;
       const p = (ratings.projects[r.project] = ratings.projects[r.project] || { count: 0, sum: 0, dist: [0, 0, 0, 0, 0] });
       p.count++; p.sum += r.stars; p.dist[r.stars - 1]++;
-      if (r.text) ratings.reviews.push({ key: r.key, project: r.project, stars: r.stars, text: r.text, name: r.name, at: r.at, status: r.status, country: r.country });
+      if (r.text) ratings.reviews.push({ key: r.key, project: r.project, stars: r.stars, text: r.text, name: r.name, role: r.role, relation: r.relation, at: r.at, status: r.status, country: r.country });
     }
     ratings.reviews.sort((a, b) => (a.at < b.at ? 1 : -1));
   } catch {}

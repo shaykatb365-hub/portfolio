@@ -15,12 +15,15 @@ export async function rebuildSummary(store) {
   const { blobs } = await store.list({ prefix: 'r/' });
   const all = (await Promise.all(blobs.map((b) => store.get(b.key, { type: 'json' }).catch(() => null)))).filter(Boolean);
   const out = {};
+  let oSum = 0, oCount = 0;
   for (const r of all) {
     if (r.status === 'spam') continue; // spam doesn't count toward the average
     const p = (out[r.project] = out[r.project] || { sum: 0, count: 0, reviews: [] });
     p.sum += r.stars;
     p.count++;
-    if (r.text && r.status === 'approved') p.reviews.push({ stars: r.stars, text: r.text, name: r.name || '', at: r.at });
+    oSum += r.stars;
+    oCount++;
+    if (r.text && r.status === 'approved') p.reviews.push({ stars: r.stars, text: r.text, name: r.name || '', role: r.role || undefined, relation: r.relation || undefined, at: r.at });
   }
   const summary = {};
   for (const [id, p] of Object.entries(out)) {
@@ -28,9 +31,11 @@ export async function rebuildSummary(store) {
     summary[id] = {
       count: p.count,
       avg: p.count >= MIN_PUBLIC ? Math.round((p.sum / p.count) * 10) / 10 : null,
-      reviews: p.reviews.slice(0, 6),
+      reviews: p.reviews.slice(0, id === 'client' ? 24 : 6),
     };
   }
-  await store.setJSON('summary', { updatedAt: new Date().toISOString(), projects: summary });
+  // Overall rating across every case study and client review (shown once there are enough).
+  const overall = { count: oCount, avg: oCount >= MIN_PUBLIC ? Math.round((oSum / oCount) * 10) / 10 : null };
+  await store.setJSON('summary', { updatedAt: new Date().toISOString(), projects: summary, overall });
   return { summary, all };
 }
