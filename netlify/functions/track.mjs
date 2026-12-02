@@ -8,6 +8,7 @@ const TYPES = new Set([
   'pageview', 'case_open', 'case_close', 'video_play', 'category',
   'resume_open', 'resume_download', 'certs_open', 'cert_download',
   'share', 'click', 'leave', 'contact_sent', 'contact_start', 'rate', 'reel_open', 'interact', 'contact_open',
+  'ui', 'faq_open', 'review_start', 'review_sent', 'service_click',
 ]);
 
 const str = (v, n = 80) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -66,10 +67,11 @@ export default async (req, context) => {
     w: isView ? num(body.w, 10000) : undefined,
     browser: isView ? browser : '',
     os: isView ? os : '',
-    stars: body.type === 'rate' ? num(body.stars, 5) : undefined,
+    stars: ['rate', 'review_sent'].includes(body.type) ? num(body.stars, 5) : undefined,
     country: context?.geo?.country?.name || context?.geo?.country?.code || '',
     city: context?.geo?.city || '',
     device,
+    mode: ['freelance', 'recruiter'].includes(body.mode) ? body.mode : '',
   };
   for (const k of Object.keys(event)) if (event[k] === undefined || event[k] === '') delete event[k];
 

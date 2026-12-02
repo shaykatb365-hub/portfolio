@@ -18,7 +18,7 @@
   window.pfOpenContact=open;
   document.addEventListener('click',e=>{
     const t=e.target.closest('[data-contact-open],a[href="#contact"]');if(t&&overlay&&overlay.contains(t))return;
-    if(t){e.preventDefault();open();return}
+    if(t){e.preventDefault();const tp=t.dataset&&t.dataset.topic,sel=form.querySelector('select[name=topic]');if(tp&&sel)sel.value=tp;open();return}
     if(e.target.closest('[data-contact-close]'))close();
   });
   // Escape closes only the contact form when it sits on top of a project page.
@@ -50,3 +50,17 @@
 })();
 // Phone quick-action buttons forward to the existing resume / certificate triggers.
 document.addEventListener('click',e=>{const b=e.target.closest('.m-fab[data-proxy]');if(b){const t=document.getElementById(b.dataset.proxy);if(t)t.click()}});
+// Service cards link to the projects that prove them: open the case in place (the ?project= link is the no-JS fallback).
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');if(a&&typeof openCase==='function'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openCase(a.dataset.case)}});
+// Service icons animate only while their card is on screen.
+(function(){const cards=document.querySelectorAll('.service-card');if(!cards.length)return;if(!('IntersectionObserver'in window)){cards.forEach(c=>c.classList.add('in'));return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.25});cards.forEach(c=>io.observe(c))})();
+// Recruiter version: take the freelance pitch out of the page entirely (not just hidden),
+// and lead the contact form with "Full-time role".
+(function(){if(window.pfMode!=='recruiter')return;
+  document.querySelectorAll('[data-mode="client"]').forEach(el=>el.remove());
+  const sel=document.querySelector('#contactForm select[name=topic]');
+  if(sel){const ft=[...sel.options].find(o=>o.text==='Full-time role');if(ft)sel.insertBefore(ft,sel.options[1])}
+  if(sel){const fl=[...sel.options].find(o=>o.text==='Freelance project');if(fl)fl.remove()}
+  const ld=document.getElementById('schema');if(ld)ld.remove();
+})();

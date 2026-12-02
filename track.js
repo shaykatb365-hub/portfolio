@@ -36,7 +36,7 @@
   const firstVisit=!store.get('pf_seen');store.set('pf_seen','1');
 
   function send(type,data={}){
-    const body=JSON.stringify(Object.assign({type,ref,vid,sid,t:Date.now()},data));
+    const body=JSON.stringify(Object.assign({type,ref,vid,sid,t:Date.now(),mode:window.pfMode||'freelance'},data));
     try{
       if(navigator.sendBeacon&&navigator.sendBeacon(ENDPOINT,new Blob([body],{type:'application/json'})))return;
     }catch(e){}
@@ -60,7 +60,7 @@
   if('IntersectionObserver' in window){
     // A section counts as reached once it fills the middle of the screen (works for sections taller than the screen too).
     const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.add(e.target.id);io.unobserve(e.target)}}),{rootMargin:'-45% 0px -45% 0px'});
-    ['work','career','about','contact'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
+    ['work','services','career','about','reviews','faq','contact'].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)});
   }
   // Time the tab was actually in front of them (not just open in the background).
   let engaged=0,since=document.visibilityState==='visible'?Date.now():0;
@@ -163,8 +163,16 @@
     if(/^mailto:/i.test(href))return send('click',{detail:'email',project:where});
     if(/behance\.net/i.test(href))return send('click',{detail:'behance',project:where});
     if(/linkedin\.com/i.test(href))return send('click',{detail:'linkedin',project:where});
-    if(/^https?:/i.test(href)){try{const h=new URL(href).hostname;if(h!==location.hostname)send('click',{detail:h,project:where})}catch(_){}}
+    if(/^https?:/i.test(href)){try{const h=new URL(href).hostname;if(h!==location.hostname)return send('click',{detail:h,project:where})}catch(_){}}
+    // Service cards: which proof project people open from which service.
+    if(el.matches('a[data-case]')){const svc=(el.closest('.service-card')?.querySelector('h3')?.textContent||'').trim();return send('service_click',{project:el.dataset.case,detail:svc})}
+    // Everything else people click (nav links, buttons, toggles), by label.
+    if(el.closest('#contactForm,#reviewForm .review-form-grid'))return;
+    const label=(el.dataset.track||el.getAttribute('aria-label')||el.textContent||id||href).replace(/\s+/g,' ').trim().slice(0,50);
+    if(label)send('ui',{detail:label,project:where});
   },true);
+  // FAQ questions opened.
+  document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.faq-item')&&d.open)send('faq_open',{detail:(d.querySelector('summary')?.textContent||'').trim().slice(0,80)})},true);
 
   // 4. Time on site (sent when the tab is hidden or closed)
   const started=Date.now();let lastSent=0;

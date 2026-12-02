@@ -64,8 +64,12 @@ export default async (req, context) => {
   if (used >= 12) return fail(429, 'Too many ratings today. Thank you though!');
   await store.set(rlKey, String(used + 1));
 
-  const text = clean(body.text, 400);
+  const text = clean(body.text, project === 'client' ? 700 : 400);
   const name = clean(body.name, 40);
+  // General client / colleague reviews (project "client") carry a role and how they know Shaykat.
+  const role = project === 'client' ? clean(body.role, 60) : '';
+  const relation = project === 'client' && ['client', 'colleague', 'manager', 'recruiter', 'other'].includes(body.relation) ? body.relation : '';
+  if (project === 'client' && !text) return fail(400, 'Please write a short review.');
   const key = `r/${project}/${vid}`;
   const prev = await store.get(key, { type: 'json' }).catch(() => null);
   const sameText = prev && prev.text === text;
@@ -74,9 +78,11 @@ export default async (req, context) => {
     stars,
     text,
     name,
+    role,
+    relation,
     at: new Date().toISOString(),
     country: context?.geo?.country?.code || '',
-    status: !text ? 'none' : sameText ? prev.status : /https?:|www\.|\.(com|ru|xyz|top|io)\b|<|>/i.test(text + ' ' + name) ? 'spam' : 'pending',
+    status: !text ? 'none' : sameText ? prev.status : /https?:|www\.|\.(com|ru|xyz|top|io)\b|<|>/i.test(text + ' ' + name + ' ' + role) ? 'spam' : 'pending',
   };
   await store.setJSON(key, record);
   await rebuildSummary(store);

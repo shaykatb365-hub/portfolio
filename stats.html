@@ -68,6 +68,7 @@ tr:last-child td{border-bottom:0}
 .err{color:#ff8a7a;font-size:14px;margin-top:12px}
 .note{font-size:13px;color:var(--muted);line-height:1.6}
 [hidden]{display:none!important}
+.mini{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -117,6 +118,20 @@ tr:last-child td{border-bottom:0}
       <div class="builder"><input id="refName" placeholder="Company or job, e.g. asite-uiux" maxlength="60"><button class="btn primary" id="refMake">Copy link</button></div>
       <p class="link-out" id="refOut"></p>
       <div class="table-wrap" style="margin-top:12px"><table id="refs"></table></div>
+    </div>
+
+    <div class="card full">
+      <h2>Freelance vs recruiter version</h2>
+      <p class="sub">The site is freelance-first. Visitors who arrive with a recruiter link (<code>?for=recruiters</code>) see the job-seeker version on that browser for 90 days. "Before split" is activity from before the two versions existed.</p>
+      <div class="table-wrap"><table id="modesTable"></table></div>
+      <div class="grid two" style="margin-top:14px">
+        <div><h3 class="mini">Top clicks, freelance version</h3><ul class="list" id="uiFreelance"></ul></div>
+        <div><h3 class="mini">Top clicks, recruiter version</h3><ul class="list" id="uiRecruiter"></ul></div>
+      </div>
+      <div class="grid two" style="margin-top:14px">
+        <div><h3 class="mini">Services → project opened</h3><ul class="list" id="svcClicks"></ul></div>
+        <div><h3 class="mini">FAQ questions opened</h3><ul class="list" id="faqOpens"></ul></div>
+      </div>
     </div>
 
     <div class="grid two">
@@ -188,11 +203,11 @@ tr:last-child td{border-bottom:0}
 
   // Project titles come straight from the site's own project list.
   fetch('script.js').then(r=>r.text()).then(t=>{for(const m of t.matchAll(/\{id:'([^']+)',title:'([^']+)'/g))titles[m[1]]=m[2]}).catch(()=>{});
-  const title=id=>titles[id]||id;
+  const title=id=>id==='client'?'Client / colleague review':(titles[id]||id);
 
   const fmtSec=s=>{if(s==null)return'–';if(s<60)return s+'s';const m=Math.floor(s/60);return m<60?m+'m '+(s%60)+'s':Math.floor(m/60)+'h '+(m%60)+'m'};
   const fmtTime=iso=>{const d=new Date(iso);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
-  const ACTION_LABELS={resume_open:'Opened resume',resume_download:'Downloaded resume',certs_open:'Opened certificates',cert_download:'Downloaded a certificate',contact_sent:'Sent the contact form',contact_open:'Opened the contact form',contact_start:'Started typing in the contact form',rate:'Rated a project',share:'Copied a project link',category:'Switched category'};
+  const ACTION_LABELS={resume_open:'Opened resume',resume_download:'Downloaded resume',certs_open:'Opened certificates',cert_download:'Downloaded a certificate',contact_sent:'Sent the contact form',contact_open:'Opened the contact form',contact_start:'Started typing in the contact form',rate:'Rated a project',share:'Copied a project link',category:'Switched category',ui:'Other clicks',faq_open:'Opened an FAQ question',review_start:'Started a review',review_sent:'Sent a review',service_click:'Opened a project from Services'};
   const CLICK_LABELS={behance:'Clicked Behance',linkedin:'Clicked LinkedIn',email:'Clicked email'};
 
   async function load(){
@@ -247,7 +262,14 @@ tr:last-child td{border-bottom:0}
     $('#sources').innerHTML=rows.length?rows.map(([l,v])=>`<li><span>${esc(l)}</span><span>${v}</span></li>`).join(''):'<li class="empty">Nothing yet.</li>';
 
     // Sections funnel
-    const SEC={work:'Selected work',career:'Career map',about:'About',contact:'Contact'};
+    const SEC={work:'Selected work',services:'Services',career:'Career map',about:'About',reviews:'Reviews',faq:'FAQ (freelance only)',contact:'Contact'};
+    {const M=d.modes||{},order=['freelance','recruiter','before split'].filter(k=>M[k]),A=(m,k)=>(m.actions||{})[k]||0;
+      const rows=[['Visitors',m=>m.visitors],['Visits',m=>m.sessions],['Avg time in front of the page',m=>fmtSec(m.avgEngagedSeconds)],['Case studies opened',m=>A(m,'case_open')],['Opened the contact form',m=>A(m,'contact_open')],['Sent the contact form',m=>A(m,'contact_sent')],['Opened resume',m=>A(m,'resume_open')],['Downloaded resume',m=>A(m,'resume_download')],['Opened a project from Services',m=>A(m,'service_click')],['Opened an FAQ question',m=>A(m,'faq_open')],['Sent a review',m=>A(m,'review_sent')],['Rated a case study',m=>A(m,'rate')],['Other clicks',m=>A(m,'ui')]];
+      $('#modesTable').innerHTML=order.length?`<tr><th></th>${order.map(k=>`<th>${esc(k[0].toUpperCase()+k.slice(1))}</th>`).join('')}</tr>`+rows.map(([l,f])=>`<tr><td>${esc(l)}</td>${order.map(k=>`<td>${esc(f(M[k]))}</td>`).join('')}</tr>`).join(''):'<tr><td class="empty">Nothing yet.</td></tr>';
+      const top=(o,id)=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,12);$(id).innerHTML=e.length?e.map(([l,v])=>`<li><span>${esc(l)}</span><span>${v}</span></li>`).join(''):'<li class="empty">Nothing yet.</li>'};
+      top((M.freelance||{}).ui,'#uiFreelance');top((M.recruiter||{}).ui,'#uiRecruiter');
+      const merge=k=>{const o={};for(const m of Object.values(M))for(const [a,b] of Object.entries(m[k]||{}))o[a]=(o[a]||0)+b;return o};
+      top(merge('services'),'#svcClicks');top(merge('faq'),'#faqOpens');}
     $('#sections').innerHTML=(d.sections||[]).map(x=>`<li><span>${SEC[x.id]||x.id}<div class="meter"><i style="width:${x.pct}%"></i></div></span><span>${x.pct}%</span></li>`).join('')||'<li class="empty">Nothing yet.</li>';
 
     // Busiest hours (local time)
@@ -265,7 +287,7 @@ tr:last-child td{border-bottom:0}
     const rp=Object.entries((d.ratings||{}).projects||{}).sort((a,b)=>b[1].count-a[1].count);
     $('#ratingsTable').innerHTML=rp.length?`<thead><tr><th>Project</th><th class="n">Ratings</th><th class="n">Average</th><th>Spread (1★ → 5★)</th></tr></thead><tbody>${rp.map(([id,r])=>`<tr><td>${esc(title(id))}</td><td class="n">${r.count}</td><td class="n">${(r.sum/r.count).toFixed(1)}★</td><td>${r.dist.map((n,i)=>`<span class="pill">${i+1}★ ${n}</span>`).join('')}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">No ratings yet. The average shows on the site once a project has 3.</td></tr></tbody>';
     const rv=(d.ratings||{}).reviews||[];
-    $('#reviews').innerHTML=rv.length?rv.map(r=>`<li><span><strong>${esc(title(r.project))}</strong> · ${'★'.repeat(r.stars)} · ${fmtTime(r.at)}${r.name?' · '+esc(r.name):''}<br><span style="color:var(--muted)">${esc(r.text)}</span></span><span style="white-space:nowrap"><span class="pill ${r.status==='approved'?'ok':r.status==='spam'?'hot':''}">${esc(r.status)}</span> ${r.status!=='approved'?`<button class="btn" data-key="${esc(r.key)}" data-status="approved">Approve</button>`:`<button class="btn" data-key="${esc(r.key)}" data-status="hidden">Hide</button>`}</span></li>`).join(''):'<li class="empty">No written reviews yet.</li>';
+    $('#reviews').innerHTML=rv.length?rv.map(r=>`<li><span><strong>${esc(title(r.project))}</strong> · ${'★'.repeat(r.stars)} · ${fmtTime(r.at)}${r.name?' · '+esc(r.name):''}${r.role?' · '+esc(r.role):''}${r.relation?' · '+esc(r.relation):''}<br><span style="color:var(--muted)">${esc(r.text)}</span></span><span style="white-space:nowrap"><span class="pill ${r.status==='approved'?'ok':r.status==='spam'?'hot':''}">${esc(r.status)}</span> ${r.status!=='approved'?`<button class="btn" data-key="${esc(r.key)}" data-status="approved">Approve</button>`:`<button class="btn" data-key="${esc(r.key)}" data-status="hidden">Hide</button>`}</span></li>`).join(''):'<li class="empty">No written reviews yet.</li>';
 
     // Layout A/B
     const L=d.layouts||[];

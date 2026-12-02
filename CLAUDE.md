@@ -1,0 +1,76 @@
+# Portfolio: quick reference
+
+Read this first. It replaces re-reading old threads. Keep it current: update it in the same PR as any change it describes.
+
+## Links
+| What | Where |
+|---|---|
+| Live site | https://shaykat-portfolio-2026.netlify.app/ |
+| Recruiter version | `/cv` (short link) or `/?for=recruiters` |
+| Back to freelance version | `/?for=clients` |
+| Per-company link | `/?for=recruiters&ref=acme` (tags visits for 30 days) |
+| Don't count my visits | `/?notrack=1` once per browser |
+| Private stats | `/stats.html` (needs the `STATS_KEY` env var in Netlify) |
+| Page-view analytics | https://shaykat.goatcounter.com |
+| AI-readable summary | `/llms.txt` · `/robots.txt` · `/sitemap.xml` |
+| Repo | github.com/shaykatb365-hub/portfolio (public) |
+| LinkedIn / Behance | linkedin.com/in/shaykat-bhattacharjee · behance.net/shaykat |
+
+## Hard rules
+- **Netlify credits are tight** (free plan, 300 per cycle, cycle resets around the 27th). A production deploy costs about 15 credits. Deploy previews are off.
+- **Never merge to `main` until the owner says "deploy" or "publish".** Batch everything into one PR and one merge.
+- Show screenshots from local Playwright before merging. The container can't reach `*.netlify.app`.
+- Every project stays visible: no pager, no "show more", no UI-vs-product tabs.
+- Don't break the case-study layout A/B test (`CASE_LAYOUT='test'` in `script.js`, preview with `?layout=`).
+- Never present unpaid work as client work. Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Unpaid case studies or self-initiated work: Serene, Hoomanely, Smart Food Safe, Sahi, Helium Air, Easy Order, Prism Pop, Art in Context.
+- Never add fake reviews. Real ones go into `CURATED` in `reviews.js`.
+- Videos go on YouTube (unlisted) and get embedded. Self-hosted mp4 files burn bandwidth credits.
+
+## Stack
+Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and redeploys on every push to `main`. Netlify Functions + Blobs hold the server data. Netlify Forms handles the contact form.
+
+## Files
+| File | Purpose |
+|---|---|
+| `index.html` | Home page: hero, 01 work, 02 services, 03 career, 04 about, 05 reviews, 06 FAQ (freelance only), contact |
+| `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` |
+| `style.css` | All home styles. Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
+| `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
+| `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle |
+| `reviews.js` | "Kind words" section and the leave-a-review form |
+| `ratings.js` | Star ratings and notes inside each case study |
+| `views.js` | View and like counts |
+| `track.js` → `netlify/functions/track.mjs` | Event tracking (allowed event types are listed in `TYPES`) |
+| `netlify/functions/stats.mjs` + `stats.html` | Private dashboard, including approving reviews |
+| `netlify/functions/rate.mjs` + `netlify/lib/ratings.mjs` | Ratings and reviews API at `/api/ratings`, plus the public summary |
+| `analytics.js` | GoatCounter |
+| `assets/<id>-slides/`, `assets/<id>-compare/`, `thumbs/` | Case-study slides, before/after images, covers (`thumbs/reel/<id>.webp`) |
+
+## Two versions (freelance-first)
+- The default is the **freelance** version. A recruiter link adds `html.for-recruiters` and stores it for 90 days (localStorage `pfFor`). The inline script in `<head>` sets `window.pfMode` to `freelance` or `recruiter`.
+- Mark freelance-only elements with `data-mode="client"`. The recruiter version **removes** them from the page (`contact.js`), along with the JSON-LD and the "Freelance project" form option.
+- Mark recruiter-only elements with `data-mode="recruiter"`.
+- Reviews, ratings and the work grid show on both versions.
+
+## Tracking
+- Every event carries `mode`, `ref`, `vid` and `sid`. Events: pageview, case_open/close, video_play, interact, category, resume_open/download, certs_open, cert_download, share, click (outbound), contact_open/start/sent, rate, reel_open, `ui` (any other click, by label or `data-track`), service_click, faq_open, review_start, review_sent, leave (sections seen and scroll depth).
+- To track a new event, add its type to `TYPES` in `track.mjs` or it gets rejected with a 400.
+- `stats.html` has the freelance-vs-recruiter table, top clicks per version, services → project and FAQ opens.
+
+## SEO and AI search
+- The `<head>` of `index.html` holds the title, description, OG and Twitter tags, and the JSON-LD (Person, ProfessionalService, WebSite, FAQPage). `robots.txt` allows every AI crawler. `llms.txt` is a plain-text profile. A `<noscript>` project list gives crawlers that don't run JS something to read.
+- **When a custom domain is bought:** replace `shaykat-portfolio-2026.netlify.app` in `index.html`, `robots.txt`, `sitemap.xml`, `llms.txt` and this file. Then make the new domain primary in Netlify; the old URL redirects to it automatically.
+- When a project or service changes, update `llms.txt` and the noscript list too.
+
+## Recipes
+- **Resume:** `assets/shaykat_bhattacharjee_product_designer_resume.pdf`. Editable source is `/mnt/project-files/portfolio/resume/resume-source.html` (not in the repo); render it to PDF with Playwright (Letter, Carlito font). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). Portfolio link points to `/cv`. OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
+- **New case study:** add an entry to `projects` in `script.js`, a cover in `thumbs/`, a reel image at `thumbs/reel/<id>.webp`, and slides in `assets/<id>-slides/slide-NN.jpg`. Add `youtube:'ID'` for a video. Use the owner's own cover in place of the PDF's cover.
+- **Real testimonial:** add `{name, role, relation, stars, text, source, at}` to `CURATED` in `reviews.js`.
+- **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
+
+## Open items (update as they close)
+- PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
+- Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
+- Still need YouTube links for Sahi, Smart Food Safe and Serene.
+- Need real testimonials or LinkedIn recommendations for `CURATED`.
+- FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.

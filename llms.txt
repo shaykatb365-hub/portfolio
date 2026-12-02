@@ -1,0 +1,51 @@
+# Shaykat Bhattacharjee, Freelance UI/UX & Product Designer
+
+> Shaykat Bhattacharjee is a freelance UI/UX and product designer based in Kolkata, India, working remotely with startups, small businesses and agencies worldwide. Shaykat designs SaaS dashboards, web and mobile apps, runs UX audits and redesigns, and creates brand identities and packaging. 8+ years in visual design and branding; 4+ years in product design, including nearly four years as the sole designer of a live ERP used daily by 20+ staff.
+
+- Website: https://shaykat-portfolio-2026.netlify.app/
+- Email: shaikatb365@gmail.com
+- Contact form: https://shaykat-portfolio-2026.netlify.app/#contact
+- LinkedIn: https://www.linkedin.com/in/shaykat-bhattacharjee
+- Behance: https://www.behance.net/shaykat
+- Resume (PDF): https://shaykat-portfolio-2026.netlify.app/assets/shaykat_bhattacharjee_product_designer_resume.pdf
+- Availability: taking on freelance projects (remote, worldwide)
+
+## Services
+
+- Product & UX design: SaaS dashboards, web apps and mobile apps: discovery, user flows, wireframes, high-fidelity UI, prototypes, design systems and developer handoff.
+- UX audit & redesign: Heuristic UX audits, WCAG 2.2 AA accessibility checks, prioritised fix lists and redesigned key screens.
+- Brand identity: Logo systems, colour and type systems, stationery, signage and brand guidelines.
+- Packaging & marketing design: Retail packaging and dielines, email and e-invite design, social media creatives and print collateral.
+
+## Good fit for
+
+- Startups and SaaS teams that need product, dashboard or app design
+- Businesses with complex internal workflows (ERP, operations, ordering, compliance)
+- Companies that want a UX and accessibility audit of an existing site or app
+- Brands that need an identity, packaging or marketing design
+
+## Selected work
+
+- [OMAF Water ERP](https://shaykat-portfolio-2026.netlify.app/?project=omaf): UI/UX & product design, 2022–2026 · Live product + v2 redesign. A bottling-plant ERP I designed at 22, still used daily by 20+ staff. Four years later I audited the code, 30 tables and every history row, then redesigned the ten screens the data said were failing. (v1 is live in production since 2022 · v2 (2026) is a redesign concept built from an audit of the live system, not yet shipped.)
+- [Easy Order — QR Ordering](https://shaykat-portfolio-2026.netlify.app/?project=easyorder): UI/UX & product design, 2026 · Product Design Case Study. One QR-first ordering system for restaurant dine-in and hotel room service: five roles from guest to runner, one shared kitchen pipeline, and an allergy note traced from the guest’s phone to the pass. No app, no account. (Product design case study · Proposed system and open questions to validate, not shipped product results.)
+- [Helium Air — Book Now Redesign](https://shaykat-portfolio-2026.netlify.app/?project=helium): UI/UX & product design, 2026 · UX/UI Case Study. Redesigning an AC brand’s Book Now page for a first-time buyer: a 12-point UX audit, WCAG 2.2 AA fixes, a bento-grid hi-fi for desktop and mobile, and a Figma prototype where one tap updates every price. (Independent redesign exploration · Proposed solution and metrics to validate, not shipped product results.)
+- [Hoomanely — Activation & Community](https://shaykat-portfolio-2026.netlify.app/?project=hoomanely): UI/UX & product design, 2026 · UX/UI Case Study. Redesigning activation and community for a proactive pet-health platform. Two problems, four hypotheses, five high-fidelity screens and three real-user test sessions. (Independent redesign exploration · Proposed solutions and target metrics, not shipped product results.)
+- [Sahi](https://shaykat-portfolio-2026.netlify.app/?project=sahi): UI/UX & product design, 2026 · Self-initiated concept. A verified, anonymous school-review platform — product architecture, identity verification, trust logic, complaint lifecycle and 20 screens. (Self-initiated concept · Not a launched product; numbers describe the problem space, not results.)
+- [Smart Food Safe](https://shaykat-portfolio-2026.netlify.app/?project=smart): UI/UX & product design, 2026 · Product design case study. A supplier food-safety query portal with a complete workflow, four key screens and six reusable component systems, delivered end-to-end in seven days. (Design assignment · Proposed solution, not a shipped product.)
+- [Serene Wellness](https://shaykat-portfolio-2026.netlify.app/?project=serene): UI/UX & product design, 2025 · Unofficial redesign concept. An unofficial redesign and full rebrand of Anyo, a live health and wellness app: a calmer home screen, cycle tracking promoted to a first-class experience, and a new onboarding flow, built on a custom design system. (Unofficial concept · Not affiliated with or commissioned by Anyo. “Before” screens are from the live Anyo app (March 2026).)
+- [Upsilon Estate Bali](https://shaykat-portfolio-2026.netlify.app/?project=upsilon): Brand identity, 2024 · Bali. A timeless luxury identity rooted in Balinese heritage — built around a refined visual system across touchpoints.
+- [Time For Salad](https://shaykat-portfolio-2026.netlify.app/?project=tfs): Brand identity, 2019 · Brooklyn, NY. Brand identity, sub-brand architecture, packaging, and environmental signage for a healthy salad and cold-pressed juicery in Brooklyn.
+- [Forus Logistics](https://shaykat-portfolio-2026.netlify.app/?project=forus): Brand identity, 2024 · Germany. A kinetic identity system engineered for motion — built for a global transportation brand operating across Europe.
+- [B.Y.F.N.](https://shaykat-portfolio-2026.netlify.app/?project=byfn): Brand identity, 2022 · Uzbekistan. Brand identity and stationery system for an education centre in Uzbekistan — logo, colour system, business collateral and marketing materials.
+- [Prism Pop](https://shaykat-portfolio-2026.netlify.app/?project=prism): Packaging, 2025 · Packaging. Brand identity and structural packaging design for a children’s magnetic tile toy — from dieline engineering to retail-ready shelf presence across multiple SKU variants.
+- [VIXII Pop-Up — Email & Invite Design](https://shaykat-portfolio-2026.netlify.app/?project=vixii): Social & marketing, 2026 · United Kingdom. Email marketing and digital invite design for VIXII Rooms — a pop-up in Marylebone, London.
+- [Art in Context](https://shaykat-portfolio-2026.netlify.app/?project=memeraki): Social & marketing, 2026 · Design exercise. A curatorial design exercise for MeMeraki — placing Indian folk and craft artworks into three fully realised interior aesthetics.
+
+## FAQ
+
+- Do you work with clients outside India? Yes. I'm based in Kolkata, India, and work remotely. Past clients and employers are in the US, the UK, Germany, Indonesia (Bali) and Uzbekistan. My working hours overlap well with Europe and the Middle East, and I can make calls work for US time zones.
+- What kind of projects do you take on? Product design for SaaS products and web apps, dashboards and internal tools, mobile apps, UX audits and redesigns, brand identity, packaging, and email and social design.
+- How do you price a project? Usually a fixed price per project, agreed after a short intro call. You get the scope, price and timeline in writing before any work starts.
+- Can you work with my developers? Yes. I worked directly with developers for four years on a live ERP used daily by 20+ people. I hand off organised Figma files with components, states and specs, and I stay available for questions during the build.
+- Do you use AI in your design work? Yes, to research, explore and prototype faster, with tools like Claude, ChatGPT, Midjourney and Runway. The design decisions stay with me.
+- How quickly do you reply? Usually within a day. Use the form below or email shaikatb365@gmail.com.
