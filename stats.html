@@ -105,6 +105,13 @@ tr:last-child td{border-bottom:0}
     </div>
 
     <div class="card full">
+      <h2>Page layouts (A/B)</h2>
+      <p class="sub">Which version of a case study page people got, and what they did on it. <b>compare</b> = video + tabbed before/after slider + slides, <b>chapters</b> = interactive screens with decision cards, <b>slides</b> = video + slides only. Switch or split them with CASE_LAYOUT in script.js.</p>
+      <div class="table-wrap"><table id="layouts"></table></div>
+      <ul class="list" id="interactions" style="margin-top:14px"></ul>
+    </div>
+
+    <div class="card full">
       <h2>Application links</h2>
       <p class="sub">Send each company its own link. Everything that visitor does is tagged with the name for 30 days.</p>
       <div class="builder"><input id="refName" placeholder="Company or job, e.g. asite-uiux" maxlength="60"><button class="btn primary" id="refMake">Copy link</button></div>
@@ -260,12 +267,22 @@ tr:last-child td{border-bottom:0}
     const rv=(d.ratings||{}).reviews||[];
     $('#reviews').innerHTML=rv.length?rv.map(r=>`<li><span><strong>${esc(title(r.project))}</strong> · ${'★'.repeat(r.stars)} · ${fmtTime(r.at)}${r.name?' · '+esc(r.name):''}<br><span style="color:var(--muted)">${esc(r.text)}</span></span><span style="white-space:nowrap"><span class="pill ${r.status==='approved'?'ok':r.status==='spam'?'hot':''}">${esc(r.status)}</span> ${r.status!=='approved'?`<button class="btn" data-key="${esc(r.key)}" data-status="approved">Approve</button>`:`<button class="btn" data-key="${esc(r.key)}" data-status="hidden">Hide</button>`}</span></li>`).join(''):'<li class="empty">No written reviews yet.</li>';
 
+    // Layout A/B
+    const L=d.layouts||[];
+    $('#layouts').innerHTML=L.length?`<thead><tr><th>Project</th><th>Layout</th><th class="n">Visits</th><th class="n">Avg. time</th><th>How far they scrolled</th><th>Engagement</th></tr></thead><tbody>${L.map(r=>`<tr>
+      <td>${esc(title(r.project))}</td><td><span class="pill">${esc(r.layout)}</span></td><td class="n">${r.visits}</td><td class="n">${fmtSec(r.avgSeconds)}</td>
+      <td>${r.avgDepth==null?'–':r.avgDepth+'%'}<div class="meter"><i style="width:${r.avgDepth||0}%"></i></div></td>
+      <td><span class="pill">${r.videoPct}% played video</span>${r.layout!=='slides'?`<span class="pill ${r.sliderPct>=50?'hot':''}">${r.sliderPct}% dragged a slider</span>`:''}${r.tabs?`<span class="pill">${r.tabs} tab clicks</span>`:''}${r.avgChapterPct!=null?`<span class="pill">saw ${r.avgChapterPct}% of screens</span>`:''}${r.zooms?`<span class="pill">${r.zooms} slide zooms</span>`:''}</td>
+    </tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">No layout data yet. It starts with the next deploy.</td></tr></tbody>';
+    const IT=Object.entries(d.interactions||{});
+    $('#interactions').innerHTML=IT.map(([pid,m])=>`<li><span><strong>${esc(title(pid))}</strong>: ${Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([k,n])=>`<span class="pill">${esc(k)} ×${n}</span>`).join('')}</span></li>`).join('');
+
     // Feed
     const describe=e=>{
       const who=e.ref?`<strong>${esc(e.ref)}</strong>`:'Someone';const where=[e.city,e.country].filter(Boolean).join(', ');
       const p=e.project?esc(title(e.project)):'';
       const reached=d=>{const order=['work','career','about','contact'],names={work:'Work',career:'Career',about:'About',contact:'Contact'},got=order.filter(x=>(d||'').split(',').includes(x));return got.length?`, reached ${names[got[got.length-1]]}`:(e.depth!=null&&e.depth<10?', stayed on the intro':'')};
-      const what={pageview:`visited${e.referrer?' from '+esc(e.referrer):''}${e.utm?' via '+esc(e.utm.split('|').filter(Boolean).join('/')):''}${e.firstVisit?' for the first time':e.visits>1?` (visit #${e.visits})`:''}${e.browser?` <span style="color:var(--faint)">· ${esc(e.browser)} on ${esc(e.os)}</span>`:''}`,case_open:`opened ${p}`,case_close:`left ${p} after ${fmtSec(e.seconds)}${e.slides?` (slide ${e.maxSlide}/${e.slides})`:e.depth?` (${e.depth}% down)`:''}`,video_play:`played the ${p} video`,resume_open:'opened your resume',resume_download:'downloaded your resume',certs_open:'opened your certificates',cert_download:'downloaded a certificate',contact_sent:'sent you a message',contact_start:'started typing in the contact form',rate:`rated ${p} ${e.stars||''}★`,share:`copied the link to ${p}`,click:`clicked ${esc(e.detail)}${p?' from '+p:''}`,leave:`left after ${fmtSec(e.seconds)}${e.engaged!=null?` (${fmtSec(e.engaged)} active`+(e.depth!=null?`, scrolled ${e.depth}%`:'')+')':''}${reached(e.detail)}`,category:`browsed ${esc(e.detail)}`}[e.type]||esc(e.type);
+      const what={pageview:`visited${e.referrer?' from '+esc(e.referrer):''}${e.utm?' via '+esc(e.utm.split('|').filter(Boolean).join('/')):''}${e.firstVisit?' for the first time':e.visits>1?` (visit #${e.visits})`:''}${e.browser?` <span style="color:var(--faint)">· ${esc(e.browser)} on ${esc(e.os)}</span>`:''}`,case_open:`opened ${p}${e.layout?` <span style="color:var(--faint)">(${esc(e.layout)} layout)</span>`:''}`,interact:`${(e.detail||'').startsWith('slider:')?'dragged the before/after slider on':(e.detail||'').startsWith('tab:')?'switched screens on':'enlarged a slide on'} ${p} <span style="color:var(--faint)">(${esc((e.detail||'').split(':').slice(1).join(':'))})</span>`,case_close:`left ${p} after ${fmtSec(e.seconds)}${e.slides?` (slide ${e.maxSlide}/${e.slides})`:e.depth?` (${e.depth}% down)`:''}${e.nChapters?`, saw ${e.chapters}/${e.nChapters} screens`:''}${e.sliders?`, used ${e.sliders} slider${e.sliders>1?'s':''}`:''}`,video_play:`played the ${p} video`,resume_open:'opened your resume',resume_download:'downloaded your resume',certs_open:'opened your certificates',cert_download:'downloaded a certificate',contact_sent:'sent you a message',contact_start:'started typing in the contact form',rate:`rated ${p} ${e.stars||''}★`,share:`copied the link to ${p}`,click:`clicked ${esc(e.detail)}${p?' from '+p:''}`,leave:`left after ${fmtSec(e.seconds)}${e.engaged!=null?` (${fmtSec(e.engaged)} active`+(e.depth!=null?`, scrolled ${e.depth}%`:'')+')':''}${reached(e.detail)}`,category:`browsed ${esc(e.detail)}`}[e.type]||esc(e.type);
       return `${who}${where?` <span style="color:var(--faint)">(${esc(where)})</span>`:''} ${what}`;
     };
     const feed=d.recent.filter(e=>e.type!=='category');

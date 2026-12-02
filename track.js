@@ -74,8 +74,18 @@
   let current=null;
   function caseId(){try{return typeof activeCaseId!=='undefined'&&activeCaseId?activeCaseId:null}catch(e){return null}}
   function openCurrent(id,silent){
-    current={id,start:Date.now(),depth:0,maxSlide:0,slides:0,video:0};
-    if(!silent)send('case_open',{project:id});
+    const media=document.getElementById('caseMedia');
+    const layout=(media&&media.dataset.layout)||'';
+    current={id,layout,start:Date.now(),depth:0,maxSlide:0,slides:0,video:0,used:new Set(),tabs:0,zooms:0,chapters:new Set(),nChapters:0};
+    if(!silent)send('case_open',{project:id,layout});
+    // Interactive screens (chapters layout): how many of them scrolled into view
+    const chs=[...document.querySelectorAll('#caseMedia .case-chapter')];
+    current.nChapters=chs.length;
+    if(chs.length&&'IntersectionObserver' in window){
+      const c=current;
+      c.cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)c.chapters.add(chs.indexOf(e.target))}),{root:scroller,threshold:.4});
+      chs.forEach(s=>c.cio.observe(s));
+    }
     // Slides seen (Hoomanely-style decks)
     const slides=[...document.querySelectorAll('#caseMedia .case-slide')];
     current.slides=slides.length;
@@ -96,7 +106,8 @@
     if(!current)return;
     const c=current;current=null;
     if(c.io)c.io.disconnect();
-    send('case_close',{project:c.id,seconds:Math.round((Date.now()-c.start)/1000),depth:c.depth,maxSlide:c.maxSlide,slides:c.slides,video:c.video>1?c.video:(c.video?1:0)});
+    if(c.cio)c.cio.disconnect();
+    send('case_close',{project:c.id,layout:c.layout,seconds:Math.round((Date.now()-c.start)/1000),depth:c.depth,maxSlide:c.maxSlide,slides:c.slides,video:c.video>1?c.video:(c.video?1:0),sliders:c.used.size,tabs:c.tabs,zooms:c.zooms,chapters:c.chapters.size,nChapters:c.nChapters});
   }
   if(scroller)scroller.addEventListener('scroll',()=>{
     if(!current)return;
@@ -116,6 +127,21 @@
     // A shared ?project= link opens the case on load, before this observer existed.
     if(wasOpen&&caseId())openCurrent(caseId());
   }
+  // Before/after sliders, screen tabs and enlarged slides inside a case study.
+  // Each slider is reported once per case visit (the first drag), tabs and zooms every time.
+  document.addEventListener('input',e=>{
+    const inp=e.target.closest&&e.target.closest('.cmp-frame input');if(!inp||!current)return;
+    const label=(inp.getAttribute('aria-label')||'').split(':')[0];
+    if(current.used.has(label))return;current.used.add(label);
+    send('interact',{project:current.id,layout:current.layout,detail:'slider:'+label});
+  },true);
+  document.addEventListener('click',e=>{
+    if(!current)return;
+    const tab=e.target.closest('[data-cmp-tab]');
+    if(tab){current.tabs++;return send('interact',{project:current.id,layout:current.layout,detail:'tab:'+tab.textContent.trim()})}
+    const sl=e.target.closest('#caseMedia .case-slide');
+    if(sl){current.zooms++;const n=[...document.querySelectorAll('#caseMedia .case-slide')].indexOf(sl)+1;send('interact',{project:current.id,layout:current.layout,detail:'zoom:slide '+n})}
+  },true);
   // Category browsing
   document.addEventListener('click',e=>{
     const cat=e.target.closest('[data-cat]');
