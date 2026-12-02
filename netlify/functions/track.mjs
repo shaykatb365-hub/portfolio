@@ -7,7 +7,7 @@ import { eventStore } from '../lib/store.mjs';
 const TYPES = new Set([
   'pageview', 'case_open', 'case_close', 'video_play', 'category',
   'resume_open', 'resume_download', 'certs_open', 'cert_download',
-  'share', 'click', 'leave', 'contact_sent', 'contact_start', 'rate', 'reel_open',
+  'share', 'click', 'leave', 'contact_sent', 'contact_start', 'rate', 'reel_open', 'interact',
 ]);
 
 const str = (v, n = 80) => (typeof v === 'string' ? v.slice(0, n) : '');
@@ -52,6 +52,12 @@ export default async (req, context) => {
     slides: num(body.slides, 500),
     video: num(body.video, 100),
     engaged: num(body.engaged, 6 * 3600),
+    layout: ['compare', 'chapters', 'slides'].includes(body.layout) ? body.layout : '',
+    sliders: num(body.sliders, 50),
+    tabs: num(body.tabs, 500),
+    zooms: num(body.zooms, 500),
+    chapters: num(body.chapters, 50),
+    nChapters: num(body.nChapters, 50),
     utm: isView ? str(body.utm, 120) : '',
     visits: isView ? num(body.visits, 100000) : undefined,
     lang: isView ? str(body.lang, 12) : '',

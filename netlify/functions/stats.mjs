@@ -60,6 +60,9 @@ export function summarize(events) {
   const sectionsSeen = {};
   const leaves = []; // {depth, engaged}
   const starts = []; // session start times, for the busiest-hours chart
+  const layoutOf = new Map(); // sid|project -> layout the visitor saw
+  const layoutViews = new Map(); // project|layout|sid -> {seconds, depth, video, sliders, tabs, zooms, chapters, nChapters}
+  const interactions = {}; // project -> {detail: count}
 
   for (const e of events) {
     const day = e.at.slice(0, 10);
@@ -108,6 +111,34 @@ export function summarize(events) {
       p.views.set(e.sid, v);
     }
 
+    // Layout A/B: which page variant each case visit got, and what people did with it.
+    if (e.project && ['case_open', 'case_close', 'video_play', 'interact'].includes(e.type)) {
+      const k = e.sid + '|' + e.project;
+      if (e.layout) layoutOf.set(k, e.layout);
+      const layout = e.layout || layoutOf.get(k);
+      if (layout) {
+        const lk = e.project + '|' + layout + '|' + e.sid;
+        const lv = layoutViews.get(lk) || { opens: 0, seconds: 0, depth: 0, video: 0, sliders: 0, tabs: 0, zooms: 0, chapters: 0, nChapters: 0 };
+        if (e.type === 'case_open') lv.opens++;
+        if (e.type === 'case_close') {
+          lv.seconds += e.seconds || 0;
+          lv.depth = Math.max(lv.depth, e.depth || 0);
+          lv.video = Math.max(lv.video, e.video || 0);
+          lv.sliders = Math.max(lv.sliders, e.sliders || 0);
+          lv.tabs += e.tabs || 0;
+          lv.zooms += e.zooms || 0;
+          lv.chapters = Math.max(lv.chapters, e.chapters || 0);
+          lv.nChapters = Math.max(lv.nChapters, e.nChapters || 0);
+        }
+        if (e.type === 'video_play') lv.video = Math.max(lv.video, 1);
+        layoutViews.set(lk, lv);
+      }
+      if (e.type === 'interact') {
+        const it = (interactions[e.project] = interactions[e.project] || {});
+        inc(it, e.detail);
+      }
+    }
+
     if (['resume_open', 'resume_download', 'certs_open', 'cert_download', 'share', 'category', 'contact_sent', 'contact_start', 'rate'].includes(e.type)) inc(actions, e.type);
     if (e.type === 'click') inc(clicks, e.detail);
 
@@ -153,6 +184,28 @@ export function summarize(events) {
   });
   projectRows.sort((a, b) => b.opens - a.opens);
 
+  const layoutAgg = {};
+  for (const [lk, v] of layoutViews) {
+    const [project, layout] = lk.split('|');
+    const g = (layoutAgg[project + '|' + layout] = layoutAgg[project + '|' + layout] || { project, layout, visits: 0, opens: 0, secs: [], depths: [], video: 0, slider: 0, tabs: 0, zooms: 0, chapterPct: [] });
+    g.visits++;
+    g.opens += v.opens;
+    if (v.seconds > 0) g.secs.push(v.seconds);
+    if (v.depth > 0) g.depths.push(v.depth);
+    if (v.video > 0) g.video++;
+    if (v.sliders > 0) g.slider++;
+    g.tabs += v.tabs;
+    g.zooms += v.zooms;
+    if (v.nChapters) g.chapterPct.push(Math.round((v.chapters / v.nChapters) * 100));
+  }
+  const layouts = Object.values(layoutAgg).map((g) => ({
+    project: g.project, layout: g.layout, visits: g.visits, opens: g.opens,
+    avgSeconds: avg(g.secs), avgDepth: avg(g.depths),
+    videoPct: g.visits ? Math.round((g.video / g.visits) * 100) : 0,
+    sliderPct: g.visits ? Math.round((g.slider / g.visits) * 100) : 0,
+    tabs: g.tabs, zooms: g.zooms, avgChapterPct: avg(g.chapterPct),
+  })).sort((a, b) => (a.project === b.project ? b.visits - a.visits : a.project < b.project ? -1 : 1));
+
   const sessionSeconds = [...sessions.values()].map((s) => s.seconds).filter((x) => x > 0);
   // Keep only each session's last 'leave' (it has the furthest scroll and full time).
   const lastLeave = new Map();
@@ -189,6 +242,8 @@ export function summarize(events) {
       .map(([day, d]) => ({ day, visitors: d.visitors.size, sessions: d.sessions }))
       .sort((a, b) => (a.day < b.day ? -1 : 1)),
     projects: projectRows,
+    layouts,
+    interactions,
     actions,
     clicks,
     refs: Object.values(refs).sort((a, b) => (a.last < b.last ? 1 : -1)),
