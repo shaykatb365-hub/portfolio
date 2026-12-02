@@ -24,3 +24,9 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Short recruiter link for the resume and job applications: /cv opens the recruiter version.
+[[redirects]]
+  from = "/cv"
+  to = "/?for=recruiters"
+  status = 302
