@@ -34,6 +34,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json" id="schema">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://shaykat-portfolio-2026.netlify.app/#person","name":"Shaykat Bhattacharjee","alternateName":"Shaykat","url":"https://shaykat-portfolio-2026.netlify.app/","image":"https://shaykat-portfolio-2026.netlify.app/thumbs/og-cover.jpg","email":"mailto:shaikatb365@gmail.com","jobTitle":"Freelance UI/UX & Product Designer","description":"UI/UX and product designer with 8+ years in visual design, branding and packaging, and 4+ years designing web and mobile products, including a live ERP used daily by 20+ staff.","address":{"@type":"PostalAddress","addressLocality":"Kolkata","addressRegion":"West Bengal","addressCountry":"IN"},"knowsAbout":["UI design","UX design","Product design","SaaS dashboard design","Web app design","Mobile app design","UX audit","Accessibility (WCAG)","Design systems","Figma","Brand identity","Logo design","Packaging design","Email design"],"sameAs":["https://www.linkedin.com/in/shaykat-bhattacharjee","https://www.behance.net/shaykat"]},{"@type":"ProfessionalService","@id":"https://shaykat-portfolio-2026.netlify.app/#service","name":"Shaykat Bhattacharjee, Freelance UI/UX & Product Design","url":"https://shaykat-portfolio-2026.netlify.app/","image":"https://shaykat-portfolio-2026.netlify.app/thumbs/og-cover.jpg","email":"shaikatb365@gmail.com","founder":{"@id":"https://shaykat-portfolio-2026.netlify.app/#person"},"description":"Freelance UI/UX, product, brand identity and packaging design for startups, small businesses and agencies, delivered remotely worldwide.","address":{"@type":"PostalAddress","addressLocality":"Kolkata","addressRegion":"West Bengal","addressCountry":"IN"},"areaServed":"Worldwide","hasOfferCatalog":{"@type":"OfferCatalog","name":"Design services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Product & UX design","description":"SaaS dashboards, web apps and mobile apps: discovery, user flows, wireframes, high-fidelity UI, prototypes, design systems and developer handoff."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"UX audit & redesign","description":"Heuristic UX audits, WCAG 2.2 AA accessibility checks, prioritised fix lists and redesigned key screens."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Brand identity","description":"Logo systems, colour and type systems, stationery, signage and brand guidelines."}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Packaging & marketing design","description":"Retail packaging and dielines, email and e-invite design, social media creatives and print collateral."}}]}},{"@type":"WebSite","@id":"https://shaykat-portfolio-2026.netlify.app/#website","url":"https://shaykat-portfolio-2026.netlify.app/","name":"Shaykat Bhattacharjee, Portfolio","publisher":{"@id":"https://shaykat-portfolio-2026.netlify.app/#person"},"inLanguage":"en"},{"@type":"FAQPage","@id":"https://shaykat-portfolio-2026.netlify.app/#faq","mainEntity":[{"@type":"Question","name":"Do you work with clients outside India?","acceptedAnswer":{"@type":"Answer","text":"Yes. I'm based in Kolkata, India, and work remotely. Past clients and employers are in the US, the UK, Germany, Indonesia (Bali) and Uzbekistan. My working hours overlap well with Europe and the Middle East, and I can make calls work for US time zones."}},{"@type":"Question","name":"What kind of projects do you take on?","acceptedAnswer":{"@type":"Answer","text":"Product design for SaaS products and web apps, dashboards and internal tools, mobile apps, UX audits and redesigns, brand identity, packaging, and email and social design."}},{"@type":"Question","name":"How do you price a project?","acceptedAnswer":{"@type":"Answer","text":"Usually a fixed price per project, agreed after a short intro call. You get the scope, price and timeline in writing before any work starts."}},{"@type":"Question","name":"Can you work with my developers?","acceptedAnswer":{"@type":"Answer","text":"Yes. I worked directly with developers for four years on a live ERP used daily by 20+ people. I hand off organised Figma files with components, states and specs, and I stay available for questions during the build."}},{"@type":"Question","name":"Do you use AI in your design work?","acceptedAnswer":{"@type":"Answer","text":"Yes, to research, explore and prototype faster, with tools like Claude, ChatGPT, Midjourney and Runway. The design decisions stay with me."}},{"@type":"Question","name":"How quickly do you reply?","acceptedAnswer":{"@type":"Answer","text":"Usually within a day. Use the form below or email shaikatb365@gmail.com."}}]}]}</script>
+<script>/* Audience mode: the site is freelance-first. Links sent to recruiters carry ?for=recruiters (kept for the visit), which shows the job-seeker version. ?for=clients switches back. */(function(){var d=document.documentElement,k="pfFor";try{var q=new URLSearchParams(location.search).get("for");if(q==="recruiters")sessionStorage.setItem(k,"recruiters");else if(q)sessionStorage.removeItem(k);if(sessionStorage.getItem(k)==="recruiters")d.classList.add("for-recruiters")}catch(e){if(/[?&]for=recruiters/.test(location.search))d.classList.add("for-recruiters")}})()</script>
 <script>/* The avatar videos carry real transparency, which Chrome, Edge and Firefox show. Safari/iOS can't, so they keep the old blend. */(function(u){if(!/AppleWebKit/.test(u)||/Chrome\/|Edg\//.test(u))document.documentElement.classList.add("alpha-video")})(navigator.userAgent)</script>
 </head>
 <body>
@@ -53,12 +54,14 @@
   <main id="top">
     <section class="hero" id="hero">
       <div class="hero-copy">
-        <p class="hero-avail"><i aria-hidden="true"></i>Available for freelance projects · Remote, worldwide</p>
+        <p class="hero-avail"><i aria-hidden="true"></i><span data-mode="recruiter">Open to full-time roles · On-site, hybrid or remote</span><span data-mode="client">Available for freelance projects · Remote, worldwide</span></p>
         <h1>Hi, I'm <span>Shaykat.</span></h1>
-        <p class="hero-role">A freelance <strong>UI/UX &amp; Product Designer</strong> for SaaS dashboards, apps and brands, with 8+ years in visual design &amp; branding.</p>
+        <p class="hero-role" data-mode="recruiter">A <strong>UI/UX &amp; Product Designer</strong> with a background in visual design, branding &amp; graphic design.</p>
+        <p class="hero-role" data-mode="client">A freelance <strong>UI/UX &amp; Product Designer</strong> for SaaS dashboards, apps and brands, with 8+ years in visual design &amp; branding.</p>
         <div class="hero-links">
-          <button class="hero-cta" type="button" data-contact-open data-topic="Freelance project" data-contact-from="hero">Start a project <span aria-hidden="true">→</span></button>
-          <a class="text-btn" href="#services">See services</a>
+          <button class="hero-cta" type="button" data-contact-open data-mode="recruiter" data-contact-from="hero">Let's talk <span aria-hidden="true">→</span></button>
+          <button class="hero-cta" type="button" data-contact-open data-mode="client" data-topic="Freelance project" data-contact-from="hero">Start a project <span aria-hidden="true">→</span></button>
+          <a class="text-btn" href="#services" data-mode="client">See services</a>
           <button class="text-btn" id="exploreButton">See my work <span>↓</span></button>
         </div>
       </div>
@@ -152,35 +155,36 @@
     <section class="services reveal-section" id="services" aria-labelledby="servicesTitle">
       <div class="services-head">
         <div>
-          <p class="eyebrow">02 / FREELANCE SERVICES</p>
-          <h2 id="servicesTitle">What I can<br><span>design for you.</span></h2>
+          <p class="eyebrow">02 / <span data-mode="recruiter">WHAT I DO</span><span data-mode="client">FREELANCE SERVICES</span></p>
+          <h2 id="servicesTitle">What I can<br><span>design<span data-mode="client"> for you</span>.</span></h2>
         </div>
-        <p class="services-note">I work as a freelance UI/UX and product designer with startups, small businesses and agencies, remotely and worldwide. Every service below is backed by real work in the portfolio above.</p>
+        <p class="services-note" data-mode="recruiter">Four kinds of work I do, from complex product workflows to brand systems. Every one is backed by real projects in the portfolio above.</p>
+        <p class="services-note" data-mode="client">I work as a freelance UI/UX and product designer with startups, small businesses and agencies, remotely and worldwide. Every service below is backed by real work in the portfolio above.</p>
       </div>
       <div class="services-grid">
         <article class="service-card">
-          <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 9h18M8 21h8M12 17v4"/></svg></span>
+          <span class="service-icon" aria-hidden="true"><svg class="si si-product" viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="27" rx="3"/><path d="M5 14h38"/><circle cx="9" cy="11" r=".8" class="fill"/><circle cx="12" cy="11" r=".8" class="fill"/><path d="M18 40h12M24 35v5"/><rect class="bar b1" x="12" y="20" width="4" height="11" rx="1"/><rect class="bar b2" x="19" y="20" width="4" height="11" rx="1"/><rect class="bar b3" x="26" y="20" width="4" height="11" rx="1"/><path class="spark" d="M33 29l3-4 3 2 2-5"/></svg></span>
           <h3>Product &amp; UX design</h3>
           <p>SaaS dashboards, web apps and mobile apps, taken from a messy workflow to developer-ready screens.</p>
           <ul><li>Discovery &amp; user flows</li><li>Wireframes &amp; high-fidelity UI</li><li>Clickable Figma prototype</li><li>Design system &amp; developer handoff</li></ul>
           <p class="service-proof"><span>See it in</span><a href="?project=omaf" data-case="omaf">OMAF Water ERP</a><a href="?project=easyorder" data-case="easyorder">Easy Order</a></p>
         </article>
         <article class="service-card">
-          <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5l2 2 3.5-4"/></svg></span>
+          <span class="service-icon" aria-hidden="true"><svg class="si si-audit" viewBox="0 0 48 48"><rect x="8" y="5" width="26" height="34" rx="3"/><path class="ln" d="M13 13h16M13 19h12M13 25h14"/><path class="tick" d="M14 31l3 3 6-6"/><g class="lens"><circle cx="33" cy="30" r="7"/><path d="M38 35l5 5"/></g></svg></span>
           <h3>UX audit &amp; redesign</h3>
           <p>A clear list of what is slowing your users down or costing conversions, and redesigned screens that fix it.</p>
           <ul><li>Heuristic UX audit</li><li>WCAG 2.2 AA accessibility check</li><li>Prioritised fix list</li><li>Redesigned key screens</li></ul>
           <p class="service-proof"><span>See it in</span><a href="?project=helium" data-case="helium">Helium Air</a><a href="?project=serene" data-case="serene">Serene</a></p>
         </article>
         <article class="service-card">
-          <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span>
+          <span class="service-icon" aria-hidden="true"><svg class="si si-brand" viewBox="0 0 48 48"><circle class="ring-base" cx="24" cy="22" r="13"/><circle class="ring" cx="24" cy="22" r="13"/><path class="mark" d="M18 27c1-7 5-10 6-10s5 3 6 10M20.5 23h7"/><rect class="anchor a1" x="9.5" y="20.5" width="3" height="3"/><rect class="anchor a2" x="35.5" y="20.5" width="3" height="3"/><rect class="anchor a3" x="22.5" y="7.5" width="3" height="3"/><g class="pen"><path d="M33 41l3-8 4 2-3 8z"/><path d="M36 33l1-3 4 2-1 3"/></g></svg></span>
           <h3>Brand identity</h3>
           <p>A logo and visual system that holds up everywhere, from a business card to signage to a screen.</p>
           <ul><li>Logo &amp; logo system</li><li>Colour &amp; type system</li><li>Stationery &amp; signage</li><li>Brand guidelines</li></ul>
           <p class="service-proof"><span>See it in</span><a href="?project=upsilon" data-case="upsilon">Upsilon Estate</a><a href="?project=forus" data-case="forus">Forus Logistics</a></p>
         </article>
         <article class="service-card">
-          <span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg></span>
+          <span class="service-icon" aria-hidden="true"><svg class="si si-pack" viewBox="0 0 48 48"><g class="box"><path class="top" d="M8 17l16-8 16 8-16 8z"/><path d="M8 17v17l16 8 16-8V17M24 25v17"/><path class="tape" d="M16 13l16 8v6"/></g><path class="spark s1" d="M24 2v4M15 5l2 3M33 5l-2 3"/><path class="shadow" d="M12 45h24"/></svg></span>
           <h3>Packaging &amp; marketing</h3>
           <p>Retail packaging, email and social design that looks considered on the shelf and in the inbox.</p>
           <ul><li>Packaging &amp; dielines</li><li>Email &amp; e-invite design</li><li>Social media creatives</li><li>Print collateral</li></ul>
@@ -188,7 +192,7 @@
         </article>
       </div>
 
-      <div class="services-steps">
+      <div class="services-steps" data-mode="client">
         <p class="eyebrow">HOW WE'D WORK TOGETHER</p>
         <ol>
           <li><b>01</b><strong>A short intro call</strong><span>Free, about 20 minutes: your goals, your users and your timeline.</span></li>
@@ -282,7 +286,7 @@
       </div>
     </section>
 
-    <section class="faq reveal-section" id="faq" aria-labelledby="faqTitle">
+    <section class="faq reveal-section" id="faq" data-mode="client" aria-labelledby="faqTitle">
       <div class="services-head">
         <div>
           <p class="eyebrow">05 / QUESTIONS</p>
@@ -303,9 +307,9 @@
     <section class="contact reveal-section" id="contact">
       <div class="contact-layout">
       <div class="contact-side">
-      <p class="eyebrow">06 / SAY HELLO</p>
+      <p class="eyebrow"><span data-mode="recruiter">05</span><span data-mode="client">06</span> / SAY HELLO</p>
       <h2>Have a project<br>in mind? <span>Let's talk.</span></h2>
-      <p class="contact-lede">Tell me about your project, product or role. I take on freelance work for clients worldwide. The form lands straight in my inbox, or reach me directly below.</p>
+      <p class="contact-lede">Tell me a little about the role or project. The form lands straight in my inbox, or reach me directly below.</p>
       <div class="contact-row">
         <a class="contact-mail" href="mailto:shaikatb365@gmail.com"><img src="assets/email.svg" alt="">shaikatb365@gmail.com</a>
         <div class="contact-links" aria-label="Social links">

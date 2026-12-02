@@ -997,3 +997,58 @@ body:has(.nav.nav-hide) .cat-bar{top:10px}
 @media(prefers-reduced-motion:reduce){.hero-avail i{animation:none}}
 @media(min-width:1101px){.service-card h3{min-height:2.2em}.service-card>p:not(.service-proof){min-height:6.4em}}
 @media(max-width:600px){.hero-links{display:flex;margin-top:22px}.hero-links .text-btn{display:none}.nav .nav-links .nav-career{display:none}}
+/* Audience modes: freelance-first by default; ?for=recruiters shows data-mode="recruiter" and hides data-mode="client" */
+html:not(.for-recruiters) [data-mode="recruiter"],html.for-recruiters [data-mode="client"]{display:none!important}
+/* Animated service icons: play while the card is on screen, faster on hover */
+.service-icon{width:64px;height:64px;border-radius:18px}
+.service-icon svg.si{width:40px;height:40px;stroke-width:1.5;overflow:visible}
+.si .fill{fill:currentColor;stroke:none}
+.si .bar{fill:rgba(248,132,0,.22);transform-box:fill-box;transform-origin:bottom}
+.si .spark,.si .tick,.si .mark,.si .ring{stroke-dasharray:60;stroke-dashoffset:60}
+.service-card .si *{animation-play-state:paused}
+.service-card.in .si *{animation-play-state:running}
+.si-product .b1{animation:siBar 3.2s ease-in-out infinite}
+.si-product .b2{animation:siBar 3.2s ease-in-out .25s infinite}
+.si-product .b3{animation:siBar 3.2s ease-in-out .5s infinite}
+.si-product .spark{animation:siDraw 3.2s ease-in-out .6s infinite}
+@keyframes siBar{0%,100%{transform:scaleY(.35)}40%,70%{transform:scaleY(1)}}
+@keyframes siDraw{0%{stroke-dashoffset:60}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+.si-audit .lens{animation:siScan 3.6s ease-in-out infinite}
+.si-audit .tick{animation:siDraw 3.6s ease-in-out .9s infinite}
+@keyframes siScan{0%,100%{transform:translate(0,0)}30%{transform:translate(-14px,-16px)}60%{transform:translate(-8px,-6px)}}
+.si-brand .ring{stroke-dasharray:82;stroke-dashoffset:82;animation:siRing 4s ease-in-out infinite}
+.si-brand .mark{animation:siDraw 4s ease-in-out .5s infinite}
+.si-brand .anchor{fill:var(--bg);animation:siPop 4s ease-in-out infinite}
+.si-brand .a2{animation-delay:.4s}
+.si-brand .pen{transform-box:fill-box;transform-origin:50% 100%;animation:siPen 4s ease-in-out infinite}
+@keyframes siRing{0%{stroke-dashoffset:82}45%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-82}}
+@keyframes siPop{0%,15%{opacity:0;transform:scale(.4)}30%,85%{opacity:1;transform:none}100%{opacity:0}}
+.si-brand .anchor{transform-box:fill-box;transform-origin:center}
+@keyframes siPen{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg) translate(-3px,-2px)}}
+.si-pack .flap{fill:var(--surface);transform-box:fill-box}
+.si-pack .fl{transform-origin:100% 0;animation:siFlapL 3.4s ease-in-out infinite}
+.si-pack .fr{transform-origin:0 0;animation:siFlapR 3.4s ease-in-out infinite}
+.si-pack .s1{opacity:0;animation:siSpark 3.4s ease-in-out infinite}
+@keyframes siFlapL{0%,15%,100%{transform:rotate(0)}40%,70%{transform:rotate(-38deg)}}
+@keyframes siFlapR{0%,15%,100%{transform:rotate(0)}40%,70%{transform:rotate(38deg)}}
+@keyframes siSpark{0%,35%{opacity:0;transform:translateY(4px)}50%,65%{opacity:1;transform:none}85%,100%{opacity:0}}
+.service-card:hover .si *{animation-duration:1.8s}
+@media(prefers-reduced-motion:reduce){.si *{animation:none!important;stroke-dashoffset:0!important}}
+/* Icon becomes a small illustration panel at the top of each card */
+.service-card .service-icon{width:100%;height:128px;border-radius:14px;margin-bottom:26px;background:radial-gradient(circle at 50% 60%,rgba(248,132,0,.16),transparent 62%),radial-gradient(rgba(241,238,232,.09) 1px,transparent 1.2px) 0 0/14px 14px,rgba(248,132,0,.04);border-color:rgba(248,132,0,.2)}
+.service-card .service-icon svg.si{width:88px;height:88px;stroke-width:1.3}
+@media(max-width:600px){.service-card .service-icon{height:112px}.service-card .service-icon svg.si{width:76px;height:76px}}
+.si-brand .ring-base{opacity:.25}
+.si-brand .anchor{fill:#111;opacity:1;animation:siBlink 4s ease-in-out infinite}
+.si-brand .a2{animation-delay:.5s}.si-brand .a3{animation-delay:1s}
+@keyframes siBlink{0%,100%{transform:scale(1)}20%{transform:scale(1.6)}40%{transform:scale(1)}}
+.si-brand .mark{stroke-dasharray:40;stroke-dashoffset:40;animation:siMark 4s ease-in-out .4s infinite}
+@keyframes siMark{0%{stroke-dashoffset:40}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:40}}
+.si-pack .top{fill:rgba(248,132,0,.16)}
+.si-pack .box{animation:siBob 3.2s ease-in-out infinite}
+.si-pack .tape{stroke-dasharray:30;stroke-dashoffset:30;animation:siTape 3.2s ease-in-out infinite}
+.si-pack .shadow{opacity:.35;transform-box:fill-box;transform-origin:center;animation:siShadow 3.2s ease-in-out infinite}
+@keyframes siBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes siTape{0%,10%{stroke-dashoffset:30}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:30}}
+@keyframes siShadow{0%,100%{transform:scaleX(1);opacity:.35}50%{transform:scaleX(.75);opacity:.18}}
+.si-pack .s1{animation:siSpark 3.2s ease-in-out infinite}
