@@ -7,7 +7,7 @@ import { eventStore } from '../lib/store.mjs';
 const TYPES = new Set([
   'pageview', 'case_open', 'case_close', 'video_play', 'category',
   'resume_open', 'resume_download', 'certs_open', 'cert_download',
-  'share', 'click', 'leave', 'contact_sent', 'contact_start', 'rate', 'reel_open', 'interact',
+  'share', 'click', 'leave', 'contact_sent', 'contact_start', 'rate', 'reel_open', 'interact', 'contact_open',
 ]);
 
 const str = (v, n = 80) => (typeof v === 'string' ? v.slice(0, n) : '');
