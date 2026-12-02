@@ -112,7 +112,7 @@ renderProjects();
 // Preview any layout with ?layout=compare | chapters | slides  (?slides=1 still works).
 // A project only offers the layouts it has data for (compare needs p.compare,
 // chapters needs p.chapters), otherwise it falls back to the next one in this list.
-const CASE_LAYOUT='compare';
+const CASE_LAYOUT='test';
 const CASE_LAYOUTS=['compare','chapters','slides'];
 function caseLayoutsFor(p){return CASE_LAYOUTS.filter(l=>l==='slides'||(l==='compare'&&p.compare)||(l==='chapters'&&p.chapters&&p.chaptersReplace))}
 function caseLayout(p){
