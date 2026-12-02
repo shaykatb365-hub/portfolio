@@ -881,3 +881,27 @@ body:has(.nav.nav-hide) .cat-bar{top:10px}
 .case-yt-unmute{display:inline-flex;align-items:center;gap:8px;left:50%;right:auto;bottom:18px;transform:translateX(-50%);padding:12px 20px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:unmutePulse 1.6s ease-in-out infinite}
 .case-yt-unmute svg{width:18px;height:18px;fill:currentColor}
 @keyframes unmutePulse{50%{box-shadow:0 0 0 8px rgba(248,132,0,.25),0 10px 30px rgba(0,0,0,.4)}}
+/* Before / after comparison */
+.case-compare{margin:0 auto 46px;max-width:1500px;padding:0 0 38px;border-bottom:1px solid var(--line)}
+.cmp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(24px,5vw,70px)}
+.cmp{margin:0;width:min(300px,80vw)}
+.cmp-frame{position:relative;aspect-ratio:720/1480;border-radius:28px;overflow:hidden;border:6px solid #1d1d1d;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 70px rgba(0,0,0,.45);background:#fff;touch-action:pan-y;user-select:none}
+.cmp-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;pointer-events:none}
+.cmp-before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.cmp-line{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px rgba(0,0,0,.4);pointer-events:none}
+.cmp-line i{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--orange);color:#111;font-style:normal;font-weight:700;font-size:15px;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.cmp-frame input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp-frame input:focus-visible~.cmp-line i,.cmp-frame:focus-within .cmp-line i{outline:2px solid #fff;outline-offset:2px}
+.cmp-tag{position:absolute;top:12px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.cmp-tag-b{left:12px;background:rgba(0,0,0,.65);color:#fff}
+.cmp-tag-a{right:12px;background:var(--orange);color:#111}
+.cmp figcaption{margin-top:16px;text-align:center}
+.cmp figcaption strong{display:block;font-family:var(--display);font-size:18px}
+.cmp figcaption span{display:block;margin-top:6px;color:var(--muted);font-size:13px;line-height:1.55}
+/* Long-scroll case studies (one tall page cut into pieces): show seamlessly */
+.case-slide-stack.longform{gap:0!important}
+.case-slide-stack.longform .case-slide{border-radius:0!important;border:0!important;margin:0!important;box-shadow:none!important}
+.case-slide-stack.longform .case-slide:first-child{border-radius:14px 14px 0 0!important}
+.case-slide-stack.longform .case-slide:last-child{border-radius:0 0 14px 14px!important}
+.case-slide-stack.longform .case-slide img{display:block}
+.case-slide-stack.longform .case-slide span{display:none}
