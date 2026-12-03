@@ -25,7 +25,16 @@ export default async (req, context) => {
   const store = ratingStore(context);
 
   if (req.method === 'GET') {
-    const s = (await store.get('summary', { type: 'json' }).catch(() => null)) || { projects: {} };
+    // Rebuilt from the saved ratings on every uncached request (the CDN absorbs repeat loads),
+    // so an approval always shows within the cache window even if a rebuild after a write was missed.
+    let s;
+    try {
+      await rebuildSummary(store);
+      s = await store.get('summary', { type: 'json' });
+    } catch {
+      s = await store.get('summary', { type: 'json' }).catch(() => null);
+    }
+    s = s || { projects: {} };
     return ok(s, {
       'cache-control': 'public, max-age=60',
       'netlify-cdn-cache-control': 'public, durable, s-maxage=300, stale-while-revalidate=600',
