@@ -38,6 +38,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
 | `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle |
 | `reviews.js` | "Kind words" section and the leave-a-review form |
+| `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |
 | `track.js` → `netlify/functions/track.mjs` | Event tracking (allowed event types are listed in `TYPES`) |
@@ -73,6 +74,6 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
 - Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
-- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`) and Art in Context (10 slides) now open in the popup. Originals in `/mnt/project-files/portfolio/case-assets/`. Still missing: BYFN images; Forus skipped for now; TFS source is only 1000px wide.
+- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. Originals in `/mnt/project-files/portfolio/case-assets/`. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
 - Need real testimonials or LinkedIn recommendations for `CURATED`.
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.
