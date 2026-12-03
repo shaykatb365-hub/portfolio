@@ -72,6 +72,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 ## Open items (update as they close)
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
-- Still need YouTube links for Sahi, Smart Food Safe and Serene.
+- Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
+- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`) and Art in Context (10 slides) now open in the popup. Originals in `/mnt/project-files/portfolio/case-assets/`. Still missing: BYFN images; Forus skipped for now; TFS source is only 1000px wide.
 - Need real testimonials or LinkedIn recommendations for `CURATED`.
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.
