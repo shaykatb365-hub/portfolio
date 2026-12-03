@@ -37,3 +37,31 @@
   to = "/404.html"
   status = 404
   force = true
+
+# Old standalone case-study pages now live at /work/<slug>/ (built by tools/build-work-pages.mjs).
+[[redirects]]
+  from = "/omaf.html"
+  to = "/work/omaf-water-erp/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/serene.html"
+  to = "/work/serene-wellness/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/upsilon-estate.html"
+  to = "/work/upsilon-estate-bali/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/time-for-salad.html"
+  to = "/work/time-for-salad/"
+  status = 301
+  force = true
+# The page generator is not part of the public site.
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true

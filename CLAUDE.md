@@ -45,6 +45,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `netlify/functions/stats.mjs` + `stats.html` | Private dashboard, including approving reviews |
 | `netlify/functions/rate.mjs` + `netlify/lib/ratings.mjs` | Ratings and reviews API at `/api/ratings`, plus the public summary |
 | `analytics.js` | GoatCounter |
+| `work/<slug>/index.html`, `work.css`, `work.js`, `work/pages.js` | One page per case study, **generated**: run `node tools/build-work-pages.mjs` after changing a project. It reads `projects` + renderers from `script.js` and extras from `case-extras.js`, and rewrites `sitemap.xml`, `llms.txt` links and `index.html` `?project=` hrefs. Page titles, descriptions, slugs and the paid/unpaid type live in `PAGES` in that script. |
 | `assets/<id>-slides/`, `assets/<id>-compare/`, `thumbs/` | Case-study slides, before/after images, covers (`thumbs/reel/<id>.webp`) |
 
 ## Two versions (freelance-first)
@@ -66,15 +67,19 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 
 ## Recipes
 - **Resume (two versions):** recruiter = `assets/shaykat_bhattacharjee_product_designer_resume.pdf` (Inkdec ends Dec 2025, "studio venture concluded", links to `/cv`); freelance = `assets/shaykat_bhattacharjee_product_designer_resume_freelance.pdf` (Inkdec "Present", links to the main site). The overlay in `index.html` picks one by `window.pfMode`; bump `?v=` in that inline script when a PDF changes. Editable sources: `/mnt/project-files/portfolio/resume/resume-source-recruiter.html` and `resume-source-freelance.html` (not in the repo); render to PDF with Playwright (Letter, Carlito font, footer "Shaykat Bhattacharjee | Product Designer | Page N of M"). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
-- **New case study:** add an entry to `projects` in `script.js`, a cover in `thumbs/`, a reel image at `thumbs/reel/<id>.webp`, and slides in `assets/<id>-slides/slide-NN.jpg`. Add `youtube:'ID'` for a video. Use the owner's own cover in place of the PDF's cover.
+- **New case study:** add an entry to `projects` in `script.js` and to `PAGES` in `tools/build-work-pages.mjs` (then run it), a cover in `thumbs/`, a reel image at `thumbs/reel/<id>.webp`, and slides in `assets/<id>-slides/slide-NN.jpg`. Add `youtube:'ID'` for a video. Use the owner's own cover in place of the PDF's cover.
 - **Real testimonial:** add `{name, role, relation, stars, text, source, at}` to `CURATED` in `reviews.js`.
 - **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
+
+## Case-study pages
+- Home cards still open the popup (keeps the A/B test and tracking); the card title is a real link to `/work/<slug>/` and the popup has a "Full page" button. Share links point at the page. Old `omaf.html`, `serene.html`, `upsilon-estate.html`, `time-for-salad.html` 301 to their pages. Forus has no page yet (no slides).
+- Pages show the `compare` layout when a project has before/after, else slides. Tracked as `case_open` with `layout:'page'`.
 
 ## Open items (update as they close)
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
 - Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
-- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. Originals in `/mnt/project-files/portfolio/case-assets/`. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
+- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
 - Need real testimonials or LinkedIn recommendations for `CURATED`.
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.
