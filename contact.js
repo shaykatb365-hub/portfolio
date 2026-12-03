@@ -66,7 +66,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');i
 })();
 
 // Phones: services are a swipeable row; dots under it show which card is in view.
-document.querySelectorAll('.services-grid,.skill-strip').forEach(g=>{
+document.querySelectorAll('.services-grid').forEach(g=>{
   const cards=[...g.children];if(cards.length<2)return;
   const dots=document.createElement('div');dots.className='svc-dots';dots.setAttribute('aria-hidden','true');
   dots.innerHTML=cards.map(()=>'<i></i>').join('');g.after(dots);

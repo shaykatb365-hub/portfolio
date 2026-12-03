@@ -55,7 +55,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Mark freelance-only elements with `data-mode="client"`. The recruiter version **removes** them from the page (`contact.js`), along with the JSON-LD and the "Freelance project" form option.
 - Mark recruiter-only elements with `data-mode="recruiter"`.
 - Reviews, ratings and the work grid show on both versions.
-- Freelance has no tools list or Double Diamond (only the toolkit ticker under the hero). Recruiter has no services section: a slim 4-card "Skills & process" strip (`.skill-strip`) sits at the top of the Double Diamond block instead, and its section numbers shift (career 02, about 03, kind words 04).
+- Freelance has no tools list or Double Diamond (only the toolkit ticker under the hero). Recruiter has no services or skills section at all (owner, 3 Dec), and its section numbers shift (career 02, about 03, kind words 04).
 
 ## Tracking
 - Every event carries `mode`, `ref`, `vid` and `sid`. Events: pageview, case_open/close, video_play, interact, category, resume_open/download, certs_open, cert_download, share, click (outbound), contact_open/start/sent, rate, reel_open, `ui` (any other click, by label or `data-track`), service_click, faq_open, review_start, review_sent, leave (sections seen and scroll depth).
@@ -87,5 +87,5 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
 - Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
 - Need real testimonials or LinkedIn recommendations for `CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
-- Phones (3 Dec, unmerged PR): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services for the skills strip: ~12.5 screens (freelance), ~11.7 (recruiter).
+- Phones (3 Dec, unmerged PR): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services: ~12.5 screens (freelance), ~11.7 (recruiter).
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.
