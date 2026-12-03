@@ -1,0 +1,89 @@
+/* Case-study pages (/work/<slug>/). The media blocks (video, before/after, slides, extras)
+   reuse the popup styles in style.css; this file is only the page shell. */
+body.work-page{min-height:100vh}
+.wp-nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:70px;padding:0 clamp(16px,4vw,56px);background:rgba(13,13,13,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wp-brand img{height:30px;width:auto;display:block}
+.wp-back{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.02em}
+.wp-back:hover{color:var(--text)}
+.wp-actions{margin-left:auto;display:flex;gap:10px;align-items:center}
+.wp-actions .case-behance-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#1769ff;color:#fff;font-size:13px;font-weight:600}
+.wp-actions .case-behance-btn b{font-family:Arial,sans-serif;font-weight:800}
+.wp-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--orange);color:#111;font-size:13px;font-weight:700}
+.wp-cta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.wp-hero{max-width:1100px;padding:clamp(40px,7vw,90px) clamp(16px,7vw,100px) clamp(30px,4vw,50px)}
+.wp-hero .eyebrow{display:block;font-size:11px;letter-spacing:.16em;color:var(--orange);font-weight:700;margin:0 0 14px;text-transform:uppercase}
+.wp-crumbs{font-size:12px;color:var(--faint);margin-bottom:26px;letter-spacing:.04em}
+.wp-crumbs a{color:var(--muted)}.wp-crumbs a:hover{color:var(--orange)}
+.wp-hero h1{font-family:var(--display);font-size:clamp(36px,6vw,78px);line-height:1.02;letter-spacing:-.02em;margin:0 0 22px}
+.wp-lede{max-width:760px;color:var(--muted);font-size:clamp(16px,1.6vw,19px);line-height:1.65;margin:0 0 6px}
+.wp-hero .case-context-note{max-width:760px;line-height:1.6}
+.wp-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:34px 0 22px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wp-facts div{background:var(--bg);padding:16px 18px}
+.wp-facts dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.wp-facts dd{margin:0;font-size:14px;line-height:1.45;color:var(--text)}
+.wp-tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.wp-tags li{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.wp-media{padding:10px clamp(16px,7vw,100px) 40px}
+.wp-end{max-width:1280px;margin:0 auto;padding:20px clamp(16px,4vw,56px) 80px}
+.wp-cta-card{border:1px solid var(--line);border-radius:24px;padding:clamp(28px,5vw,60px);background:radial-gradient(120% 140% at 100% 0,rgba(248,132,0,.14),transparent 55%),var(--surface);margin-bottom:28px}
+.wp-cta-card .eyebrow{display:block;font-size:11px;letter-spacing:.16em;color:var(--orange);font-weight:700;margin:0 0 12px}
+.wp-cta-card h2{font-family:var(--display);font-size:clamp(28px,4vw,48px);line-height:1.05;margin:0 0 12px}
+.wp-cta-card p{color:var(--muted);max-width:560px;line-height:1.6;margin:0 0 24px}
+.wp-cta-card .hero-cta{display:inline-flex}
+.wp-pager{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wp-pg{display:flex;gap:16px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);transition:border-color .2s ease}
+.wp-pg:hover{border-color:var(--orange)}
+.wp-pg img{width:110px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;flex:none}
+.wp-pg small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:6px}
+.wp-pg strong{font-family:var(--display);font-size:16px;line-height:1.25}
+.wp-pg-next{flex-direction:row-reverse;text-align:right}
+.wp-all{text-align:center;margin:28px 0 0}.wp-all a{color:var(--muted);font-size:14px;border-bottom:1px solid var(--line)}
+.wp-foot{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,56px);color:var(--faint);font-size:12px}
+.wp-foot a{color:var(--muted)}
+@media(max-width:760px){
+  .wp-nav{height:60px;gap:12px}.wp-brand img{height:24px}
+  .wp-actions .wp-be span{display:none}.wp-actions .case-behance-btn{padding:9px 12px}
+  .wp-cta{padding:9px 14px}
+  .wp-facts{grid-template-columns:1fr 1fr}
+  .wp-pager{grid-template-columns:1fr}
+  .wp-pg img{width:84px}
+}
+@media(max-width:420px){.wp-back{display:none}}
+.wp-fig{margin:0}
+.wp-fig figcaption{max-width:900px;margin:12px auto 0;padding:0 4px;color:var(--muted);font-size:14px;line-height:1.55;text-align:center}
+.case-slide img{height:auto}
+/* Service pages (/services/<slug>/) */
+.svc-hero h1{max-width:900px}
+.svc-hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:28px}
+.svc-hero-cta .hero-cta{display:inline-flex}
+.svc-hero-cta span{color:var(--faint);font-size:13px}
+.svc-block{max-width:1100px;padding:0 clamp(16px,7vw,100px);margin:0 0 clamp(44px,6vw,72px)}
+.svc-block h2{font-family:var(--display);font-size:clamp(24px,3vw,36px);line-height:1.1;margin:0 0 20px}
+.svc-intro p{max-width:760px;color:var(--muted);font-size:17px;line-height:1.75;margin:0 0 18px}
+.svc-cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}
+.svc-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.svc-list li{position:relative;padding:12px 14px 12px 38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:15px;line-height:1.45}
+.svc-list li::before{content:"";position:absolute;left:15px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--orange)}
+.svc-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.svc-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface);transition:border-color .2s ease,transform .2s ease}
+.svc-card:hover{border-color:var(--orange);transform:translateY(-2px)}
+.svc-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.svc-card span{display:flex;flex-direction:column;gap:6px;padding:16px 18px 20px}
+.svc-card small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+.svc-card strong{font-family:var(--display);font-size:18px}
+.svc-card em{font-style:normal;color:var(--muted);font-size:14px;line-height:1.5}
+.svc-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.svc-steps li{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:16px}
+.svc-steps b{color:var(--orange);font-size:12px;letter-spacing:.1em}
+.svc-steps strong{font-size:16px}
+.svc-steps span{color:var(--muted);font-size:14px;line-height:1.5}
+.svc-faq{display:grid;gap:10px;max-width:860px}
+.svc-faq details{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--surface)}
+.svc-faq summary{cursor:pointer;font-weight:600;font-size:16px}
+.svc-faq p{color:var(--muted);line-height:1.65;margin:12px 0 0}
+.svc-others{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.svc-others .eyebrow{width:100%;font-size:11px;letter-spacing:.16em;color:var(--orange);font-weight:700;margin:0 0 4px}
+.svc-others a{padding:10px 16px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:14px}
+.svc-others a:hover{border-color:var(--orange);color:var(--text)}
+@media(max-width:860px){.svc-cols{grid-template-columns:1fr}.svc-proof{grid-template-columns:1fr}.svc-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.svc-steps{grid-template-columns:1fr}}
