@@ -64,3 +64,29 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');i
   if(sel){const fl=[...sel.options].find(o=>o.text==='Freelance project');if(fl)fl.remove()}
   const ld=document.getElementById('schema');if(ld)ld.remove();
 })();
+
+// Phones: services and reviews are swipeable rows; dots under each show which card is in view.
+// window.pfDots(row) can be called again after a row's cards change (reviews load later).
+window.pfDots=function(g){
+  if(!g)return;let dots=g.nextElementSibling;
+  if(!dots||!dots.classList.contains('svc-dots')){dots=document.createElement('div');dots.className='svc-dots';dots.setAttribute('aria-hidden','true');g.after(dots)}
+  const cards=[...g.children];dots.innerHTML=cards.length>1?cards.map(()=>'<i></i>').join(''):'';
+  const ds=[...dots.children];
+  const sync=()=>{if(!cards.length)return;const gap=parseFloat(getComputedStyle(g).columnGap)||12,w=cards[0].offsetWidth+gap;const i=Math.min(cards.length-1,Math.round(g.scrollLeft/w));ds.forEach((d,k)=>d.classList.toggle('on',k===i))};
+  g.onscroll=()=>requestAnimationFrame(sync);sync();
+};
+document.querySelectorAll('.services-grid').forEach(window.pfDots);
+
+// Sticky contact bar: shows once the hero is scrolled past, hides over the contact section and overlays.
+(function(){
+  const bar=document.getElementById('ctaBar');if(!bar)return;
+  const hero=document.getElementById('hero')||document.querySelector('.hero'),contact=document.getElementById('contact');
+  bar.hidden=false;
+  bar.addEventListener('click',e=>{const p=e.target.closest('[data-proxy-click]');if(p){const t=document.getElementById(p.dataset.proxyClick);if(t)t.click()}});
+  const set=()=>{
+    const past=hero?hero.getBoundingClientRect().bottom<innerHeight*.35:scrollY>innerHeight;
+    const atContact=contact?contact.getBoundingClientRect().top<innerHeight*.85:false;
+    const on=past&&!atContact;bar.classList.toggle('on',on);document.body.classList.toggle('cta-bar-on',on);
+  };
+  set();addEventListener('scroll',()=>requestAnimationFrame(set),{passive:true});addEventListener('resize',set,{passive:true});
+})();

@@ -1,13 +1,11 @@
 // "Kind words" section, shown on both the freelance and the recruiter version.
 // Three sources, newest first:
-//  1. CURATED: reviews and LinkedIn recommendations you add here by hand (real ones only).
+//  1. PF_CURATED (kind-words.js): reviews and LinkedIn recommendations added by hand (real ones only).
 //  2. Client / colleague reviews left with the form below (project "client"),
 //     which appear once you approve them on /stats.html.
 //  3. Approved written reviews left on individual case studies.
 (function(){
-  const CURATED=[
-    // {name:'Full name',role:'Role, Company',relation:'client',stars:5,text:'…',source:'LinkedIn recommendation',at:'2026-01-15'},
-  ];
+  const CURATED=window.PF_CURATED||[]; // hand-added reviews live in kind-words.js
   const API='/api/ratings';
   const local=/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:';
   const grid=document.getElementById('reviewsGrid'),form=document.getElementById('reviewForm');if(!grid||!form)return;
@@ -21,7 +19,7 @@
   function card(r){
     const who=[r.role,REL[r.relation]].filter(Boolean).join(' · ');
     const tag=r.project&&r.project!=='client'?`<button type="button" class="rv-on" data-case-open="${esc(r.project)}">on ${esc(title(r.project))}</button>`:r.source?`<span class="rv-on">${esc(r.source)}</span>`:'';
-    return `<figure class="rv-card">${stars(r.stars||5)}<blockquote>${esc(r.text)}</blockquote><figcaption><span class="rv-avatar" aria-hidden="true">${esc(initials(r.name))}</span><span><strong>${esc(r.name||'Anonymous')}</strong>${who?`<small>${esc(who)}</small>`:''}</span>${tag}</figcaption></figure>`;
+    return `<figure class="rv-card">${stars(r.stars||5)}<blockquote>${esc(window.pfReviewText?window.pfReviewText(r.text):r.text)}</blockquote><figcaption><span class="rv-avatar" aria-hidden="true">${esc(initials(r.name))}</span><span><strong>${esc(r.name||'Anonymous')}</strong>${who?`<small>${esc(who)}</small>`:''}</span>${tag}</figcaption></figure>`;
   }
   function render(summary){
     const list=CURATED.slice();
@@ -30,12 +28,19 @@
     list.sort((a,b)=>(a.project==='client'||!a.project?0:1)-(b.project==='client'||!b.project?0:1)||(a.at<b.at?1:-1));
     grid.innerHTML=list.map(card).join('');
     document.getElementById('reviews').classList.toggle('empty',!list.length);
+    if(window.pfDots)window.pfDots(grid);
+    if(window.pfClamp)requestAnimationFrame(()=>window.pfClamp(grid));
     const o=summary&&summary.overall,el=document.getElementById('reviewsOverall');
     if(o&&o.avg&&el){el.innerHTML=`<b>★ ${o.avg.toFixed(1)}</b> average from ${o.count} ratings`;el.hidden=false}
   }
   render(null);
   if(!local)fetch(API).then(r=>r.ok?r.json():null).then(d=>{if(d)render(d)}).catch(()=>{});
   grid.addEventListener('click',e=>{const b=e.target.closest('[data-case-open]');if(b&&typeof openCase==='function')openCase(b.dataset.caseOpen)});
+
+  // The form stays folded behind a button so the section stays short.
+  const opener=document.getElementById('reviewOpen');
+  if(opener)opener.addEventListener('click',()=>{const open=form.hidden;form.hidden=!open;opener.setAttribute('aria-expanded',String(open));const g=opener.querySelector('.ro-go');if(g)g.textContent=open?'Close':'Write a review →';if(open){form.querySelector('textarea').focus({preventScroll:true});form.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+  if(location.hash==='#reviews'&&opener){form.hidden=false;opener.setAttribute('aria-expanded','true');const g=opener.querySelector('.ro-go');if(g)g.textContent='Close'}
 
   // Leave-a-review form (same spam protection as case-study ratings).
   const starBox=form.querySelector('.review-stars'),status=document.getElementById('reviewStatus');

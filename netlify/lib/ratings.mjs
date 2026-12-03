@@ -3,7 +3,9 @@ import { getStore } from '@netlify/blobs';
 // Ratings live in their own store. Deploy previews use a separate one.
 export function ratingStore(context) {
   const env = context?.deploy?.context;
-  return getStore(!env || env === 'production' ? 'ratings' : 'ratings-preview');
+  // Strong consistency: the summary is rebuilt right after a write (a new rating, an approval),
+  // and an eventually-consistent read could miss that write and publish a stale summary.
+  return getStore({ name: !env || env === 'production' ? 'ratings' : 'ratings-preview', consistency: 'strong' });
 }
 
 // A project's average is only shown publicly once it has this many ratings.

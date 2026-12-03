@@ -43,7 +43,7 @@
   <header class="nav" id="siteNav">
     <a class="brand" href="#top" aria-label="Shaykat home"><img src="assets/inkdec-logo.png" alt="Inkdec"></a>
     <nav class="nav-links" aria-label="Primary navigation">
-      <a href="#work">Work</a><a href="#services">Services</a><a href="#career" class="nav-career">Career</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a href="#work">Work</a><a href="#services" data-mode="client">Services</a><a href="#career" class="nav-career">Career</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
     <div class="nav-actions">
       <button class="nav-talk" type="button" data-contact-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span>Let's talk</span></button>
@@ -153,10 +153,39 @@
       </noscript>
     </section>
 
-    <section class="services reveal-section" id="services" aria-labelledby="servicesTitle">
+    <section class="reviews reveal-section" id="reviews" aria-labelledby="reviewsTitle">
       <div class="services-head">
         <div>
-          <p class="eyebrow">02 / <span data-mode="recruiter">WHAT I DO</span><span data-mode="client">FREELANCE SERVICES</span></p>
+          <p class="eyebrow">02 / KIND WORDS</p>
+          <h2 id="reviewsTitle">What people<br><span>say.</span></h2>
+        </div>
+        <div class="reviews-side">
+          <p class="services-note">From clients and colleagues. Every review is real and checked before it appears.</p>
+          <p class="reviews-overall" id="reviewsOverall" hidden></p>
+        </div>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
+      <button type="button" class="review-open" id="reviewOpen" aria-expanded="false" aria-controls="reviewForm"><span class="ro-stars" aria-hidden="true">★★★★★</span><span class="ro-text"><b>Worked with me? Leave a review</b><small>Takes about a minute. No sign-up.</small></span><span class="ro-go" aria-hidden="true">Write a review →</span></button>
+      <form class="review-form" id="reviewForm" novalidate hidden>
+        <div class="review-form-head">
+          <div><h3>Leave a review</h3></div>
+          <div class="case-stars review-stars" role="radiogroup" aria-label="Rate from 1 to 5 stars"></div>
+        </div>
+        <div class="review-form-grid">
+          <label class="wide"><span>Your review</span><textarea name="text" rows="3" maxlength="700" required placeholder="What was it like working together? What changed because of the work?"></textarea></label>
+          <label><span>Name</span><input name="name" maxlength="40" autocomplete="name" required></label>
+          <label><span>Role &amp; company <small>(optional)</small></span><input name="role" maxlength="60" autocomplete="organization-title" placeholder="Founder, Acme"></label>
+          <label><span>How do you know me?</span><select name="relation"><option value="client">Client</option><option value="colleague">Colleague</option><option value="manager">Manager</option><option value="recruiter">Recruiter</option><option value="other">Other</option></select></label>
+          <input name="website" class="case-rate-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <div class="review-form-foot"><button type="submit" class="hero-cta">Send review</button><p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p></div>
+      </form>
+    </section>
+
+    <section class="services reveal-section" id="services" aria-labelledby="servicesTitle" data-mode="client">
+      <div class="services-head">
+        <div>
+          <p class="eyebrow">03 / <span data-mode="recruiter">WHAT I DO</span><span data-mode="client">FREELANCE SERVICES</span></p>
           <h2 id="servicesTitle">What I can<br><span>design<span data-mode="client"> for you</span>.</span></h2>
         </div>
         <p class="services-note" data-mode="recruiter">Four kinds of work I do, from complex product workflows to brand systems. Every one is backed by real projects in the portfolio above.</p>
@@ -216,7 +245,7 @@
         <div class="career-sticky">
         <div class="career-head">
           <div>
-            <p class="eyebrow">03 / CAREER MAP</p>
+            <p class="eyebrow"><span data-mode="client">04</span><span data-mode="recruiter">03</span> / CAREER MAP</p>
             <h2 id="careerTitle">Two lines, <br><span>one designer.</span></h2>
           </div>
           <div class="career-legend" aria-hidden="true">
@@ -234,7 +263,7 @@
 
     <section class="about reveal-section" id="about">
       <div class="section-intro">
-        <p class="eyebrow">04 / A LITTLE ABOUT ME</p>
+        <p class="eyebrow"><span data-mode="client">05</span><span data-mode="recruiter">04</span> / A LITTLE ABOUT ME</p>
         <h2>From visual design to<br><span>digital products.</span></h2>
       </div>
       <div class="about-actions">
@@ -258,7 +287,7 @@
           <p class="about-close">In short: I like making complicated things feel simple, useful and considered.</p>
         </div>
       </div>
-      <div class="toolbelt" aria-label="Tools I work with">
+      <div class="toolbelt" aria-label="Tools I work with" data-mode="recruiter">
         <p class="eyebrow">TOOLS</p>
         <div class="toolbelt-row" role="list">
           <div class="tool-chip" role="listitem"><img src="assets/tool-figma.png" alt="Figma"><span>Figma</span></div>
@@ -275,7 +304,7 @@
         </div>
       </div>
 
-      <div class="process" id="process">
+      <div class="process" id="process" data-mode="recruiter">
         <div class="process-head">
           <div>
             <p class="eyebrow">HOW I WORK</p>
@@ -286,34 +315,6 @@
         <div class="dd" id="dd"></div>
         <div class="dd-panel" id="ddPanel" aria-live="polite"></div>
       </div>
-    </section>
-
-    <section class="reviews reveal-section" id="reviews" aria-labelledby="reviewsTitle">
-      <div class="services-head">
-        <div>
-          <p class="eyebrow">05 / KIND WORDS</p>
-          <h2 id="reviewsTitle">What people<br><span>say.</span></h2>
-        </div>
-        <div class="reviews-side">
-          <p class="services-note">Reviews from clients and colleagues, and ratings visitors leave on each case study. Every review is real and checked before it appears.</p>
-          <p class="reviews-overall" id="reviewsOverall" hidden></p>
-        </div>
-      </div>
-      <div class="reviews-grid" id="reviewsGrid"></div>
-      <form class="review-form" id="reviewForm" novalidate>
-        <div class="review-form-head">
-          <div><p class="eyebrow">WORKED WITH ME?</p><h3>Leave a review</h3></div>
-          <div class="case-stars review-stars" role="radiogroup" aria-label="Rate from 1 to 5 stars"></div>
-        </div>
-        <div class="review-form-grid">
-          <label class="wide"><span>Your review</span><textarea name="text" rows="3" maxlength="700" required placeholder="What was it like working together? What changed because of the work?"></textarea></label>
-          <label><span>Name</span><input name="name" maxlength="40" autocomplete="name" required></label>
-          <label><span>Role &amp; company <small>(optional)</small></span><input name="role" maxlength="60" autocomplete="organization-title" placeholder="Founder, Acme"></label>
-          <label><span>How do you know me?</span><select name="relation"><option value="client">Client</option><option value="colleague">Colleague</option><option value="manager">Manager</option><option value="recruiter">Recruiter</option><option value="other">Other</option></select></label>
-          <input name="website" class="case-rate-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        </div>
-        <div class="review-form-foot"><button type="submit" class="hero-cta">Send review</button><p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p></div>
-      </form>
     </section>
 
     <section class="faq reveal-section" id="faq" data-mode="client" aria-labelledby="faqTitle">
@@ -337,7 +338,7 @@
     <section class="contact reveal-section" id="contact">
       <div class="contact-layout">
       <div class="contact-side">
-      <p class="eyebrow"><span data-mode="recruiter">06</span><span data-mode="client">07</span> / SAY HELLO</p>
+      <p class="eyebrow"><span data-mode="recruiter">05</span><span data-mode="client">07</span> / SAY HELLO</p>
       <h2>Have a project<br>in mind? <span>Let's talk.</span></h2>
       <p class="contact-lede">Tell me a little about the role or project. The form lands straight in my inbox, or reach me directly below.</p>
       <p class="contact-based">Based in Kolkata, India. Working with clients worldwide.</p>
@@ -457,6 +458,15 @@
   </div>
 </div>
 
+<div class="cta-bar" id="ctaBar" aria-label="Get in touch" hidden>
+  <p class="cta-bar-text" data-mode="client"><b class="cb-lg">Have a project in mind?</b><b class="cb-sm">Got a project?</b><span> Websites, web apps, dashboards and brands, for clients worldwide.</span></p>
+  <p class="cta-bar-text" data-mode="recruiter"><b class="cb-lg">Open to product design roles.</b><b class="cb-sm">Hiring a designer?</b><span> On-site, hybrid or remote.</span></p>
+  <div class="cta-bar-actions">
+    <a class="cta-bar-ghost" href="#reviews" data-track="cta_bar_review" data-mode="client">Reviews</a>
+    <button type="button" class="cta-bar-ghost" data-proxy-click="resumeTriggerFab" data-mode="recruiter">Resume</button>
+    <button type="button" class="cta-bar-main" data-contact-open data-contact-from="bar"><span data-mode="client">Start a project</span><span data-mode="recruiter">Let’s talk</span> <span aria-hidden="true">→</span></button>
+  </div>
+</div>
 <div class="m-fabs" aria-label="Quick actions">
   <button type="button" class="m-fab" data-proxy="certsTriggerFab" aria-label="View experience certificates"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg></button>
   <button type="button" class="m-fab" data-proxy="resumeTriggerFab" aria-label="View resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5M9 13h6M9 17h4"/></svg></button>
@@ -477,6 +487,7 @@
 <script src="career.js"></script>
 <script src="process.js"></script>
 <script src="ratings.js"></script>
+<script src="kind-words.js"></script>
 <script src="reviews.js"></script>
 <script src="views.js"></script>
 <script src="analytics.js"></script>
