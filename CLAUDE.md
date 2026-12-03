@@ -36,7 +36,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` |
 | `style.css` | All home styles. Hero + toolkit strip fill exactly the first screen (`--tick-h`, rules at the end). Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
-| `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle |
+| `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle, `pfDots()` swipe dots, sticky contact bar `#ctaBar` (shows past the hero, hides at contact; text and buttons differ per version via `data-mode`) |
 | `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`) |
 | `kind-words.js` | `PF_CURATED` (hand-added real reviews), `pfReviewText()` (fixes only the spelling "Shaikat" → "Shaykat"), `pfClamp()` (5-line clamp + Read more) + `pfKindWords()`: reviews block on case pages and in the popup, this project's reviews first, then general ones tagged "General review" |
 | `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
@@ -88,5 +88,6 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
 - Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
 - Need real testimonials or LinkedIn recommendations for `PF_CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `PF_CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
-- Phones (3 Dec, unmerged PR): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services: ~12.5 screens (freelance), ~11.7 (recruiter).
+- PR #16 merged and deployed 2026-12-03: phones + compact sections below, reviews at 02 and on case pages, review-approval fix, sticky contact bar on both versions, prominent "Write a review" button.
+- Phones (3 Dec): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services: ~12.5 screens (freelance), ~11.7 (recruiter).
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.

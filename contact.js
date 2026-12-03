@@ -76,3 +76,17 @@ window.pfDots=function(g){
   g.onscroll=()=>requestAnimationFrame(sync);sync();
 };
 document.querySelectorAll('.services-grid').forEach(window.pfDots);
+
+// Sticky contact bar: shows once the hero is scrolled past, hides over the contact section and overlays.
+(function(){
+  const bar=document.getElementById('ctaBar');if(!bar)return;
+  const hero=document.getElementById('hero')||document.querySelector('.hero'),contact=document.getElementById('contact');
+  bar.hidden=false;
+  bar.addEventListener('click',e=>{const p=e.target.closest('[data-proxy-click]');if(p){const t=document.getElementById(p.dataset.proxyClick);if(t)t.click()}});
+  const set=()=>{
+    const past=hero?hero.getBoundingClientRect().bottom<innerHeight*.35:scrollY>innerHeight;
+    const atContact=contact?contact.getBoundingClientRect().top<innerHeight*.85:false;
+    const on=past&&!atContact;bar.classList.toggle('on',on);document.body.classList.toggle('cta-bar-on',on);
+  };
+  set();addEventListener('scroll',()=>requestAnimationFrame(set),{passive:true});addEventListener('resize',set,{passive:true});
+})();

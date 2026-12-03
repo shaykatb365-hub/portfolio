@@ -39,8 +39,8 @@
 
   // The form stays folded behind a button so the section stays short.
   const opener=document.getElementById('reviewOpen');
-  if(opener)opener.addEventListener('click',()=>{const open=form.hidden;form.hidden=!open;opener.setAttribute('aria-expanded',String(open));if(open){form.querySelector('textarea').focus({preventScroll:true});form.scrollIntoView({block:'nearest',behavior:'smooth'})}});
-  if(location.hash==='#reviews'&&opener){form.hidden=false;opener.setAttribute('aria-expanded','true')}
+  if(opener)opener.addEventListener('click',()=>{const open=form.hidden;form.hidden=!open;opener.setAttribute('aria-expanded',String(open));const g=opener.querySelector('.ro-go');if(g)g.textContent=open?'Close':'Write a review →';if(open){form.querySelector('textarea').focus({preventScroll:true});form.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+  if(location.hash==='#reviews'&&opener){form.hidden=false;opener.setAttribute('aria-expanded','true');const g=opener.querySelector('.ro-go');if(g)g.textContent='Close'}
 
   // Leave-a-review form (same spam protection as case-study ratings).
   const starBox=form.querySelector('.review-stars'),status=document.getElementById('reviewStatus');

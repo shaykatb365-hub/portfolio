@@ -165,7 +165,7 @@
         </div>
       </div>
       <div class="reviews-grid" id="reviewsGrid"></div>
-      <button type="button" class="review-open" id="reviewOpen" aria-expanded="false" aria-controls="reviewForm">Worked with me? <b>Leave a review →</b></button>
+      <button type="button" class="review-open" id="reviewOpen" aria-expanded="false" aria-controls="reviewForm"><span class="ro-stars" aria-hidden="true">★★★★★</span><span class="ro-text"><b>Worked with me? Leave a review</b><small>Takes about a minute. No sign-up.</small></span><span class="ro-go" aria-hidden="true">Write a review →</span></button>
       <form class="review-form" id="reviewForm" novalidate hidden>
         <div class="review-form-head">
           <div><h3>Leave a review</h3></div>
@@ -458,6 +458,15 @@
   </div>
 </div>
 
+<div class="cta-bar" id="ctaBar" aria-label="Get in touch" hidden>
+  <p class="cta-bar-text" data-mode="client"><b class="cb-lg">Have a project in mind?</b><b class="cb-sm">Got a project?</b><span> Websites, web apps, dashboards and brands, for clients worldwide.</span></p>
+  <p class="cta-bar-text" data-mode="recruiter"><b class="cb-lg">Open to product design roles.</b><b class="cb-sm">Hiring a designer?</b><span> On-site, hybrid or remote.</span></p>
+  <div class="cta-bar-actions">
+    <a class="cta-bar-ghost" href="#reviews" data-track="cta_bar_review" data-mode="client">Reviews</a>
+    <button type="button" class="cta-bar-ghost" data-proxy-click="resumeTriggerFab" data-mode="recruiter">Resume</button>
+    <button type="button" class="cta-bar-main" data-contact-open data-contact-from="bar"><span data-mode="client">Start a project</span><span data-mode="recruiter">Let’s talk</span> <span aria-hidden="true">→</span></button>
+  </div>
+</div>
 <div class="m-fabs" aria-label="Quick actions">
   <button type="button" class="m-fab" data-proxy="certsTriggerFab" aria-label="View experience certificates"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg></button>
   <button type="button" class="m-fab" data-proxy="resumeTriggerFab" aria-label="View resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5M9 13h6M9 17h4"/></svg></button>
