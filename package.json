@@ -4,6 +4,7 @@
   "type": "module",
   "description": "Static portfolio site. Dependencies below are only for the Netlify Functions in netlify/functions.",
   "dependencies": {
-    "@netlify/blobs": "11.1.6"
+    "@netlify/blobs": "11.1.6",
+    "@netlify/cache": "4.2.1"
   }
 }

@@ -1172,3 +1172,30 @@ body.at-top .doc-fab{transform:translateY(calc(-1 * var(--tick-h) + 6px))}
 .services-more{margin:22px 0 0;color:var(--muted);font-size:15px;line-height:1.7}
 .services-more a{color:var(--orange);font-weight:600}
 .service-card h3 a.svc-h::after{content:" →";color:var(--orange);font-size:.8em}
+
+/* ---- Shorter phone layout (3 Dec): swipeable services, tighter spacing. Desktop unchanged. ---- */
+.svc-dots{display:none}
+@media(max-width:600px){
+  .about,.work,.contact,.services,.faq,.reviews{padding-top:72px;padding-bottom:72px}
+  /* Services: one swipeable row instead of a tall stack (next card peeks in) */
+  .services-grid{display:flex;grid-template-columns:none;gap:12px;margin:32px -22px 0;padding:0 22px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .services-grid::-webkit-scrollbar{display:none}
+  .service-card{flex:0 0 84%;scroll-snap-align:start}
+  .service-card:hover{transform:none}
+  .service-card .service-icon{height:88px;margin-bottom:18px}
+  .service-card .service-icon svg.si{width:60px;height:60px}
+  .svc-dots{display:flex;justify-content:center;gap:6px;margin-top:14px}
+  .svc-dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .25s,width .25s}
+  .svc-dots i.on{background:var(--orange);width:18px;border-radius:3px}
+  .services-more{margin-top:24px}
+  .services-steps{margin-top:40px;padding-top:26px}
+  .services-steps ol{grid-template-columns:1fr 1fr;gap:20px 16px}
+  .services-steps strong{font-size:15px}
+  .services-steps li span{font-size:12.5px;line-height:1.5}
+  /* About: smaller lead, less air */
+  .about-grid{margin-top:36px;gap:18px}
+  .about-lead p:first-child{font-size:23px}
+  .about-grid p{font-size:15.5px;line-height:1.65;margin-bottom:16px}
+  .toolbelt,.process{margin-top:44px}
+  .process-head{gap:20px}
+}

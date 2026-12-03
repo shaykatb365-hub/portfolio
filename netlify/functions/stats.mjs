@@ -3,6 +3,7 @@
 // value sent as the x-stats-key header.
 import { eventStore } from '../lib/store.mjs';
 import { viewStore, seedViews } from '../lib/views.mjs';
+import { purgeCache } from '@netlify/cache';
 import { ratingStore, rebuildSummary } from '../lib/ratings.mjs';
 
 const json = (data, status = 200) =>
@@ -289,6 +290,8 @@ export default async (req, context) => {
     r.status = body.status;
     await rs.setJSON(body.key, r);
     await rebuildSummary(rs);
+    // Clear the cached public summary so the change shows on the site right away.
+    try { await purgeCache({ tags: ['ratings'] }); } catch {}
     return json({ ok: true });
   }
 

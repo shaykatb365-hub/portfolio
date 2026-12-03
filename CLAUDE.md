@@ -81,9 +81,10 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 ## Open items (update as they close)
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
-- PR #15 (case-study pages, service pages, slide captions, share images, Search Console tag) merged and deployed 2026-12-03. Owner to click Verify in Search Console and submit `sitemap.xml`.
+- PR #15 (case-study pages, service pages, slide captions, share images, Search Console tag) merged and deployed 2026-12-03. Search Console verified and `sitemap.xml` accepted (20 pages) the same day.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
 - Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
 - Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
-- Need real testimonials or LinkedIn recommendations for `CURATED`.
+- Need real testimonials or LinkedIn recommendations for `CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
+- Phones (3 Dec, unmerged PR): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged.
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.

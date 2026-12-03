@@ -64,3 +64,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');i
   if(sel){const fl=[...sel.options].find(o=>o.text==='Freelance project');if(fl)fl.remove()}
   const ld=document.getElementById('schema');if(ld)ld.remove();
 })();
+
+// Phones: services are a swipeable row; dots under it show which card is in view.
+(function(){
+  const g=document.querySelector('.services-grid');if(!g)return;
+  const cards=[...g.querySelectorAll('.service-card')];if(cards.length<2)return;
+  const dots=document.createElement('div');dots.className='svc-dots';dots.setAttribute('aria-hidden','true');
+  dots.innerHTML=cards.map(()=>'<i></i>').join('');g.after(dots);
+  const ds=[...dots.children];
+  const sync=()=>{const x=g.scrollLeft,w=cards[0].offsetWidth+12;const i=Math.min(cards.length-1,Math.round(x/w));ds.forEach((d,k)=>d.classList.toggle('on',k===i))};
+  g.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});sync();
+})();

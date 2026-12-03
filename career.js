@@ -2,6 +2,7 @@
 // splits in two at OMAF (brand & visual in cream, product & UX in orange), the two
 // hop side by side, then merge into one ball at VIXII and land on "Next".
 // The section pins while you scroll; the card below shows each stop and its case studies.
+// Phones skip the pin (it made the page very long): arrows, taps and swipes move the ball instead.
 //
 // To add a stop: add an entry to STOPS (slot = step 0-6, line = v | p | x | m).
 (function(){
@@ -37,7 +38,8 @@
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const byId=id=>typeof projects!=='undefined'?projects.find(p=>p.id===id):null;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const N=STOPS.length,NSTEP=7;let active=-1,SG=null;
+  const N=STOPS.length,NSTEP=7;let active=-1,SG=null,cur=0,tw=0;
+  const phoneQ=matchMedia('(max-width:600px)'),pinned=()=>!!pin&&!phoneQ.matches;
 
   const stepStops=k=>STOPS.map((s,n)=>({s,n})).filter(o=>o.s.slot===k);
   map.innerHTML=`<div class="cm-stairs" role="tablist" aria-label="Career stops">${Array.from({length:NSTEP},(_,k)=>{
@@ -55,8 +57,9 @@
     Object.values(balls).forEach(b=>{b.style.width=b.style.height=2*r+'px';b.style.margin=`${-r}px 0 0 ${-r}px`});
     Object.values(shadows).forEach(sh=>{sh.style.width=2.2*r+'px';sh.style.marginLeft=-1.1*r+'px'});
     // Keep the whole pinned block (headline, legend, staircase, card) centred on screen.
-    if(pin){const st=pin.firstElementChild;st.style.top=phone?'14px':'96px'}
-    if(pin)pin.style.height=`calc(${N*(phone?45:45)}vh + ${pin.firstElementChild.offsetHeight}px)`;
+    if(pin){const st=pin.firstElementChild;
+      if(pinned()){st.style.position='';st.style.top=phone?'14px':'96px';pin.style.height=`calc(${N*45}vh + ${st.offsetHeight}px)`}
+      else{st.style.position='static';st.style.top='';pin.style.height=''}}
     update(true);
   }
   // Where each ball rests at stop i: left / right half of a step while split, centre otherwise.
@@ -67,14 +70,14 @@
   }
   // Scroll position -> progress f (0 ... N-1) along the stops.
   function progress(){
-    if(!pin)return Math.max(0,active);
+    if(!pinned())return cur;
     const r=pin.getBoundingClientRect(),st=pin.firstElementChild,top=parseFloat(getComputedStyle(st).top)||0,run=pin.offsetHeight-st.offsetHeight;
     return run>0?Math.max(0,Math.min(1,(top-r.top)/run))*(N-1):0;
   }
   function update(force){
     if(!SG)return;
     const f=progress();
-    if(pin){const r=pin.getBoundingClientRect();document.body.classList.toggle('career-pinned',r.top<innerHeight*.4&&r.bottom>innerHeight*.6)}
+    if(pinned()){const r=pin.getBoundingClientRect();document.body.classList.toggle('career-pinned',r.top<innerHeight*.4&&r.bottom>innerHeight*.6)}else{const r=card.getBoundingClientRect();document.body.classList.toggle('career-pinned',r.top<innerHeight*.9&&r.bottom>innerHeight*.1)} // hide the floating buttons over the card's arrows
     const i=Math.min(N-2,Math.floor(f)),t=Math.min(1,f-i),{rise,r}=SG;
     const hop=(STOPS[i].slot===STOPS[i+1].slot?.9:1.7)*rise,lift=reduce?0:Math.sin(Math.PI*t)*hop;
     const land=reduce?0:Math.max(0,1-Math.abs(t-.95)/.07);   // squash just before touching down
@@ -88,7 +91,7 @@
     for(const k in vis){balls[k].style.opacity=vis[k];shadows[k].style.opacity=vis[k]*.5}
     const now=Math.min(N-1,Math.round(f));
     steps.forEach((el,k)=>{el.classList.toggle('reached',STOPS.some((s,n)=>s.slot===k&&n<=f+.001));el.classList.toggle('on',STOPS[now].slot===k)});
-    if(nextCue){nextCue.querySelector('i').style.transform=`scaleX(${f/(N-1)})`;const end=f>N-1.35;nextCue.classList.toggle('cn-end',end);const tx=end?'Up next: a little about me':`Keep scrolling to climb · ${now+1} / ${N}`;const el=nextCue.querySelector('.cn-text');if(el.textContent!==tx)el.textContent=tx}
+    if(nextCue){nextCue.querySelector('i').style.transform=`scaleX(${f/(N-1)})`;const end=f>N-1.35;nextCue.classList.toggle('cn-end',end);const tx=end?'Up next: a little about me':pinned()?`Keep scrolling to climb · ${now+1} / ${N}`:`Tap → or swipe to climb · ${now+1} / ${N}`;const el=nextCue.querySelector('.cn-text');if(el.textContent!==tx)el.textContent=tx}
     if(now!==active||force){active=now;render()}
   }
   function render(){
@@ -106,7 +109,10 @@
   // Tapping a step, a name or an arrow scrolls the page to that stop.
   function goTo(i,focus){
     i=Math.max(0,Math.min(N-1,i));
-    if(!pin){active=i;render();return}
+    if(!pinned()){ // animate the ball to stop i without scrolling the page
+      cancelAnimationFrame(tw);const from=cur,t0=performance.now(),d=reduce?1:420*Math.min(3,Math.abs(i-from)||1);
+      const step=now=>{const k=Math.min(1,(now-t0)/d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cur=from+(i-from)*e;update();if(k<1)tw=requestAnimationFrame(step)};
+      tw=requestAnimationFrame(step);return}
     const st=pin.firstElementChild,top=parseFloat(getComputedStyle(st).top)||0,run=pin.offsetHeight-st.offsetHeight;
     scrollTo({top:pin.getBoundingClientRect().top+scrollY-top+run*(i/(N-1))+1,behavior:reduce?'auto':'smooth'});
     if(focus){const b=names.find(x=>+x.dataset.i===i);if(b)b.focus({preventScroll:true})}
@@ -120,6 +126,14 @@
   });
   stairs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();goTo(active+1,true)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();goTo(active-1,true)}});
   card.addEventListener('click',e=>{const st=e.target.closest('[data-step]');if(st)return goTo(active+ +st.dataset.step);const c=e.target.closest('[data-case]');if(c&&typeof openCase==='function')openCase(c.dataset.case)});
+
+  // Phones: swipe left or right on the staircase or the card.
+  let sx=0,sy=0;
+  [map,card].forEach(el=>{
+    el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+    el.addEventListener('touchend',e=>{if(pinned())return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)goTo(active+(dx<0?1:-1))},{passive:true});
+  });
+  phoneQ.addEventListener&&phoneQ.addEventListener('change',()=>{cur=Math.max(0,active);layout()});
 
   let ticking=false;
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{ticking=false;update()})}},{passive:true});

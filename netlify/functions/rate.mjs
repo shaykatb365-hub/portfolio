@@ -29,6 +29,8 @@ export default async (req, context) => {
     return ok(s, {
       'cache-control': 'public, max-age=60',
       'netlify-cdn-cache-control': 'public, durable, s-maxage=300, stale-while-revalidate=600',
+      // Lets /stats.html clear this cache the moment a review is approved.
+      'netlify-cache-tag': 'ratings',
     });
   }
   if (req.method !== 'POST') return fail(405, 'Method not allowed');
