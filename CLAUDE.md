@@ -34,7 +34,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 |---|---|
 | `index.html` | Home page: hero, 01 work, 02 services, 03 career, 04 about, 05 reviews, 06 FAQ (freelance only), contact |
 | `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` |
-| `style.css` | All home styles. Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
+| `style.css` | All home styles. Hero + toolkit strip fill exactly the first screen (`--tick-h`, rules at the end). Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
 | `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle |
 | `reviews.js` | "Kind words" section and the leave-a-review form |
@@ -63,7 +63,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - When a project or service changes, update `llms.txt` and the noscript list too.
 
 ## Recipes
-- **Resume:** `assets/shaykat_bhattacharjee_product_designer_resume.pdf`. Editable source is `/mnt/project-files/portfolio/resume/resume-source.html` (not in the repo); render it to PDF with Playwright (Letter, Carlito font). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). Portfolio link points to `/cv`. OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
+- **Resume (two versions):** recruiter = `assets/shaykat_bhattacharjee_product_designer_resume.pdf` (Inkdec ends Dec 2025, "studio venture concluded", links to `/cv`); freelance = `assets/shaykat_bhattacharjee_product_designer_resume_freelance.pdf` (Inkdec "Present", links to the main site). The overlay in `index.html` picks one by `window.pfMode`; bump `?v=` in that inline script when a PDF changes. Editable sources: `/mnt/project-files/portfolio/resume/resume-source-recruiter.html` and `resume-source-freelance.html` (not in the repo); render to PDF with Playwright (Letter, Carlito font, footer "Shaykat Bhattacharjee | Product Designer | Page N of M"). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
 - **New case study:** add an entry to `projects` in `script.js`, a cover in `thumbs/`, a reel image at `thumbs/reel/<id>.webp`, and slides in `assets/<id>-slides/slide-NN.jpg`. Add `youtube:'ID'` for a video. Use the owner's own cover in place of the PDF's cover.
 - **Real testimonial:** add `{name, role, relation, stars, text, source, at}` to `CURATED` in `reviews.js`.
 - **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
