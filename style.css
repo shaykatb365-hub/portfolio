@@ -1236,3 +1236,10 @@ body.at-top .doc-fab{transform:translateY(calc(-1 * var(--tick-h) + 6px))}
 @media(max-width:600px){.kw-block{padding:0 22px 40px}.kw-block .kw-grid{margin:18px -22px 0}}
 /* Less air between sections on desktop too (3 Dec) */
 @media(min-width:901px){.about,.work,.contact,.services,.faq,.reviews{padding-top:100px;padding-bottom:100px}}
+/* Review cards: long text clamps to 5 lines with Read more; name sits beside the avatar */
+.rv-card blockquote.rv-clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.rv-more{align-self:flex-start;margin-top:-6px;border:0;background:none;padding:0;color:var(--orange);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rv-card figcaption{flex-wrap:nowrap}
+.rv-card figcaption>span:nth-child(2){flex:1;min-width:0}
+.rv-card figcaption .rv-on{flex:none;white-space:nowrap}
+.reviews-grid{align-items:start}

@@ -38,7 +38,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
 | `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle |
 | `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`) |
-| `kind-words.js` | `PF_CURATED` (hand-added real reviews) + `pfKindWords()`: reviews block on case pages and in the popup, this project's reviews first, then general ones tagged "General review" |
+| `kind-words.js` | `PF_CURATED` (hand-added real reviews), `pfReviewText()` (fixes only the spelling "Shaikat" → "Shaykat"), `pfClamp()` (5-line clamp + Read more) + `pfKindWords()`: reviews block on case pages and in the popup, this project's reviews first, then general ones tagged "General review" |
 | `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |

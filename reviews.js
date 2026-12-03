@@ -19,7 +19,7 @@
   function card(r){
     const who=[r.role,REL[r.relation]].filter(Boolean).join(' · ');
     const tag=r.project&&r.project!=='client'?`<button type="button" class="rv-on" data-case-open="${esc(r.project)}">on ${esc(title(r.project))}</button>`:r.source?`<span class="rv-on">${esc(r.source)}</span>`:'';
-    return `<figure class="rv-card">${stars(r.stars||5)}<blockquote>${esc(r.text)}</blockquote><figcaption><span class="rv-avatar" aria-hidden="true">${esc(initials(r.name))}</span><span><strong>${esc(r.name||'Anonymous')}</strong>${who?`<small>${esc(who)}</small>`:''}</span>${tag}</figcaption></figure>`;
+    return `<figure class="rv-card">${stars(r.stars||5)}<blockquote>${esc(window.pfReviewText?window.pfReviewText(r.text):r.text)}</blockquote><figcaption><span class="rv-avatar" aria-hidden="true">${esc(initials(r.name))}</span><span><strong>${esc(r.name||'Anonymous')}</strong>${who?`<small>${esc(who)}</small>`:''}</span>${tag}</figcaption></figure>`;
   }
   function render(summary){
     const list=CURATED.slice();
@@ -27,8 +27,9 @@
     for(const [id,p] of Object.entries(ps))for(const r of (p.reviews||[]))list.push(Object.assign({project:id},r));
     list.sort((a,b)=>(a.project==='client'||!a.project?0:1)-(b.project==='client'||!b.project?0:1)||(a.at<b.at?1:-1));
     grid.innerHTML=list.map(card).join('');
-    if(window.pfDots)window.pfDots(grid);
     document.getElementById('reviews').classList.toggle('empty',!list.length);
+    if(window.pfDots)window.pfDots(grid);
+    if(window.pfClamp)requestAnimationFrame(()=>window.pfClamp(grid));
     const o=summary&&summary.overall,el=document.getElementById('reviewsOverall');
     if(o&&o.avg&&el){el.innerHTML=`<b>★ ${o.avg.toFixed(1)}</b> average from ${o.count} ratings`;el.hidden=false}
   }
