@@ -78,6 +78,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 ## Open items (update as they close)
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
+- Google Search Console: URL-prefix property, verification meta tag in `index.html` head (added in PR #15). After deploy: click Verify, submit `sitemap.xml`.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
 - Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
 - Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
