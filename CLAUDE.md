@@ -34,10 +34,11 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 |---|---|
 | `index.html` | Home page: hero, 01 work, 02 services, 03 career, 04 about, 05 reviews, 06 FAQ (freelance only), contact |
 | `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` |
-| `style.css` | All home styles. Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
+| `style.css` | All home styles. Hero + toolkit strip fill exactly the first screen (`--tick-h`, rules at the end). Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
 | `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle |
 | `reviews.js` | "Kind words" section and the leave-a-review form |
+| `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |
 | `track.js` → `netlify/functions/track.mjs` | Event tracking (allowed event types are listed in `TYPES`) |
@@ -61,16 +62,19 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - The `<head>` of `index.html` holds the title, description, OG and Twitter tags, and the JSON-LD (Person, ProfessionalService, WebSite, FAQPage). `robots.txt` allows every AI crawler. `llms.txt` is a plain-text profile. A `<noscript>` project list gives crawlers that don't run JS something to read.
 - **When a custom domain is bought:** replace `shaykat-portfolio-2026.netlify.app` in `index.html`, `robots.txt`, `sitemap.xml`, `llms.txt` and this file. Then make the new domain primary in Netlify; the old URL redirects to it automatically.
 - When a project or service changes, update `llms.txt` and the noscript list too.
+- Keywords (3 Dec): titles and headlines stay global. "Product designer" / "UI/UX designer" are supporting words (meta description, JSON-LD `hasOccupation`, `llms.txt`). Location appears only once on the page (contact line "Based in Kolkata, India. Working with clients worldwide.") plus the JSON-LD address and `areaServed: Worldwide`.
 
 ## Recipes
-- **Resume:** `assets/shaykat_bhattacharjee_product_designer_resume.pdf`. Editable source is `/mnt/project-files/portfolio/resume/resume-source.html` (not in the repo); render it to PDF with Playwright (Letter, Carlito font). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). Portfolio link points to `/cv`. OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
+- **Resume (two versions):** recruiter = `assets/shaykat_bhattacharjee_product_designer_resume.pdf` (Inkdec ends Dec 2025, "studio venture concluded", links to `/cv`); freelance = `assets/shaykat_bhattacharjee_product_designer_resume_freelance.pdf` (Inkdec "Present", links to the main site). The overlay in `index.html` picks one by `window.pfMode`; bump `?v=` in that inline script when a PDF changes. Editable sources: `/mnt/project-files/portfolio/resume/resume-source-recruiter.html` and `resume-source-freelance.html` (not in the repo); render to PDF with Playwright (Letter, Carlito font, footer "Shaykat Bhattacharjee | Product Designer | Page N of M"). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
 - **New case study:** add an entry to `projects` in `script.js`, a cover in `thumbs/`, a reel image at `thumbs/reel/<id>.webp`, and slides in `assets/<id>-slides/slide-NN.jpg`. Add `youtube:'ID'` for a video. Use the owner's own cover in place of the PDF's cover.
 - **Real testimonial:** add `{name, role, relation, stars, text, source, at}` to `CURATED` in `reviews.js`.
 - **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
 
 ## Open items (update as they close)
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
+- PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
-- Still need YouTube links for Sahi, Smart Food Safe and Serene.
+- Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
+- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. Originals in `/mnt/project-files/portfolio/case-assets/`. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
 - Need real testimonials or LinkedIn recommendations for `CURATED`.
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.
