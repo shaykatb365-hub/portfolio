@@ -1211,3 +1211,28 @@ body.at-top .doc-fab{transform:translateY(calc(-1 * var(--tick-h) + 6px))}
 @media(min-width:1101px){.service-card h3{min-height:0}.service-card>p:not(.service-proof){min-height:4.7em}}
 .services-steps{margin-top:48px}
 @media(max-width:600px){.service-card .service-icon{height:64px;margin-bottom:12px}.service-card .service-icon svg.si{width:46px;height:46px}}
+
+/* ---- Kind words moved up under Work (3 Dec): shorter section, form behind a button ---- */
+.reviews{padding-top:110px;padding-bottom:110px}
+.reviews-grid{margin-top:36px}
+.review-open{margin-top:22px;display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:11px 18px;font:inherit;font-size:13px;cursor:pointer;transition:border-color .2s}
+.review-open b{color:var(--orange);font-weight:600}
+.review-open:hover,.review-open[aria-expanded="true"]{border-color:var(--orange)}
+.reviews.empty .review-open{margin-top:36px}
+.review-form{margin-top:16px}
+.review-form[hidden]{display:none}
+@media(max-width:600px){
+  .reviews{padding-top:64px;padding-bottom:64px}
+  .reviews-grid{display:flex;grid-template-columns:none;gap:12px;margin:26px -22px 0;padding:0 22px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;scrollbar-width:none}
+  .reviews-grid::-webkit-scrollbar{display:none}
+  .rv-card{flex:0 0 86%;scroll-snap-align:start;padding:20px;gap:12px}
+  .rv-card blockquote{font-size:14px;line-height:1.6}
+}
+/* Reviews block on case studies (page + popup), from kind-words.js */
+.kw-block{max-width:1280px;margin:0 auto;padding:10px clamp(20px,3vw,48px) 60px}
+.kw-block h3{font-family:var(--display);font-size:clamp(24px,2.6vw,34px);letter-spacing:-.035em;line-height:1.1;margin:0}
+.kw-block .kw-grid{margin-top:24px}
+.case-scroll .kw-block{padding-top:0}
+@media(max-width:600px){.kw-block{padding:0 22px 40px}.kw-block .kw-grid{margin:18px -22px 0}}
+/* Less air between sections on desktop too (3 Dec) */
+@media(min-width:901px){.about,.work,.contact,.services,.faq,.reviews{padding-top:100px;padding-bottom:100px}}

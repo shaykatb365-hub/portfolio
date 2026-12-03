@@ -20,3 +20,6 @@
   // Tracking: a page visit counts as opening the case study.
   addEventListener('load',()=>{if(window.pfTrack)pfTrack('case_open',{project:id,layout:'page'})});
 })();
+
+// Reviews block above the next-step card.
+(function(){const end=document.querySelector('.wp-end'),id=document.body.dataset.project||(document.querySelector('[data-project]')||{}).dataset?.project;if(end&&window.pfKindWords&&id)window.pfKindWords(end.parentNode,id,end)})();

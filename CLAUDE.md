@@ -23,7 +23,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 - Every project stays visible: no pager, no "show more", no UI-vs-product tabs.
 - Don't break the case-study layout A/B test (`CASE_LAYOUT='test'` in `script.js`, preview with `?layout=`).
 - Never present unpaid work as client work. Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Unpaid case studies or self-initiated work: Serene, Hoomanely, Smart Food Safe, Sahi, Helium Air, Easy Order, Prism Pop, Art in Context.
-- Never add fake reviews. Real ones go into `CURATED` in `reviews.js`.
+- Never add fake reviews. Real ones go into `PF_CURATED` in `kind-words.js`.
 - Videos go on YouTube (unlisted) and get embedded. Self-hosted mp4 files burn bandwidth credits.
 
 ## Stack
@@ -32,12 +32,13 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 ## Files
 | File | Purpose |
 |---|---|
-| `index.html` | Home page: hero, 01 work, 02 services, 03 career, 04 about, 05 reviews, 06 FAQ (freelance only), contact |
+| `index.html` | Home page: hero, 01 work, 02 kind words (reviews), 03 services (freelance only), 04 career, 05 about, 06 FAQ (freelance only), 07 contact. Recruiter numbers skip the freelance-only sections. |
 | `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` |
 | `style.css` | All home styles. Hero + toolkit strip fill exactly the first screen (`--tick-h`, rules at the end). Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
 | `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle |
-| `reviews.js` | "Kind words" section and the leave-a-review form |
+| `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`) |
+| `kind-words.js` | `PF_CURATED` (hand-added real reviews) + `pfKindWords()`: reviews block on case pages and in the popup, this project's reviews first, then general ones tagged "General review" |
 | `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |
@@ -71,7 +72,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 ## Recipes
 - **Resume (two versions):** recruiter = `assets/shaykat_bhattacharjee_product_designer_resume.pdf` (Inkdec ends Dec 2025, "studio venture concluded", links to `/cv`); freelance = `assets/shaykat_bhattacharjee_product_designer_resume_freelance.pdf` (Inkdec "Present", links to the main site). The overlay in `index.html` picks one by `window.pfMode`; bump `?v=` in that inline script when a PDF changes. Editable sources: `/mnt/project-files/portfolio/resume/resume-source-recruiter.html` and `resume-source-freelance.html` (not in the repo); render to PDF with Playwright (Letter, Carlito font, footer "Shaykat Bhattacharjee | Product Designer | Page N of M"). Keep the colors (crimson `#b00020` headings, blue `#0563c1` links). OMAF bullets use only shipped v1 numbers, never the 2026 v2 concept. Label unpaid projects as self-initiated or design challenge.
 - **New case study:** add an entry to `projects` in `script.js`, to `PAGES` in `tools/build-work-pages.mjs` and captions to `tools/slide-captions.json`, make `thumbs/og/<id>.jpg` (1200×630), then run `python3 tools/image-sizes.py && node tools/build-work-pages.mjs`; a cover in `thumbs/`, a reel image at `thumbs/reel/<id>.webp`, and slides in `assets/<id>-slides/slide-NN.jpg`. Add `youtube:'ID'` for a video. Use the owner's own cover in place of the PDF's cover.
-- **Real testimonial:** add `{name, role, relation, stars, text, source, at}` to `CURATED` in `reviews.js`.
+- **Real testimonial:** add `{name, role, relation, stars, text, source, at}` to `PF_CURATED` in `kind-words.js`.
 - **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
 
 ## Case-study pages
@@ -86,6 +87,6 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
 - Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
 - Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
-- Need real testimonials or LinkedIn recommendations for `CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
+- Need real testimonials or LinkedIn recommendations for `PF_CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
 - Phones (3 Dec, unmerged PR): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services: ~12.5 screens (freelance), ~11.7 (recruiter).
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.

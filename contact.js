@@ -65,12 +65,14 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');i
   const ld=document.getElementById('schema');if(ld)ld.remove();
 })();
 
-// Phones: services are a swipeable row; dots under it show which card is in view.
-document.querySelectorAll('.services-grid').forEach(g=>{
-  const cards=[...g.children];if(cards.length<2)return;
-  const dots=document.createElement('div');dots.className='svc-dots';dots.setAttribute('aria-hidden','true');
-  dots.innerHTML=cards.map(()=>'<i></i>').join('');g.after(dots);
+// Phones: services and reviews are swipeable rows; dots under each show which card is in view.
+// window.pfDots(row) can be called again after a row's cards change (reviews load later).
+window.pfDots=function(g){
+  if(!g)return;let dots=g.nextElementSibling;
+  if(!dots||!dots.classList.contains('svc-dots')){dots=document.createElement('div');dots.className='svc-dots';dots.setAttribute('aria-hidden','true');g.after(dots)}
+  const cards=[...g.children];dots.innerHTML=cards.length>1?cards.map(()=>'<i></i>').join(''):'';
   const ds=[...dots.children];
-  const sync=()=>{const x=g.scrollLeft,w=cards[0].offsetWidth+parseFloat(getComputedStyle(g).columnGap||12);const i=Math.min(cards.length-1,Math.round(x/w));ds.forEach((d,k)=>d.classList.toggle('on',k===i))};
-  g.addEventListener('scroll',()=>requestAnimationFrame(sync),{passive:true});sync();
-});
+  const sync=()=>{if(!cards.length)return;const gap=parseFloat(getComputedStyle(g).columnGap)||12,w=cards[0].offsetWidth+gap;const i=Math.min(cards.length-1,Math.round(g.scrollLeft/w));ds.forEach((d,k)=>d.classList.toggle('on',k===i))};
+  g.onscroll=()=>requestAnimationFrame(sync);sync();
+};
+document.querySelectorAll('.services-grid').forEach(window.pfDots);

@@ -153,10 +153,39 @@
       </noscript>
     </section>
 
+    <section class="reviews reveal-section" id="reviews" aria-labelledby="reviewsTitle">
+      <div class="services-head">
+        <div>
+          <p class="eyebrow">02 / KIND WORDS</p>
+          <h2 id="reviewsTitle">What people<br><span>say.</span></h2>
+        </div>
+        <div class="reviews-side">
+          <p class="services-note">From clients and colleagues. Every review is real and checked before it appears.</p>
+          <p class="reviews-overall" id="reviewsOverall" hidden></p>
+        </div>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
+      <button type="button" class="review-open" id="reviewOpen" aria-expanded="false" aria-controls="reviewForm">Worked with me? <b>Leave a review →</b></button>
+      <form class="review-form" id="reviewForm" novalidate hidden>
+        <div class="review-form-head">
+          <div><h3>Leave a review</h3></div>
+          <div class="case-stars review-stars" role="radiogroup" aria-label="Rate from 1 to 5 stars"></div>
+        </div>
+        <div class="review-form-grid">
+          <label class="wide"><span>Your review</span><textarea name="text" rows="3" maxlength="700" required placeholder="What was it like working together? What changed because of the work?"></textarea></label>
+          <label><span>Name</span><input name="name" maxlength="40" autocomplete="name" required></label>
+          <label><span>Role &amp; company <small>(optional)</small></span><input name="role" maxlength="60" autocomplete="organization-title" placeholder="Founder, Acme"></label>
+          <label><span>How do you know me?</span><select name="relation"><option value="client">Client</option><option value="colleague">Colleague</option><option value="manager">Manager</option><option value="recruiter">Recruiter</option><option value="other">Other</option></select></label>
+          <input name="website" class="case-rate-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <div class="review-form-foot"><button type="submit" class="hero-cta">Send review</button><p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p></div>
+      </form>
+    </section>
+
     <section class="services reveal-section" id="services" aria-labelledby="servicesTitle" data-mode="client">
       <div class="services-head">
         <div>
-          <p class="eyebrow">02 / <span data-mode="recruiter">WHAT I DO</span><span data-mode="client">FREELANCE SERVICES</span></p>
+          <p class="eyebrow">03 / <span data-mode="recruiter">WHAT I DO</span><span data-mode="client">FREELANCE SERVICES</span></p>
           <h2 id="servicesTitle">What I can<br><span>design<span data-mode="client"> for you</span>.</span></h2>
         </div>
         <p class="services-note" data-mode="recruiter">Four kinds of work I do, from complex product workflows to brand systems. Every one is backed by real projects in the portfolio above.</p>
@@ -216,7 +245,7 @@
         <div class="career-sticky">
         <div class="career-head">
           <div>
-            <p class="eyebrow"><span data-mode="client">03</span><span data-mode="recruiter">02</span> / CAREER MAP</p>
+            <p class="eyebrow"><span data-mode="client">04</span><span data-mode="recruiter">03</span> / CAREER MAP</p>
             <h2 id="careerTitle">Two lines, <br><span>one designer.</span></h2>
           </div>
           <div class="career-legend" aria-hidden="true">
@@ -234,7 +263,7 @@
 
     <section class="about reveal-section" id="about">
       <div class="section-intro">
-        <p class="eyebrow"><span data-mode="client">04</span><span data-mode="recruiter">03</span> / A LITTLE ABOUT ME</p>
+        <p class="eyebrow"><span data-mode="client">05</span><span data-mode="recruiter">04</span> / A LITTLE ABOUT ME</p>
         <h2>From visual design to<br><span>digital products.</span></h2>
       </div>
       <div class="about-actions">
@@ -288,34 +317,6 @@
       </div>
     </section>
 
-    <section class="reviews reveal-section" id="reviews" aria-labelledby="reviewsTitle">
-      <div class="services-head">
-        <div>
-          <p class="eyebrow"><span data-mode="client">05</span><span data-mode="recruiter">04</span> / KIND WORDS</p>
-          <h2 id="reviewsTitle">What people<br><span>say.</span></h2>
-        </div>
-        <div class="reviews-side">
-          <p class="services-note">Reviews from clients and colleagues, and ratings visitors leave on each case study. Every review is real and checked before it appears.</p>
-          <p class="reviews-overall" id="reviewsOverall" hidden></p>
-        </div>
-      </div>
-      <div class="reviews-grid" id="reviewsGrid"></div>
-      <form class="review-form" id="reviewForm" novalidate>
-        <div class="review-form-head">
-          <div><p class="eyebrow">WORKED WITH ME?</p><h3>Leave a review</h3></div>
-          <div class="case-stars review-stars" role="radiogroup" aria-label="Rate from 1 to 5 stars"></div>
-        </div>
-        <div class="review-form-grid">
-          <label class="wide"><span>Your review</span><textarea name="text" rows="3" maxlength="700" required placeholder="What was it like working together? What changed because of the work?"></textarea></label>
-          <label><span>Name</span><input name="name" maxlength="40" autocomplete="name" required></label>
-          <label><span>Role &amp; company <small>(optional)</small></span><input name="role" maxlength="60" autocomplete="organization-title" placeholder="Founder, Acme"></label>
-          <label><span>How do you know me?</span><select name="relation"><option value="client">Client</option><option value="colleague">Colleague</option><option value="manager">Manager</option><option value="recruiter">Recruiter</option><option value="other">Other</option></select></label>
-          <input name="website" class="case-rate-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        </div>
-        <div class="review-form-foot"><button type="submit" class="hero-cta">Send review</button><p class="review-status" id="reviewStatus" role="status" aria-live="polite"></p></div>
-      </form>
-    </section>
-
     <section class="faq reveal-section" id="faq" data-mode="client" aria-labelledby="faqTitle">
       <div class="services-head">
         <div>
@@ -337,7 +338,7 @@
     <section class="contact reveal-section" id="contact">
       <div class="contact-layout">
       <div class="contact-side">
-      <p class="eyebrow"><span data-mode="recruiter">06</span><span data-mode="client">07</span> / SAY HELLO</p>
+      <p class="eyebrow"><span data-mode="recruiter">05</span><span data-mode="client">07</span> / SAY HELLO</p>
       <h2>Have a project<br>in mind? <span>Let's talk.</span></h2>
       <p class="contact-lede">Tell me a little about the role or project. The form lands straight in my inbox, or reach me directly below.</p>
       <p class="contact-based">Based in Kolkata, India. Working with clients worldwide.</p>
@@ -477,6 +478,7 @@
 <script src="career.js"></script>
 <script src="process.js"></script>
 <script src="ratings.js"></script>
+<script src="kind-words.js"></script>
 <script src="reviews.js"></script>
 <script src="views.js"></script>
 <script src="analytics.js"></script>
