@@ -1136,3 +1136,4 @@ button.rv-on:hover{border-color:var(--orange);color:var(--orange)}
 /* While the toolkit strip is on screen, the floating resume button sits above it */
 .doc-fab{transition:opacity .25s ease,transform .35s ease}
 body.at-top .doc-fab{transform:translateY(calc(-1 * var(--tick-h) + 6px))}
+.contact-based{margin:10px 0 0;color:var(--faint);font-size:13px;letter-spacing:.02em}
