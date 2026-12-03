@@ -27,6 +27,11 @@ vm.runInContext(cut('const CASE_LAYOUTS=', '\n') + '\n' + cut('function caseLayo
   cut('function cmpFrame(', '\ndocument.addEventListener(') + '\n' + cut('function caseVideo(', '\n// YouTube: load'), ctx);
 vm.runInContext(read('case-extras.js').split('\n(function(){')[0] + ';globalThis.caseExtra=caseExtra;', ctx);
 const { projects, cats, caseVideo, caseCompare, caseSlideStack, caseExtra } = ctx;
+// One caption per slide (tools/slide-captions.json) and image sizes (tools/image-sizes.py).
+const CAPTIONS = JSON.parse(read('tools/slide-captions.json'));
+const SIZES = JSON.parse(read('tools/image-sizes.json'));
+// Width/height on every local image so the page doesn't jump while it loads.
+const sized = html => html.replace(/<img src="([^"]+)"/g, (m, src) => SIZES[src] ? `${m} width="${SIZES[src][0]}" height="${SIZES[src][1]}"` : m);
 
 // ── Page-only data: URL, search title/description, and an honest project type ──
 // Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Everything else is labelled unpaid.
@@ -77,10 +82,18 @@ function media(p, pg) {
   if (pg.slides) {
     const n = pg.slides.length;
     return `<div class="case-slide-toolbar"><span>${n} DESIGNS</span></div><div class="case-slide-stack">${pg.slides.map(([src, alt], i) =>
-      `<button class="case-slide" type="button" aria-label="View ${esc(alt)} larger"><img src="${src}" alt="${esc(alt)}" loading="${i < 2 ? 'eager' : 'lazy'}"><span>${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span></button>`).join('')}</div>`;
+      `<button class="case-slide" type="button" aria-label="View ${esc(alt)} larger"><img src="${src}"${SIZES[src] ? ` width="${SIZES[src][0]}" height="${SIZES[src][1]}"` : ''} alt="${esc(alt)}" loading="${i < 2 ? 'eager' : 'lazy'}"><span>${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span></button>`).join('')}</div>`;
   }
-  const st = caseSlideStack(p);
-  return `${caseVideo(p)}${caseCompare(p)}${caseExtra(p)}<div class="case-slide-toolbar"><span>${st.label}</span>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer">View on Behance</a>` : ''}</div><div class="case-slide-stack${p.longform ? ' longform' : ''}">${st.html}</div>`;
+  const st = caseSlideStack(p), caps = CAPTIONS[p.id] || [], name = p.title.split(/\s[—–-]\s/)[0];
+  let k = 0;
+  // Each slide gets descriptive alt text. Separate slides also get a visible caption; long continuous
+  // images (longform) keep only the alt text so the artwork stays seamless.
+  const slides = st.html.replace(/<button class="case-slide"[\s\S]*?<\/button>/g, b => {
+    const cap = caps[k++]; if (!cap) return b;
+    b = b.replace(/alt="[^"]*"/, `alt="${esc(name + ': ' + cap)}"`);
+    return p.longform ? b : `<figure class="wp-fig">${b}<figcaption>${esc(cap)}</figcaption></figure>`;
+  });
+  return sized(`${caseVideo(p)}${caseCompare(p)}${caseExtra(p)}<div class="case-slide-toolbar"><span>${st.label}</span>${p.url ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer">View on Behance</a>` : ''}</div><div class="case-slide-stack${p.longform ? ' longform' : ''}">${slides}</div>`);
 }
 
 function page(p, i) {
@@ -88,7 +101,7 @@ function page(p, i) {
   const name = p.title.split(/\s[—–-]\s/)[0];
   const year = (p.meta.match(/\d{4}(?:[–-]\d{4})?/) || [''])[0];
   const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
-  const img = SITE + '/' + (p.poster || p.img);
+  const img = SITE + '/thumbs/og/' + p.id + '.jpg';
   const behance = p.url && /behance\.net/.test(p.url) ? p.url : '';
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CreativeWork', '@id': url + '#work', name: p.title, headline: pg.title, description: pg.desc, url, image: img,
@@ -115,6 +128,9 @@ function page(p, i) {
 <meta property="og:title" content="${esc(p.title)}, a case study by Shaykat Bhattacharjee">
 <meta property="og:description" content="${esc(pg.desc)}">
 <meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(p.title)} case study cover">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(p.title)}, a case study by Shaykat Bhattacharjee">
 <meta name="twitter:description" content="${esc(pg.desc)}">
@@ -186,6 +202,7 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
 ${list.map(p => `  <url><loc>${SITE}${pageUrl(p.id)}</loc><lastmod>${today}</lastmod><priority>0.8</priority><image:image><image:loc>${SITE}/${p.poster || p.img}</image:loc></image:image></url>`).join('\n')}
+${(fs.existsSync(path.join(ROOT,'services/list.json'))?JSON.parse(read('services/list.json')):[]).map(v => `  <url><loc>${SITE}/services/${v.slug}/</loc><lastmod>${today}</lastmod><priority>0.9</priority></url>`).join('\n')}
   <url><loc>${SITE}/llms.txt</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>
 </urlset>
 `);

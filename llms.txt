@@ -13,10 +13,11 @@
 
 ## Services
 
-- Product & UX design: SaaS dashboards, web apps and mobile apps: discovery, user flows, wireframes, high-fidelity UI, prototypes, design systems and developer handoff.
-- UX audit & redesign: Heuristic UX audits, WCAG 2.2 AA accessibility checks, prioritised fix lists and redesigned key screens.
-- Brand identity: Logo systems, colour and type systems, stationery, signage and brand guidelines.
-- Packaging & marketing design: Retail packaging and dielines, email and e-invite design, social media creatives and print collateral.
+- [Website design and build](https://shaykat-portfolio-2026.netlify.app/services/website-design/): Landing pages, marketing websites and redesigns for startups and small businesses, designed and built start to finish with one point of contact.
+- [Web app & SaaS dashboard design](https://shaykat-portfolio-2026.netlify.app/services/web-app-dashboard-design/) (Product & UX design): SaaS dashboards, web apps and mobile apps: discovery, user flows, wireframes, high-fidelity UI, prototypes, design systems and developer handoff.
+- [UX audit & redesign](https://shaykat-portfolio-2026.netlify.app/services/ux-audit-redesign/): Heuristic UX audits, WCAG 2.2 AA accessibility checks, prioritised fix lists and redesigned key screens.
+- [Brand identity](https://shaykat-portfolio-2026.netlify.app/services/brand-identity/): Logo systems, colour and type systems, stationery, signage and brand guidelines.
+- [Packaging & marketing design](https://shaykat-portfolio-2026.netlify.app/services/packaging-marketing-design/): Retail packaging and dielines, email and e-invite design, social media creatives and print collateral.
 
 ## Good fit for
 
