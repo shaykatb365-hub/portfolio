@@ -1199,3 +1199,24 @@ body.at-top .doc-fab{transform:translateY(calc(-1 * var(--tick-h) + 6px))}
   .toolbelt,.process{margin-top:44px}
   .process-head{gap:20px}
 }
+
+/* ---- Compact service cards (freelance) + recruiter skills strip in the process block (3 Dec) ---- */
+.service-card{padding:18px 18px 18px}
+.service-card .service-icon{height:84px;margin-bottom:16px}
+.service-card .service-icon svg.si{width:60px;height:60px}
+.service-card h3{font-size:20px;margin-bottom:8px}
+.service-card>p{font-size:13.5px;line-height:1.55}
+.service-card ul{padding-top:12px;margin-top:12px;gap:5px;font-size:12.5px}
+.service-card .service-proof{padding-top:14px}
+@media(min-width:1101px){.service-card h3{min-height:0}.service-card>p:not(.service-proof){min-height:4.7em}}
+.services-steps{margin-top:48px}
+@media(max-width:600px){.service-card .service-icon{height:64px;margin-bottom:12px}.service-card .service-icon svg.si{width:46px;height:46px}}
+
+.skill-strip{list-style:none;padding:0;margin:28px 0 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.skill-strip li{display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.008))}
+.skill-strip strong{font-family:var(--display);font-size:17px;letter-spacing:-.02em;line-height:1.15}
+.skill-strip span{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.skill-strip .service-proof{padding-top:8px;gap:5px}
+.skill-strip .service-proof a{padding:4px 9px;font-size:11px}
+@media(max-width:1100px){.skill-strip{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.skill-strip{display:flex;gap:10px;margin:20px -22px 16px;padding:0 22px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 22px;scrollbar-width:none}.skill-strip::-webkit-scrollbar{display:none}.skill-strip li{flex:0 0 78%;scroll-snap-align:start;padding:12px 14px}.skill-strip strong{font-size:15.5px}}

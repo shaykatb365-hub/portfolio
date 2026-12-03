@@ -43,7 +43,7 @@
   <header class="nav" id="siteNav">
     <a class="brand" href="#top" aria-label="Shaykat home"><img src="assets/inkdec-logo.png" alt="Inkdec"></a>
     <nav class="nav-links" aria-label="Primary navigation">
-      <a href="#work">Work</a><a href="#services">Services</a><a href="#career" class="nav-career">Career</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <a href="#work">Work</a><a href="#services" data-mode="client">Services</a><a href="#career" class="nav-career">Career</a><a href="#about">About</a><a href="#contact">Contact</a>
     </nav>
     <div class="nav-actions">
       <button class="nav-talk" type="button" data-contact-open aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg><span>Let's talk</span></button>
@@ -153,7 +153,7 @@
       </noscript>
     </section>
 
-    <section class="services reveal-section" id="services" aria-labelledby="servicesTitle">
+    <section class="services reveal-section" id="services" aria-labelledby="servicesTitle" data-mode="client">
       <div class="services-head">
         <div>
           <p class="eyebrow">02 / <span data-mode="recruiter">WHAT I DO</span><span data-mode="client">FREELANCE SERVICES</span></p>
@@ -216,7 +216,7 @@
         <div class="career-sticky">
         <div class="career-head">
           <div>
-            <p class="eyebrow">03 / CAREER MAP</p>
+            <p class="eyebrow"><span data-mode="client">03</span><span data-mode="recruiter">02</span> / CAREER MAP</p>
             <h2 id="careerTitle">Two lines, <br><span>one designer.</span></h2>
           </div>
           <div class="career-legend" aria-hidden="true">
@@ -234,7 +234,7 @@
 
     <section class="about reveal-section" id="about">
       <div class="section-intro">
-        <p class="eyebrow">04 / A LITTLE ABOUT ME</p>
+        <p class="eyebrow"><span data-mode="client">04</span><span data-mode="recruiter">03</span> / A LITTLE ABOUT ME</p>
         <h2>From visual design to<br><span>digital products.</span></h2>
       </div>
       <div class="about-actions">
@@ -258,7 +258,7 @@
           <p class="about-close">In short: I like making complicated things feel simple, useful and considered.</p>
         </div>
       </div>
-      <div class="toolbelt" aria-label="Tools I work with">
+      <div class="toolbelt" aria-label="Tools I work with" data-mode="recruiter">
         <p class="eyebrow">TOOLS</p>
         <div class="toolbelt-row" role="list">
           <div class="tool-chip" role="listitem"><img src="assets/tool-figma.png" alt="Figma"><span>Figma</span></div>
@@ -275,14 +275,20 @@
         </div>
       </div>
 
-      <div class="process" id="process">
+      <div class="process" id="process" data-mode="recruiter">
         <div class="process-head">
           <div>
-            <p class="eyebrow">HOW I WORK</p>
-            <h3>The Double Diamond,<br><span>my way.</span></h3>
+            <p class="eyebrow">SKILLS &amp; PROCESS</p>
+            <h3>What I do, and<br><span>how I work.</span></h3>
           </div>
-          <p class="process-note">Research, define, design, test, then loop back on what users tell me. AI speeds up the exploring; the decisions stay with me.</p>
+          <p class="process-note">Four kinds of work, one Double Diamond process: research, define, design, test, then loop back on what users tell me. AI speeds up the exploring; the decisions stay with me.</p>
         </div>
+        <ul class="skill-strip" aria-label="What I do">
+          <li><strong>Product &amp; UX design</strong><span>SaaS dashboards, web and mobile apps, from workflow to developer-ready screens.</span><p class="service-proof"><a href="/work/omaf-water-erp/" data-case="omaf">OMAF Water ERP</a><a href="/work/easy-order/" data-case="easyorder">Easy Order</a></p></li>
+          <li><strong>UX audit &amp; redesign</strong><span>Heuristic and WCAG 2.2 AA audits, prioritised fixes, redesigned key screens.</span><p class="service-proof"><a href="/work/helium-air/" data-case="helium">Helium Air</a><a href="/work/serene-wellness/" data-case="serene">Serene</a></p></li>
+          <li><strong>Brand identity</strong><span>Logo systems, colour and type, stationery, signage and guidelines.</span><p class="service-proof"><a href="/work/upsilon-estate-bali/" data-case="upsilon">Upsilon Estate</a><a href="/work/byfn/" data-case="byfn">B.Y.F.N.</a></p></li>
+          <li><strong>Packaging &amp; marketing</strong><span>Packaging and dielines, email and e-invites, social and print.</span><p class="service-proof"><a href="/work/time-for-salad/" data-case="tfs">Time For Salad</a><a href="/work/vixii-email-design/" data-case="vixii">VIXII Pop-Up</a></p></li>
+        </ul>
         <div class="dd" id="dd"></div>
         <div class="dd-panel" id="ddPanel" aria-live="polite"></div>
       </div>
@@ -291,7 +297,7 @@
     <section class="reviews reveal-section" id="reviews" aria-labelledby="reviewsTitle">
       <div class="services-head">
         <div>
-          <p class="eyebrow">05 / KIND WORDS</p>
+          <p class="eyebrow"><span data-mode="client">05</span><span data-mode="recruiter">04</span> / KIND WORDS</p>
           <h2 id="reviewsTitle">What people<br><span>say.</span></h2>
         </div>
         <div class="reviews-side">
