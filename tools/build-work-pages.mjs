@@ -52,6 +52,8 @@ const PAGES = {
               title: 'Serene Wellness: Health App Redesign and Rebrand, UI/UX Case Study', desc: 'Case study: an unofficial redesign and rebrand of a wellness app with a calmer home screen, first-class cycle tracking and a new design system.' },
   upsilon:  { slug: 'upsilon-estate-bali', type: 'Client project', role: 'Brand designer',
               title: 'Upsilon Estate Bali: Luxury Real Estate Brand Identity', desc: 'Brand identity case study: a luxury identity for a Bali estate rooted in Balinese heritage, with logo, stationery and signage.' },
+  forus:    { slug: 'forus-logistics', type: 'Client project', role: 'Brand designer',
+              title: 'Forus Logistics: Transport and Logistics Brand Identity', desc: 'Brand identity case study: a kinetic logo, colour and type system for a logistics brand, applied to trucks, trains, containers and packaging tape.' },
   tfs:      { slug: 'time-for-salad', type: 'Client project', role: 'Brand and packaging designer',
               title: 'Time For Salad: Restaurant Brand Identity and Packaging, Brooklyn', desc: 'Brand identity case study: sub-brand architecture, packaging and signage for a salad bar and cold-pressed juicery in Brooklyn, NY.' },
   byfn:     { slug: 'byfn', type: 'Client project', role: 'Brand designer',
@@ -65,7 +67,6 @@ const PAGES = {
   memeraki: { slug: 'art-in-context', type: 'Design exercise (unpaid)', role: 'Visual designer',
               title: 'Art in Context: Indian Folk Art in Interior Spaces, Design Exercise', desc: 'Design exercise for MeMeraki: Indian folk and craft artworks placed into three fully realised interior aesthetics.' },
 };
-// Forus has no slides yet (Behance only), so it keeps its popup and gets no page.
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const catName = id => (cats.find(c => c[0] === id) || [, id])[1];
