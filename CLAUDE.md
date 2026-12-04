@@ -21,7 +21,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 - **Never merge to `main` until the owner says "deploy" or "publish".** Batch everything into one PR and one merge.
 - Show screenshots from local Playwright before merging. The container can't reach `*.netlify.app`.
 - Every project stays visible: no pager, no "show more", no UI-vs-product tabs.
-- Don't break the case-study layout A/B test (`CASE_LAYOUT='test'` in `script.js`, preview with `?layout=`).
+- Case-study popups use the `compare` layout (before/after slider) wherever a project has `compare` data, else slides (`CASE_LAYOUT='compare'` in `script.js` since 4 Dec, after the A/B test). `'test'` restarts the split; preview any layout with `?layout=`.
 - Never present unpaid work as client work. Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Unpaid case studies or self-initiated work: Serene, Hoomanely, Smart Food Safe, Sahi, Helium Air, Easy Order, Prism Pop, Art in Context.
 - Never add fake reviews. Real ones go into `PF_CURATED` in `kind-words.js`.
 - Videos go on YouTube (unlisted) and get embedded. Self-hosted mp4 files burn bandwidth credits.
@@ -33,7 +33,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | File | Purpose |
 |---|---|
 | `index.html` | Home page: hero, 01 work, 02 kind words (reviews), 03 services (freelance only), 04 career, 05 about, 06 FAQ (freelance only), 07 contact. Recruiter numbers skip the freelance-only sections. |
-| `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` |
+| `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` (`'compare'`) |
 | `style.css` | All home styles. Hero + toolkit strip fill exactly the first screen (`--tick-h`, rules at the end). Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
 | `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle, `pfDots()` swipe dots, sticky contact bar `#ctaBar` (shows past the hero, hides at contact; text and buttons differ per version via `data-mode`) |
@@ -78,15 +78,15 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 ## Case-study pages
 - Home cards still open the popup (keeps the A/B test and tracking); the card title is a real link to `/work/<slug>/` and the popup has a "Full page" button. Share links point at the page. Old `omaf.html`, `serene.html`, `upsilon-estate.html`, `time-for-salad.html` 301 to their pages. Forus has no page yet (no slides).
 - Service pages: website design, web app & dashboard design, UX audit, brand identity, packaging & marketing. Home service card titles link to them (freelance only), plus a "Need a website?" line.
-- Pages show the `compare` layout when a project has before/after, else slides. Tracked as `case_open` with `layout:'page'`.
+- Pages show the `compare` layout when a project has before/after, else slides. `track.js` measures them like the popup: `case_open` + `case_close` (time, scroll depth, slides seen, sliders, zooms) with `layout:'page'`. Before 4 Dec pages only sent `case_open`, so page visits showed no time or scroll in stats.
 
 ## Open items (update as they close)
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
 - PR #15 (case-study pages, service pages, slide captions, share images, Search Console tag) merged and deployed 2026-12-03. Search Console verified and `sitemap.xml` accepted (20 pages) the same day.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
-- Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
-- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
+- Still need YouTube links for Sahi, Smart Food Safe and Serene. Hoomanely is on YouTube (`d2Iv_e2CMUo`); its self-hosted mp4 was removed.
+- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide. TFS re-sliced 4 Dec into 9 section slides (hero, Healthy Break, storefront, 02 menu, 03 sub-brands, 04 packaging, RAW fridge, 05 T-shirt, business card).
 - Need real testimonials or LinkedIn recommendations for `PF_CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `PF_CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
 - PR #16 merged and deployed 2026-12-03: phones + compact sections below, reviews at 02 and on case pages, review-approval fix, sticky contact bar on both versions, prominent "Write a review" button.
 - Phones (3 Dec): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services: ~12.5 screens (freelance), ~11.7 (recruiter).

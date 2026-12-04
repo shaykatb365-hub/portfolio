@@ -73,32 +73,38 @@
   const scroller=document.getElementById('caseScroll');
   let current=null;
   function caseId(){try{return typeof activeCaseId!=='undefined'&&activeCaseId?activeCaseId:null}catch(e){return null}}
+  // Case-study pages (/work/<slug>/) are measured like the popup: the page itself is the case.
+  const pageId=document.body&&document.body.dataset.project||'';
+  const pageMedia=pageId?document.querySelector('.wp-media'):null;
+  const mediaEl=()=>pageMedia||document.getElementById('caseMedia');
+  const inMedia=sel=>{const m=mediaEl();return m?[...m.querySelectorAll(sel)]:[]};
+  const caseRoot=()=>pageMedia?null:scroller;
   function openCurrent(id,silent){
-    const media=document.getElementById('caseMedia');
-    const layout=(media&&media.dataset.layout)||'';
+    const media=mediaEl();
+    const layout=pageMedia?'page':(media&&media.dataset.layout)||'';
     current={id,layout,start:Date.now(),depth:0,maxSlide:0,slides:0,video:0,used:new Set(),tabs:0,zooms:0,chapters:new Set(),nChapters:0};
     if(!silent)send('case_open',{project:id,layout});
     // Interactive screens (chapters layout): how many of them scrolled into view
-    const chs=[...document.querySelectorAll('#caseMedia .case-chapter')];
+    const chs=inMedia('.case-chapter');
     current.nChapters=chs.length;
     if(chs.length&&'IntersectionObserver' in window){
       const c=current;
-      c.cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)c.chapters.add(chs.indexOf(e.target))}),{root:scroller,threshold:.4});
+      c.cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)c.chapters.add(chs.indexOf(e.target))}),{root:caseRoot(),threshold:.4});
       chs.forEach(s=>c.cio.observe(s));
     }
     // Slides seen (Hoomanely-style decks)
-    const slides=[...document.querySelectorAll('#caseMedia .case-slide')];
+    const slides=inMedia('.case-slide');
     current.slides=slides.length;
     if(slides.length&&'IntersectionObserver' in window){
       const c=current;
-      c.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const n=slides.indexOf(e.target)+1;if(n>c.maxSlide)c.maxSlide=n}}),{root:scroller,threshold:.5});
+      c.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const n=slides.indexOf(e.target)+1;if(n>c.maxSlide)c.maxSlide=n}}),{root:caseRoot(),threshold:.5});
       slides.forEach(s=>c.io.observe(s));
     }
     // Walkthrough video progress
-    const v=document.querySelector('#caseMedia video');
+    const v=inMedia('video')[0];
     if(v){
       const c=current;
-      v.addEventListener('play',()=>{if(!c.video){c.video=1;send('video_play',{project:c.id})}});
+      v.addEventListener('play',()=>{if(!c.video){c.video=1;if(!pageMedia)send('video_play',{project:c.id})}});
       v.addEventListener('timeupdate',()=>{if(v.duration){const p=Math.floor(v.currentTime/v.duration*4)*25;if(p>c.video)c.video=p}});
     }
   }
@@ -115,6 +121,17 @@
     const d=max>0?Math.min(100,Math.round(scroller.scrollTop/max*100)):100;
     if(d>current.depth)current.depth=d;
   },{passive:true});
+  if(pageMedia){
+    addEventListener('scroll',()=>{
+      if(!current)return;
+      const max=document.documentElement.scrollHeight-innerHeight;
+      const d=max>0?Math.min(100,Math.round(scrollY/max*100)):100;
+      if(d>current.depth)current.depth=d;
+    },{passive:true});
+    // YouTube on a page: count the play in the case summary too (work.js sends video_play).
+    document.addEventListener('click',e=>{if(current&&e.target.closest('.case-yt-play')&&!current.video)current.video=1},true);
+    openCurrent(pageId);
+  }
   if(overlay){
     let wasOpen=overlay.classList.contains('open');
     new MutationObserver(()=>{
@@ -139,8 +156,8 @@
     if(!current)return;
     const tab=e.target.closest('[data-cmp-tab]');
     if(tab){current.tabs++;return send('interact',{project:current.id,layout:current.layout,detail:'tab:'+tab.textContent.trim()})}
-    const sl=e.target.closest('#caseMedia .case-slide');
-    if(sl){current.zooms++;const n=[...document.querySelectorAll('#caseMedia .case-slide')].indexOf(sl)+1;send('interact',{project:current.id,layout:current.layout,detail:'zoom:slide '+n})}
+    const sl=e.target.closest('.case-slide');
+    if(sl&&mediaEl()&&mediaEl().contains(sl)){current.zooms++;const n=inMedia('.case-slide').indexOf(sl)+1;send('interact',{project:current.id,layout:current.layout,detail:'zoom:slide '+n})}
   },true);
   // Category browsing
   document.addEventListener('click',e=>{
@@ -181,6 +198,7 @@
       since=Date.now();
       // Back on the tab with a case study still open: keep measuring it.
       if(!current&&overlay&&overlay.classList.contains('open')&&caseId())openCurrent(caseId(),true);
+      if(!current&&pageMedia)openCurrent(pageId,true);
       return;
     }
     closeCurrent();
@@ -188,6 +206,9 @@
     const s=Math.round((Date.now()-started)/1000);
     if(s-lastSent>=5){lastSent=s;send('leave',{seconds:s,engaged:Math.round(engaged/1000),depth:maxScroll,detail:[...seen].join(',')})}
   });
+
+  // Closing or leaving a case-study page (some browsers skip visibilitychange on unload).
+  addEventListener('pagehide',closeCurrent);
 
   // Expose the ref so the contact form can attach it to inquiries.
   window.pfRef=ref;

@@ -17,8 +17,7 @@
   document.addEventListener('click',e=>{const b=e.target.closest('.case-slide');if(!b)return;const img=b.querySelector('img');const lb=document.createElement('div');lb.className='slide-lightbox';
     lb.innerHTML=`<button type="button" aria-label="Close enlarged slide">×</button><img src="${img.src}" alt="${img.alt}">`;lb.onclick=()=>lb.remove();document.body.appendChild(lb)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.slide-lightbox').forEach(l=>l.remove())});
-  // Tracking: a page visit counts as opening the case study.
-  addEventListener('load',()=>{if(window.pfTrack)pfTrack('case_open',{project:id,layout:'page'})});
+  // Tracking: track.js reports this page as a case study (open, time, scroll, slides, sliders).
 })();
 
 // Reviews block above the next-step card.
