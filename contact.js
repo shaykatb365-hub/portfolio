@@ -51,7 +51,7 @@
 // Phone quick-action buttons forward to the existing resume / certificate triggers.
 document.addEventListener('click',e=>{const b=e.target.closest('.m-fab[data-proxy]');if(b){const t=document.getElementById(b.dataset.proxy);if(t)t.click()}});
 // Service cards link to the projects that prove them: open the case in place (the ?project= link is the no-JS fallback).
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');if(a&&typeof openCase==='function'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();openCase(a.dataset.case)}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-case]');if(a&&typeof pfGo==='function'&&!e.metaKey&&!e.ctrlKey){e.preventDefault();pfGo(a.dataset.case)}});
 // Service icons animate only while their card is on screen.
 (function(){const cards=document.querySelectorAll('.service-card');if(!cards.length)return;if(!('IntersectionObserver'in window)){cards.forEach(c=>c.classList.add('in'));return}
   const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.25});cards.forEach(c=>io.observe(c))})();
