@@ -59,6 +59,12 @@
   to = "/work/time-for-salad/"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/forus.html"
+  to = "/work/forus-logistics/"
+  status = 301
+  force = true
 # The page generator is not part of the public site.
 [[redirects]]
   from = "/tools/*"

@@ -1278,3 +1278,119 @@ body.cta-bar-on .m-fabs,body.cta-bar-on .doc-fab{opacity:0;pointer-events:none;t
 @media(max-width:600px){.review-open{flex-wrap:wrap;gap:10px 12px;padding:14px}.ro-go{margin-left:0;width:100%;text-align:center}}
 .cta-bar-text .cb-sm{display:none}
 @media(max-width:700px){.cta-bar-text .cb-lg{display:none}.cta-bar-text .cb-sm{display:inline}}
+
+/* Phones: forms open as bottom sheets, never unfolded on the page (4 Dec) */
+.contact-sheet-open{display:none}
+.sheet-grab{display:none}
+@media (max-width:600px){
+  main .contact-form{display:none}
+  .contact-sheet-open{display:flex;align-items:center;gap:14px;width:100%;margin-top:26px;padding:18px 18px 18px 20px;border:1px solid rgba(248,132,0,.45);border-radius:18px;background:linear-gradient(120deg,rgba(248,132,0,.16),rgba(248,132,0,.04));color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .contact-sheet-open span{display:grid;gap:4px}
+  .contact-sheet-open b{font-size:16px;font-weight:700}
+  .contact-sheet-open small{color:var(--muted);font-size:12.5px}
+  .contact-sheet-open i{margin-left:auto;flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--orange);color:#111;font-style:normal;font-weight:700}
+  .sheet-grab{display:block;width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin:-12px auto 14px}
+  .contact-window .sheet-grab{position:relative}
+  /* Review sheet: shorter, so the reviews stay visible above it */
+  .review-sheet .contact-window{max-height:68svh;padding-top:22px}
+  .review-sheet .contact-backdrop{background:rgba(0,0,0,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .review-sheet .review-form{margin:0;padding:0;border:0;background:none}
+  .review-sheet .review-form-head{padding-right:44px;gap:4px 12px}.review-sheet .review-form-head .review-stars{margin-top:-4px}
+  .review-sheet .review-form-head h3{font-size:22px}
+  .review-sheet .review-form-grid{grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:16px}
+  .review-sheet .review-form-grid .wide{grid-column:1/-1}
+  .review-sheet .review-form-grid label:last-of-type{grid-column:1/-1}
+  .review-sheet .review-form-grid small{display:none}
+  .review-sheet .review-form-foot{margin-top:14px}
+  .review-sheet .review-form-foot .hero-cta{width:100%;justify-content:center}
+}
+
+/* Animated logo marks in brand case studies (4 Dec). Paths come from logo-marks.js.
+   Parts stay hidden until .play, then each brand gets its own entrance. */
+.lm-stage{position:relative;display:grid;place-items:center;min-height:clamp(260px,38vw,420px);padding:clamp(28px,5vw,60px) clamp(18px,4vw,48px) clamp(44px,6vw,64px);border-radius:16px;overflow:hidden;isolation:isolate}
+.lm-stage[hidden]{display:none}
+.lm-stage.lm-dark{background:radial-gradient(120% 90% at 50% 40%,#1c1c1c,#060606)}
+.lm-stage.lm-light{background:radial-gradient(120% 90% at 50% 40%,#fff,#ececec)}
+.lm-stage.lm-gold{background:radial-gradient(120% 90% at 50% 35%,#3a3128,#16130f)}
+.lm{display:block;width:min(100%,var(--lm-w,440px));height:auto;overflow:visible}
+.lm path,.lm g,.lm text,.lm rect{transform-box:fill-box;transform-origin:center}
+.lm-replay{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:rgba(255,255,255,.8);border-radius:999px;padding:7px 12px;font-size:12px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lm-light .lm-replay{border-color:rgba(0,0,0,.14);background:rgba(255,255,255,.7);color:#333}
+.lm-replay svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lm-replay:hover{color:#fff;border-color:var(--orange)}.lm-light .lm-replay:hover{color:#000}
+.cx-logo-view .lm-stage{width:100%;min-height:0;padding:clamp(20px,4vw,40px) 12px 52px;background:none}
+@keyframes lmDraw{to{stroke-dashoffset:0}}
+@keyframes lmIn{from{opacity:0}to{opacity:1}}
+@keyframes lmOut{to{opacity:0}}
+@keyframes lmRise{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+/* hidden until played */
+.lm-stage:not(.play) .lm *{opacity:0}
+
+/* Upsilon: gold line draws, fills, the pinwheel turns into place, name opens up */
+.lm-upsilon{--lm-w:300px}
+.lm-u-line{fill:none;stroke:#f8ab2e;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1}
+.lm-u-fill{fill:#f8ab2e;opacity:0}
+.lm-u-word,.lm-u-sub{fill:#f3ece2;font-family:var(--display);font-weight:500}
+.lm-u-word{font-size:62px;letter-spacing:.04em}.lm-u-sub{font-size:31px;letter-spacing:.14em}
+.play .lm-u-line{animation:lmDraw 1.7s cubic-bezier(.6,0,.3,1) forwards,lmOut .5s 2s forwards}
+.play .lm-u-fill{animation:lmIn .9s 1.3s forwards}
+.play .lm-u-mark{animation:lmUTurn 2.6s cubic-bezier(.2,.7,.15,1) both}
+.play .lm-u-word{animation:lmUSpace 1.1s 1.7s cubic-bezier(.2,.8,.2,1) both}
+.play .lm-u-sub{animation:lmUSpace 1.1s 1.95s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lmUTurn{from{transform:rotate(-135deg) scale(.6)}to{transform:none}}
+@keyframes lmUSpace{from{opacity:0;letter-spacing:.6em}to{opacity:1}}
+
+/* Forus: speed streaks, letters dash in leaning forward, the O spins like a part, stripes and bar run out */
+.lm-forus{--lm-w:520px}
+.lm-f-l{fill:#141414}.lm-f-o{fill:#ff6600}
+.lm-f-word,.lm-f-stripe,.lm-f-bar{fill:#ff6600}
+.lm-f-streak{fill:#ff6600;opacity:0}
+.play .lm-f-streak{animation:lmFStreak .8s calc(var(--i)*.09s) cubic-bezier(.3,0,.2,1) both}
+.play .lm-f-l{animation:lmFDash .6s calc(.3s + var(--i)*.08s) cubic-bezier(.15,.9,.2,1) both}
+.play .lm-f-o{animation:lmFDash .6s .38s cubic-bezier(.15,.9,.2,1) both,lmFSpin .9s 1.05s cubic-bezier(.6,0,.2,1) forwards}
+.play .lm-f-word{animation:lmFWipe .6s 1s cubic-bezier(.6,0,.2,1) both}
+.play .lm-f-stripe{animation:lmFTick .3s calc(1.35s + var(--i)*.07s) ease-out both}
+.play .lm-f-bar{transform-origin:left center;animation:lmFBar .55s 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lmFStreak{0%{opacity:0;transform:translateX(-80%) scaleX(.4)}35%{opacity:.85}100%{opacity:0;transform:translateX(190%) scaleX(1.4)}}
+@keyframes lmFDash{from{opacity:0;transform:translateX(-160%) skewX(-28deg);filter:blur(3px)}70%{opacity:1;filter:none}to{opacity:1;transform:none}}
+@keyframes lmFSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes lmFWipe{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes lmFTick{from{opacity:0;transform:translateX(-60%)}to{opacity:1;transform:none}}
+@keyframes lmFBar{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:none}}
+
+/* Time For Salad: the hourglass draws and turns over, the name wraps around it */
+.lm-tfs{--lm-w:300px}
+.lm-t-line{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1}
+.lm-t-fill,.lm-t-top,.lm-t-bot{fill:#fff}
+.lm-tfs .lm-t-top,.lm-tfs .lm-t-bot{transform-box:view-box;transform-origin:var(--ox) var(--oy)}
+.play .lm-t-line{animation:lmDraw 1.2s cubic-bezier(.6,0,.3,1) forwards,lmOut .4s 1.5s forwards}
+.play .lm-t-fill{opacity:0;animation:lmIn .6s 1s forwards}
+.play .lm-t-glass{animation:lmTFlip 1.1s 1.7s cubic-bezier(.7,0,.2,1) both}
+.play .lm-t-top{animation:lmTTop 1.4s .35s cubic-bezier(.2,.8,.2,1) both}
+.play .lm-t-bot{animation:lmTBot 1.4s .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lmTFlip{from{transform:none}to{transform:rotate(180deg)}}
+@keyframes lmTTop{from{opacity:0;transform:rotate(-110deg)}to{opacity:1;transform:none}}
+@keyframes lmTBot{from{opacity:0;transform:rotate(110deg)}to{opacity:1;transform:none}}
+
+/* B.Y.F.N.: letters rise, then each one gets its piece: pages, stairs, block, ladder; dots pop */
+.lm-byfn{--lm-w:600px}
+.lm-b-letter,.lm-b-tag{fill:#fff}.lm-b-piece,.lm-b-dot{fill:#ffcc00}
+.play .lm-b-letter{animation:lmRise .6s calc(.1s + var(--i)*.12s) cubic-bezier(.2,.8,.2,1) both}
+.play .lm-b-book{transform-origin:left center;animation:lmBBook .6s .75s cubic-bezier(.2,.8,.2,1) both}
+.play .lm-b-stairs{animation:lmBStairs .8s .95s steps(6,end) both}
+.play .lm-b-block{animation:lmBDrop .7s 1.15s cubic-bezier(.3,1.6,.5,1) both}
+.play .lm-b-ladder{transform-origin:center bottom;animation:lmBLadder .7s 1.35s cubic-bezier(.2,.8,.2,1) both}
+.play .lm-b-dot{animation:lmBPop .45s calc(1.6s + var(--i)*.1s) cubic-bezier(.3,1.8,.5,1) both}
+.play .lm-b-tag{animation:lmRise .7s 2.05s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lmBBook{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
+@keyframes lmBStairs{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes lmBDrop{from{opacity:0;transform:translateY(-120%)}to{opacity:1;transform:none}}
+@keyframes lmBLadder{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
+@keyframes lmBPop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .lm-stage .lm *,.lm-stage:not(.play) .lm *{animation:none!important;opacity:1}
+  .lm-u-line,.lm-t-line,.lm-f-streak{display:none}
+  .lm-replay{display:none}
+}
+.cx-logo-view img[hidden]{display:none}

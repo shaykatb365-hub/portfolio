@@ -20,8 +20,9 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 - **Netlify credits are tight** (free plan, 300 per cycle, cycle resets around the 27th). A production deploy costs about 15 credits. Deploy previews are off.
 - **Never merge to `main` until the owner says "deploy" or "publish".** Batch everything into one PR and one merge.
 - Show screenshots from local Playwright before merging. The container can't reach `*.netlify.app`.
+- Upsilon also shows under Social & Marketing (`also:['social']`, it has an Instagram template section).
 - Every project stays visible: no pager, no "show more", no UI-vs-product tabs.
-- Don't break the case-study layout A/B test (`CASE_LAYOUT='test'` in `script.js`, preview with `?layout=`).
+- Case-study popups use the `compare` layout (before/after slider) wherever a project has `compare` data, else slides (`CASE_LAYOUT='compare'` in `script.js` since 4 Dec, after the A/B test). `'test'` restarts the split; preview any layout with `?layout=`.
 - Never present unpaid work as client work. Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Unpaid case studies or self-initiated work: Serene, Hoomanely, Smart Food Safe, Sahi, Helium Air, Easy Order, Prism Pop, Art in Context.
 - Never add fake reviews. Real ones go into `PF_CURATED` in `kind-words.js`.
 - Videos go on YouTube (unlisted) and get embedded. Self-hosted mp4 files burn bandwidth credits.
@@ -33,13 +34,14 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | File | Purpose |
 |---|---|
 | `index.html` | Home page: hero, 01 work, 02 kind words (reviews), 03 services (freelance only), 04 career, 05 about, 06 FAQ (freelance only), 07 contact. Recruiter numbers skip the freelance-only sections. |
-| `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` |
+| `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` (`'compare'`) |
 | `style.css` | All home styles. Hero + toolkit strip fill exactly the first screen (`--tick-h`, rules at the end). Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
-| `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle, `pfDots()` swipe dots, sticky contact bar `#ctaBar` (shows past the hero, hides at contact; text and buttons differ per version via `data-mode`) |
-| `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`) |
+| `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle, `pfDots()` swipe dots, sticky contact bar `#ctaBar` (shows past the hero, hides at contact; text and buttons differ per version via `data-mode`). Phones: the contact section shows a "Send a message" button instead of the inline form; the form only opens in the bottom sheet. |
+| `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`). Phones (≤600px): the form opens as a bottom sheet (`.review-sheet`, swipe down or × to close). The sticky bar's Reviews button (`data-review-open` → `pfOpenReviews()`) scrolls the reviews to the top and opens the form in one tap. |
 | `kind-words.js` | `PF_CURATED` (hand-added real reviews), `pfReviewText()` (fixes only the spelling "Shaikat" → "Shaykat"), `pfClamp()` (5-line clamp + Read more) + `pfKindWords()`: reviews block on case pages and in the popup, this project's reviews first, then general ones tagged "General review" |
-| `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
+| `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher, animated logo marks (Upsilon, Forus, TFS, BYFN's Primary view) that play when scrolled into view + Replay |
+| `logo-marks.js` | **Generated** by `python3 tools/build-logo-marks.py` (needs `pip install potracer scipy`): SVG logo marks traced from the case-study slides and split into parts; `.lm-*` rules at the end of `style.css` animate them. Run `build-work-pages.mjs` after. |
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |
 | `track.js` → `netlify/functions/track.mjs` | Event tracking (allowed event types are listed in `TYPES`) |
@@ -62,6 +64,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Every event carries `mode`, `ref`, `vid` and `sid`. Events: pageview, case_open/close, video_play, interact, category, resume_open/download, certs_open, cert_download, share, click (outbound), contact_open/start/sent, rate, reel_open, `ui` (any other click, by label or `data-track`), service_click, faq_open, review_start, review_sent, leave (sections seen and scroll depth).
 - To track a new event, add its type to `TYPES` in `track.mjs` or it gets rejected with a 400.
 - `stats.html` has the freelance-vs-recruiter table, top clicks per version, services → project and FAQ opens.
+- Latest activity on `stats.html` groups events (last 1,200, built in the browser from `recent`): **By visitor** (a company `ref` merges all its devices, otherwise one browser `vid`; each visit `sid` inside, `ui` clicks counted not listed, 🔥 = contact started/sent, resume opened or 3+ visits), **By source** (company links, search, social, portfolio sites, other, direct) and **Timeline**.
 
 ## SEO and AI search
 - The `<head>` of `index.html` holds the title, description, OG and Twitter tags, and the JSON-LD (Person, ProfessionalService, WebSite, FAQPage). `robots.txt` allows every AI crawler. `llms.txt` is a plain-text profile. A `<noscript>` project list gives crawlers that don't run JS something to read.
@@ -76,17 +79,17 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - **Local preview:** `python3 -m http.server 8080`, then Playwright screenshots at deviceScaleFactor 2. Tracking is off on localhost unless the URL has `?trackdev=1`.
 
 ## Case-study pages
-- Home cards still open the popup (keeps the A/B test and tracking); the card title is a real link to `/work/<slug>/` and the popup has a "Full page" button. Share links point at the page. Old `omaf.html`, `serene.html`, `upsilon-estate.html`, `time-for-salad.html` 301 to their pages. Forus has no page yet (no slides).
+- Home cards still open the popup (keeps the A/B test and tracking); the card title is a real link to `/work/<slug>/` and the popup has a "Full page" button. Share links point at the page. Old `omaf.html`, `serene.html`, `upsilon-estate.html`, `time-for-salad.html`, `forus.html` 301 to their pages. Forus got its page on 4 Dec (`/work/forus-logistics/`, 8 section slides).
 - Service pages: website design, web app & dashboard design, UX audit, brand identity, packaging & marketing. Home service card titles link to them (freelance only), plus a "Need a website?" line.
-- Pages show the `compare` layout when a project has before/after, else slides. Tracked as `case_open` with `layout:'page'`.
+- Pages show the `compare` layout when a project has before/after, else slides. `track.js` measures them like the popup: `case_open` + `case_close` (time, scroll depth, slides seen, sliders, zooms) with `layout:'page'`. Before 4 Dec pages only sent `case_open`, so page visits showed no time or scroll in stats.
 
 ## Open items (update as they close)
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
 - PR #15 (case-study pages, service pages, slide captions, share images, Search Console tag) merged and deployed 2026-12-03. Search Console verified and `sitemap.xml` accepted (20 pages) the same day.
 - Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
-- Still need YouTube links for Hoomanely, Sahi, Smart Food Safe and Serene.
-- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus skipped for now; TFS source is only 1000px wide.
+- Still need YouTube links for Sahi, Smart Food Safe and Serene. Hoomanely is on YouTube (`d2Iv_e2CMUo`); its self-hosted mp4 was removed.
+- Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus added 4 Dec (8 section slides from a 1402px export, `longform`). TFS source is only 1000px wide (the 4 Dec re-upload was the same file). TFS re-sliced 4 Dec into 9 section slides (hero, Healthy Break, storefront, 02 menu, 03 sub-brands, 04 packaging, RAW fridge, 05 T-shirt, business card).
 - Need real testimonials or LinkedIn recommendations for `PF_CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `PF_CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
 - PR #16 merged and deployed 2026-12-03: phones + compact sections below, reviews at 02 and on case pages, review-approval fix, sticky contact bar on both versions, prominent "Write a review" button.
 - Phones (3 Dec): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services: ~12.5 screens (freelance), ~11.7 (recruiter).

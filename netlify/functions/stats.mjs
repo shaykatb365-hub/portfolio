@@ -270,7 +270,8 @@ export function summarize(events) {
     countries,
     referrers,
     devices,
-    recent: events.slice(-150).reverse(),
+    // Enough history to group by visitor; category clicks are noise here.
+    recent: events.filter((e) => e.type !== 'category').slice(-1200).reverse(),
   };
 }
 

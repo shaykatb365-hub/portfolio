@@ -1,6 +1,13 @@
 /* Interactive extras shown inside a case study, above the slides.
    PROJECT_EXTRAS[id] returns HTML; listeners are delegated so they work after innerHTML renders. */
+// Animated logo marks (LOGO_MARKS comes from logo-marks.js, built by tools/build-logo-marks.py).
+// The mark plays when it scrolls into view, again each time it comes back, and on Replay.
+function lmStage(id,bg){const m=typeof LOGO_MARKS!=='undefined'&&LOGO_MARKS[id];return m?`<div class="lm-stage ${bg}" data-mark="${id}">${m}<button type="button" class="lm-replay" data-mark-replay aria-label="Replay the logo animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Replay</button></div>`:''}
+function lmSection(id,bg,eyebrow,title,text){return `<section class="cx cx-mark" aria-label="${title}"><div class="cx-head"><p class="eyebrow">${eyebrow}</p><h3>${title}</h3><p>${text}</p></div>${lmStage(id,bg)}</section>`}
 const PROJECT_EXTRAS={
+  upsilon:()=>lmSection('upsilon','lm-gold','LOGO IN MOTION','A lotus that turns.','The mark draws itself in gold and settles into its pinwheel: a lotus-star rooted in Balinese heritage, made to feel calm and timeless.'),
+  forus:()=>lmSection('forus','lm-light','LOGO IN MOTION','Built to move.','Every letter leans forward, the O is machined like an engine part and the stripes read as speed, so the logo looks in motion even when it stands still.'),
+  tfs:()=>lmSection('tfs','lm-dark','LOGO IN MOTION','Time, turned.','The S doubles as an hourglass, so the mark turns like one while the name wraps around it: a healthy break, on the clock.'),
   prism:()=>`<section class="cx cx-box" aria-label="Prism Pop box, rotate in 3D">
     <div class="cx-head"><p class="eyebrow">INTERACTIVE · 3D BOX</p><h3>Turn the box.</h3><p>Drag to rotate the real dieline artwork folded into a box. Every side carries a job: shelf impact on the front, safety and contents on the back, skills on the sides.</p></div>
     <div class="cx-stage" data-box><div class="cx-cube">
@@ -14,10 +21,10 @@ const PROJECT_EXTRAS={
     <div class="cx-btns" role="group" aria-label="Show a side"><button type="button" data-face="-20,-28">Front</button><button type="button" data-face="-20,152">Back</button><button type="button" data-face="-20,62">Side</button><button type="button" data-face="-70,-20">Top</button></div>
   </section>`,
   byfn:()=>`<section class="cx cx-logo" aria-label="B.Y.F.N. logo versions">
-    <div class="cx-head"><p class="eyebrow">INTERACTIVE · LOGO SYSTEM</p><h3>Every letter builds something.</h3><p>The B is a stack of book pages, the Y climbs a staircase, the F is a building block and the N carries a ladder: learning as a way up. Switch versions to see the mark hold up in colour and in one colour.</p></div>
-    <div class="cx-logo-view" data-bg="dark"><img src="assets/byfn-logo/primary.webp" alt="B.Y.F.N. Build Your Future Now logo, yellow and white on black" data-logo></div>
+    <div class="cx-head"><p class="eyebrow">LOGO IN MOTION · LOGO SYSTEM</p><h3>Every letter builds something.</h3><p>The B is a stack of book pages, the Y climbs a staircase, the F is a building block and the N carries a ladder: learning as a way up. Switch versions to see the mark hold up in colour and in one colour.</p></div>
+    <div class="cx-logo-view" data-bg="dark">${lmStage('byfn','lm-dark')}<img src="assets/byfn-logo/primary.webp" alt="B.Y.F.N. Build Your Future Now logo, yellow and white on black" data-logo hidden></div>
     <div class="cx-btns" role="group" aria-label="Logo version">
-      <button type="button" class="on" data-logo-src="assets/byfn-logo/primary.webp" data-bg="dark" data-alt="B.Y.F.N. logo, yellow and white on black">Primary</button>
+      <button type="button" class="on" data-logo-src="anim" data-bg="dark" data-alt="B.Y.F.N. logo, yellow and white on black">Primary</button>
       <button type="button" data-logo-src="assets/byfn-logo/mono-white.webp" data-bg="dark" data-alt="B.Y.F.N. logo, one-colour white on black">Mono white</button>
       <button type="button" data-logo-src="assets/byfn-logo/mono-black.webp" data-bg="light" data-alt="B.Y.F.N. logo, one-colour black on white">Mono black</button>
     </div>
@@ -40,6 +47,14 @@ function caseExtra(p){const f=PROJECT_EXTRAS[p.id];return f?f():''}
     const fb=e.target.closest('[data-face]');
     if(fb){const st=fb.closest('.cx').querySelector('[data-box]');init(st);const [x,y]=fb.dataset.face.split(',').map(Number);st._hold=1;cube(st).classList.add('snap');set(st,x,y);setTimeout(()=>{cube(st).classList.remove('snap')},700);setTimeout(()=>st._hold=0,4000);if(window.pfTrack)pfTrack('interact',{project:'prism',detail:'box_'+fb.textContent.toLowerCase()});return}
     const lb=e.target.closest('[data-logo-src]');
-    if(lb){const sec=lb.closest('.cx');const v=sec.querySelector('.cx-logo-view'),img=v.querySelector('[data-logo]');v.dataset.bg=lb.dataset.bg;img.src=lb.dataset.logoSrc;img.alt=lb.dataset.alt;sec.querySelectorAll('[data-logo-src]').forEach(b=>b.classList.toggle('on',b===lb));if(window.pfTrack)pfTrack('interact',{project:'byfn',detail:'logo_'+lb.textContent.toLowerCase().replace(' ','_')})}
+    if(lb){const sec=lb.closest('.cx');const v=sec.querySelector('.cx-logo-view'),img=v.querySelector('[data-logo]'),st=v.querySelector('[data-mark]'),anim=lb.dataset.logoSrc==='anim';v.dataset.bg=lb.dataset.bg;if(st)st.hidden=!anim;img.hidden=anim&&!!st;if(anim&&st)lmPlay(st);else{img.src=lb.dataset.logoSrc;img.alt=lb.dataset.alt}sec.querySelectorAll('[data-logo-src]').forEach(b=>b.classList.toggle('on',b===lb));if(window.pfTrack)pfTrack('interact',{project:'byfn',detail:'logo_'+lb.textContent.toLowerCase().replace(' ','_')})}
   });
+})();
+// Logo marks: play when 40% visible, reset when fully out of view, Replay button.
+function lmPlay(st){st.classList.remove('play');void st.offsetWidth;st.classList.add('play')}
+(function(){
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.4){if(!e.target.classList.contains('play'))lmPlay(e.target)}else if(!e.isIntersecting)e.target.classList.remove('play')}),{threshold:[0,.4]}):null;
+  const sweep=()=>document.querySelectorAll('[data-mark]:not([data-lm])').forEach(st=>{st.dataset.lm=1;if(io)io.observe(st);else st.classList.add('play')});
+  sweep();new MutationObserver(sweep).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-mark-replay]');if(!b)return;const st=b.closest('[data-mark]');lmPlay(st);if(window.pfTrack)pfTrack('interact',{project:st.dataset.mark,detail:'logo:replay'})});
 })();
