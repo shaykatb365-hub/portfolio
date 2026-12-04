@@ -125,7 +125,7 @@
     const pick=list.find(o=>o.s.line===(right?'p':'v'))||list[0];goTo(pick.n);
   });
   stairs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();goTo(active+1,true)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();goTo(active-1,true)}});
-  card.addEventListener('click',e=>{const st=e.target.closest('[data-step]');if(st)return goTo(active+ +st.dataset.step);const c=e.target.closest('[data-case]');if(c&&typeof openCase==='function')openCase(c.dataset.case)});
+  card.addEventListener('click',e=>{const st=e.target.closest('[data-step]');if(st)return goTo(active+ +st.dataset.step);const c=e.target.closest('[data-case]');if(c&&typeof pfGo==='function')pfGo(c.dataset.case)});
 
   // Phones: swipe left or right on the staircase or the card.
   let sx=0,sy=0;
