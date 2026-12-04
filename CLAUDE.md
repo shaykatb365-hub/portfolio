@@ -36,8 +36,8 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `script.js` | `projects` list (order = display order), categories, case-study overlay `openCase(id)`, `CASE_LAYOUT` (`'compare'`) |
 | `style.css` | All home styles. Hero + toolkit strip fill exactly the first screen (`--tick-h`, rules at the end). Tokens live in `:root` (`--orange:#f88400`). New rules go at the end. |
 | `showcase.js` `career.js` `process.js` | Hero card fan and reel · career map · Double Diamond |
-| `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle, `pfDots()` swipe dots, sticky contact bar `#ctaBar` (shows past the hero, hides at contact; text and buttons differ per version via `data-mode`) |
-| `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`) |
+| `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle, `pfDots()` swipe dots, sticky contact bar `#ctaBar` (shows past the hero, hides at contact; text and buttons differ per version via `data-mode`). Phones: the contact section shows a "Send a message" button instead of the inline form; the form only opens in the bottom sheet. |
+| `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`). Phones (≤600px): the form opens as a bottom sheet (`.review-sheet`, swipe down or × to close). The sticky bar's Reviews button (`data-review-open` → `pfOpenReviews()`) scrolls the reviews to the top and opens the form in one tap. |
 | `kind-words.js` | `PF_CURATED` (hand-added real reviews), `pfReviewText()` (fixes only the spelling "Shaikat" → "Shaykat"), `pfClamp()` (5-line clamp + Read more) + `pfKindWords()`: reviews block on case pages and in the popup, this project's reviews first, then general ones tagged "General review" |
 | `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
 | `ratings.js` | Star ratings and notes inside each case study |

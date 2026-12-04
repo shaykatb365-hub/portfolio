@@ -38,9 +38,54 @@
   grid.addEventListener('click',e=>{const b=e.target.closest('[data-case-open]');if(b&&typeof openCase==='function')openCase(b.dataset.caseOpen)});
 
   // The form stays folded behind a button so the section stays short.
+  // Phones: it opens as a bottom sheet over the page (reviews stay visible above it),
+  // and goes back into the section when the sheet closes. Desktop: it unfolds in place.
   const opener=document.getElementById('reviewOpen');
-  if(opener)opener.addEventListener('click',()=>{const open=form.hidden;form.hidden=!open;opener.setAttribute('aria-expanded',String(open));const g=opener.querySelector('.ro-go');if(g)g.textContent=open?'Close':'Write a review →';if(open){form.querySelector('textarea').focus({preventScroll:true});form.scrollIntoView({block:'nearest',behavior:'smooth'})}});
-  if(location.hash==='#reviews'&&opener){form.hidden=false;opener.setAttribute('aria-expanded','true');const g=opener.querySelector('.ro-go');if(g)g.textContent='Close'}
+  const phone=()=>matchMedia('(max-width:600px)').matches;
+  const home=document.createComment('review-form-home');form.parentNode.insertBefore(home,form);
+  let sheet=null,lastFocus=null;
+  function makeSheet(){
+    sheet=document.createElement('div');sheet.className='contact-overlay review-sheet';sheet.setAttribute('aria-hidden','true');
+    sheet.innerHTML='<div class="contact-backdrop" data-review-close></div><div class="contact-window" role="dialog" aria-modal="true" aria-label="Leave a review"><span class="sheet-grab" aria-hidden="true"></span><button type="button" class="contact-close" data-review-close aria-label="Close">×</button><div class="review-sheet-slot"></div></div>';
+    document.body.appendChild(sheet);
+    sheet.addEventListener('click',e=>{if(e.target.closest('[data-review-close]'))closeForm()});
+    // Swipe the sheet down to close it.
+    const win=sheet.querySelector('.contact-window');let y0=null;
+    win.addEventListener('touchstart',e=>{y0=win.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+    win.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;win.style.transform=d>0?`translateY(${d}px)`:''},{passive:true});
+    win.addEventListener('touchend',e=>{if(y0===null)return;const d=e.changedTouches[0].clientY-y0;y0=null;win.style.transform='';if(d>90)closeForm()});
+  }
+  function setOpener(open){if(!opener)return;opener.setAttribute('aria-expanded',String(open));const g=opener.querySelector('.ro-go');if(g)g.textContent=open&&!phone()?'Close':'Write a review →'}
+  function openForm(){
+    if(phone()){
+      if(!sheet)makeSheet();lastFocus=document.activeElement;
+      sheet.querySelector('.review-sheet-slot').appendChild(form);form.hidden=false;
+      sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');document.body.classList.add('lock');
+    }else{form.hidden=false;form.querySelector('textarea').focus({preventScroll:true});form.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    setOpener(true);
+  }
+  function closeForm(){
+    if(sheet&&sheet.classList.contains('open')){
+      sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true');
+      if(!document.querySelector('.case-overlay.open,.resume-overlay.open,.contact-overlay.open:not(.review-sheet)'))document.body.classList.remove('lock');
+      setTimeout(()=>{if(!sheet.classList.contains('open')){form.hidden=true;home.parentNode.insertBefore(form,home)}},320);
+      if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+    }else form.hidden=true;
+    setOpener(false);
+  }
+  const isOpen=()=>sheet&&sheet.classList.contains('open')||(!form.hidden&&!phone());
+  if(opener)opener.addEventListener('click',()=>isOpen()?closeForm():openForm());
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&sheet.classList.contains('open')){e.stopImmediatePropagation();closeForm()}},true);
+  // "Reviews" in the sticky bar (and /#reviews links): reviews at the top of the screen, form open, one tap.
+  window.pfOpenReviews=function(){
+    const sec=document.getElementById('reviews');if(!sec)return;
+    // Phones: bring the review cards themselves to the top, since the sheet covers the lower part.
+    const tgt=phone()&&grid.children.length?grid:sec,nav=phone()?70:0;
+    scrollTo({top:tgt.getBoundingClientRect().top+scrollY-nav,behavior:'smooth'});
+    setTimeout(()=>{if(!isOpen())openForm()},phone()?450:600);
+  };
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-review-open]');if(!a)return;e.preventDefault();window.pfOpenReviews()});
+  if(location.hash==='#reviews')setTimeout(()=>{if(!isOpen())openForm()},phone()?700:0);
 
   // Leave-a-review form (same spam protection as case-study ratings).
   const starBox=form.querySelector('.review-stars'),status=document.getElementById('reviewStatus');

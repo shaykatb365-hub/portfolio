@@ -1278,3 +1278,29 @@ body.cta-bar-on .m-fabs,body.cta-bar-on .doc-fab{opacity:0;pointer-events:none;t
 @media(max-width:600px){.review-open{flex-wrap:wrap;gap:10px 12px;padding:14px}.ro-go{margin-left:0;width:100%;text-align:center}}
 .cta-bar-text .cb-sm{display:none}
 @media(max-width:700px){.cta-bar-text .cb-lg{display:none}.cta-bar-text .cb-sm{display:inline}}
+
+/* Phones: forms open as bottom sheets, never unfolded on the page (4 Dec) */
+.contact-sheet-open{display:none}
+.sheet-grab{display:none}
+@media (max-width:600px){
+  main .contact-form{display:none}
+  .contact-sheet-open{display:flex;align-items:center;gap:14px;width:100%;margin-top:26px;padding:18px 18px 18px 20px;border:1px solid rgba(248,132,0,.45);border-radius:18px;background:linear-gradient(120deg,rgba(248,132,0,.16),rgba(248,132,0,.04));color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .contact-sheet-open span{display:grid;gap:4px}
+  .contact-sheet-open b{font-size:16px;font-weight:700}
+  .contact-sheet-open small{color:var(--muted);font-size:12.5px}
+  .contact-sheet-open i{margin-left:auto;flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--orange);color:#111;font-style:normal;font-weight:700}
+  .sheet-grab{display:block;width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin:-12px auto 14px}
+  .contact-window .sheet-grab{position:relative}
+  /* Review sheet: shorter, so the reviews stay visible above it */
+  .review-sheet .contact-window{max-height:68svh;padding-top:22px}
+  .review-sheet .contact-backdrop{background:rgba(0,0,0,.45);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .review-sheet .review-form{margin:0;padding:0;border:0;background:none}
+  .review-sheet .review-form-head{padding-right:44px;gap:4px 12px}.review-sheet .review-form-head .review-stars{margin-top:-4px}
+  .review-sheet .review-form-head h3{font-size:22px}
+  .review-sheet .review-form-grid{grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:16px}
+  .review-sheet .review-form-grid .wide{grid-column:1/-1}
+  .review-sheet .review-form-grid label:last-of-type{grid-column:1/-1}
+  .review-sheet .review-form-grid small{display:none}
+  .review-sheet .review-form-foot{margin-top:14px}
+  .review-sheet .review-form-foot .hero-cta{width:100%;justify-content:center}
+}

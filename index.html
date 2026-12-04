@@ -353,6 +353,7 @@
       </div>
       </div>
 
+      <button type="button" class="contact-sheet-open" data-contact-open data-contact-from="contact"><span><b>Send a message</b><small>Lands straight in my inbox. I usually reply within a day.</small></span><i aria-hidden="true">→</i></button>
       <form class="contact-form" id="contactForm" name="contact" method="POST" action="/?sent=1" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="contact">
         <input type="hidden" name="ref" id="contactRef" value="">
@@ -393,6 +394,7 @@
 <div class="contact-overlay" id="contactOverlay" aria-hidden="true">
   <div class="contact-backdrop" data-contact-close></div>
   <div class="contact-window" role="dialog" aria-modal="true" aria-labelledby="contactOverlayTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
     <button type="button" class="contact-close" data-contact-close aria-label="Close">×</button>
     <div class="contact-window-head">
       <p class="eyebrow">SAY HELLO</p>
@@ -462,7 +464,7 @@
   <p class="cta-bar-text" data-mode="client"><b class="cb-lg">Have a project in mind?</b><b class="cb-sm">Got a project?</b><span> Websites, web apps, dashboards and brands, for clients worldwide.</span></p>
   <p class="cta-bar-text" data-mode="recruiter"><b class="cb-lg">Open to product design roles.</b><b class="cb-sm">Hiring a designer?</b><span> On-site, hybrid or remote.</span></p>
   <div class="cta-bar-actions">
-    <a class="cta-bar-ghost" href="#reviews" data-track="cta_bar_review" data-mode="client">Reviews</a>
+    <a class="cta-bar-ghost" href="#reviews" data-review-open data-track="cta_bar_review" data-mode="client">Reviews</a>
     <button type="button" class="cta-bar-ghost" data-proxy-click="resumeTriggerFab" data-mode="recruiter">Resume</button>
     <button type="button" class="cta-bar-main" data-contact-open data-contact-from="bar"><span data-mode="client">Start a project</span><span data-mode="recruiter">Let’s talk</span> <span aria-hidden="true">→</span></button>
   </div>
