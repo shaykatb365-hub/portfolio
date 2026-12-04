@@ -20,6 +20,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 - **Netlify credits are tight** (free plan, 300 per cycle, cycle resets around the 27th). A production deploy costs about 15 credits. Deploy previews are off.
 - **Never merge to `main` until the owner says "deploy" or "publish".** Batch everything into one PR and one merge.
 - Show screenshots from local Playwright before merging. The container can't reach `*.netlify.app`.
+- Upsilon also shows under Social & Marketing (`also:['social']`, it has an Instagram template section).
 - Every project stays visible: no pager, no "show more", no UI-vs-product tabs.
 - Case-study popups use the `compare` layout (before/after slider) wherever a project has `compare` data, else slides (`CASE_LAYOUT='compare'` in `script.js` since 4 Dec, after the A/B test). `'test'` restarts the split; preview any layout with `?layout=`.
 - Never present unpaid work as client work. Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Unpaid case studies or self-initiated work: Serene, Hoomanely, Smart Food Safe, Sahi, Helium Air, Easy Order, Prism Pop, Art in Context.
@@ -39,7 +40,8 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `contact.js` | Contact overlay, `data-topic` preselect, recruiter-mode cleanup, service icon in-view toggle, `pfDots()` swipe dots, sticky contact bar `#ctaBar` (shows past the hero, hides at contact; text and buttons differ per version via `data-mode`). Phones: the contact section shows a "Send a message" button instead of the inline form; the form only opens in the bottom sheet. |
 | `reviews.js` | "Kind words" section and the leave-a-review form (folded behind a "Leave a review" button; opens on `/#reviews`). Phones (≤600px): the form opens as a bottom sheet (`.review-sheet`, swipe down or × to close). The sticky bar's Reviews button (`data-review-open` → `pfOpenReviews()`) scrolls the reviews to the top and opens the form in one tap. |
 | `kind-words.js` | `PF_CURATED` (hand-added real reviews), `pfReviewText()` (fixes only the spelling "Shaikat" → "Shaykat"), `pfClamp()` (5-line clamp + Read more) + `pfKindWords()`: reviews block on case pages and in the popup, this project's reviews first, then general ones tagged "General review" |
-| `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher |
+| `case-extras.js` | Interactive blocks inside a case study, above the slides (`PROJECT_EXTRAS[id]`): Prism Pop 3D box, BYFN logo switcher, animated logo marks (Upsilon, Forus, TFS, BYFN's Primary view) that play when scrolled into view + Replay |
+| `logo-marks.js` | **Generated** by `python3 tools/build-logo-marks.py` (needs `pip install potracer scipy`): SVG logo marks traced from the case-study slides and split into parts; `.lm-*` rules at the end of `style.css` animate them. Run `build-work-pages.mjs` after. |
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |
 | `track.js` → `netlify/functions/track.mjs` | Event tracking (allowed event types are listed in `TYPES`) |
