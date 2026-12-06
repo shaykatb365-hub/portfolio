@@ -1,0 +1,95 @@
+/* Blog pages (/blog/...), rendered by netlify/functions/blog.mjs. Page shell comes from work.css. */
+.blog-page .bp-navblog{color:var(--text)}
+.bp-hero{max-width:900px}
+.bp-hero h1 span{color:var(--orange)}
+.bp-hero .wp-lede{margin-bottom:18px}
+.bp-tags{margin-top:18px}.bp-tags a{color:inherit}.bp-tags li:hover,.bp-tags a[aria-current]{border-color:var(--orange);color:var(--text)}
+.bp-byline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:22px 0 0}
+.bp-byline a{color:var(--text)}
+.bp-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--orange);color:#111;font:800 15px/1 var(--display);font-style:normal;flex:none}
+.bp-cover{max-width:1100px;margin:0 auto 10px;padding:0 clamp(16px,4vw,56px)}
+.bp-cover img{width:100%;height:auto;border-radius:20px;display:block;border:1px solid var(--line)}
+.bp-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;max-width:1100px;margin:0 auto;padding:30px clamp(16px,4vw,56px) 30px}
+.bp-layout:has(.bp-toc){grid-template-columns:220px minmax(0,1fr)}
+.bp-toc{position:sticky;top:96px;align-self:start;font-size:13px}
+.bp-toc p{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);font-weight:700;margin:0 0 12px}
+.bp-toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.bp-toc li a{display:block;padding:6px 0 6px 14px;color:var(--muted);line-height:1.4}.bp-toc li a:hover{color:var(--text)}
+.bp-content{max-width:720px;font-size:18px;line-height:1.75;color:rgba(241,238,232,.86)}
+.bp-content>*:first-child{margin-top:0}
+.bp-content p,.bp-content ul,.bp-content ol{margin:0 0 1.2em}
+.bp-content h2{font-family:var(--display);font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.02em;margin:1.8em 0 .6em;color:var(--text);scroll-margin-top:90px}
+.bp-content h3{font-family:var(--display);font-size:22px;line-height:1.25;margin:1.6em 0 .5em;color:var(--text);scroll-margin-top:90px}
+.bp-content h4,.bp-content h5,.bp-content h6{font-size:18px;margin:1.4em 0 .4em;color:var(--text)}
+.bp-content a{color:var(--orange);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.bp-content strong{color:var(--text)}
+.bp-content li{margin:.35em 0}
+.bp-content li::marker{color:var(--orange)}
+.bp-content .bp-check{list-style:none;margin-left:-1.2em}.bp-content .bp-check::before{content:'☐ ';color:var(--orange)}.bp-content .bp-check.done::before{content:'☑ '}
+.bp-content blockquote{margin:1.6em 0;padding:4px 0 4px 22px;border-left:3px solid var(--orange);font-family:var(--display);font-size:21px;line-height:1.5;color:var(--text)}
+.bp-content blockquote p{margin:.4em 0}
+.bp-content figure{margin:1.8em 0}
+.bp-content figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}
+.bp-content figcaption{font-size:13px;color:var(--faint);margin-top:10px;text-align:center}
+.bp-content img{max-width:100%;height:auto}
+.bp-content code{font-size:.88em;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.bp-content pre{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto;font-size:14px;line-height:1.6}
+.bp-content pre code{background:none;border:0;padding:0}
+.bp-content hr{border:0;border-top:1px solid var(--line);margin:2.4em 0}
+.bp-table{overflow-x:auto;margin:1.6em 0}
+.bp-content table{border-collapse:collapse;width:100%;font-size:15px}
+.bp-content th,.bp-content td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.bp-content th{background:var(--surface);color:var(--text)}
+.bp-box{margin:1.8em 0;padding:18px 22px;border:1px solid rgba(248,132,0,.35);border-radius:16px;background:var(--orange-soft)}
+.bp-box p:last-child{margin-bottom:0}
+.bp-box-title{font-weight:700;color:var(--text)}
+.bp-warning{border-color:rgba(255,90,90,.4);background:rgba(255,90,90,.08)}
+.bp-note{border-color:var(--line);background:var(--surface)}
+.bp-btn,.bp-content .bp-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:var(--orange);color:#111;font-weight:700;font-size:15px;text-decoration:none}
+.bp-yt-btn{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;cursor:pointer}
+.bp-yt-btn img{width:100%;height:100%;object-fit:cover;border:0;border-radius:0;opacity:.85}
+.bp-yt-btn span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:var(--orange);color:#111;display:grid;place-items:center;font-size:26px;padding-left:4px}
+.bp-yt iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;display:block}
+.bp-faq{margin-top:2.4em}
+.bp-faq details{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0;background:var(--surface)}
+.bp-faq summary{cursor:pointer;font-weight:600;color:var(--text)}
+.bp-faq details p{margin:.8em 0 0;font-size:16px}
+.bp-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1280px;margin:0 auto;padding:10px clamp(16px,4vw,56px) 80px}
+.wp-end .bp-list{padding:0;margin-bottom:10px}
+.bp-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .3s ease,border-color .3s ease}
+.bp-card:hover{transform:translateY(-4px);border-color:rgba(248,132,0,.45)}
+.bp-card-link{display:flex;flex-direction:column;height:100%}
+.bp-card-img{display:block;aspect-ratio:16/9;overflow:hidden;background:#111}
+.bp-card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.bp-card-noimg{display:grid;place-items:center;background:radial-gradient(120% 140% at 100% 0,rgba(248,132,0,.22),transparent 60%),var(--surface2)}
+.bp-card-noimg b{font-family:var(--display);font-size:22px;color:var(--orange);letter-spacing:-.02em}
+.bp-card-body{display:flex;flex-direction:column;gap:8px;padding:18px 20px 22px}
+.bp-card-body small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.bp-card-body strong{font-family:var(--display);font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.bp-card-body em{font-style:normal;color:var(--muted);font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bp-empty{grid-column:1/-1;color:var(--muted);font-size:17px}.bp-empty a{color:var(--orange)}
+.bp-more{font-family:var(--display);font-size:clamp(24px,3vw,32px);margin:40px 0 18px}
+@media (max-width:900px){
+  .bp-layout:has(.bp-toc){grid-template-columns:minmax(0,1fr)}
+  .bp-toc{position:static;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .bp-list{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .bp-list{grid-template-columns:1fr}
+  .bp-content{font-size:17px}
+  .blog-page .wp-back:not(.bp-navblog){display:none}
+}
+/* Home page: "From the blog" section added by site.js when there are posts. */
+.home-blog{max-width:1280px;margin:auto;padding:110px clamp(24px,6vw,90px) 40px;border-top:1px solid var(--line)}
+.home-blog .home-blog-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:34px}
+.home-blog h2{font-family:var(--display);font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.05em;margin:0}
+.home-blog h2 span{color:var(--orange)}
+.home-blog .home-blog-all{color:var(--muted);font-size:14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.home-blog .bp-list{padding:0}
+@media (max-width:900px){.home-blog{padding:80px 22px 20px}}
+/* Announcement bar (admin > Site). */
+.pf-banner{position:relative;z-index:60;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 44px;background:var(--orange);color:#111;font-size:14px;font-weight:600;text-align:center}
+.pf-banner a{text-decoration:underline;text-underline-offset:3px}
+.pf-banner button{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;cursor:pointer;color:#111}
+body.has-pf-banner .nav{top:var(--pf-banner-h,0)}
+.pf-accent{color:var(--orange)}
