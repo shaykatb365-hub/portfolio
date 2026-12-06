@@ -75,56 +75,61 @@
       <header class="ad-head ad-editor-head">
         <div><button class="ad-link" data-go="blog">← All posts</button><p class="ad-status" id="edStatus"></p></div>
         <div class="ad-head-actions">
-          <button class="ad-btn" id="edPreviewBtn" type="button">Preview</button>
+          <button class="ad-btn" id="edPreviewBtn" type="button" hidden>Preview</button>
           <button class="ad-btn" id="edDraft" type="button">Save draft</button>
           <button class="ad-btn ad-primary" id="edPublish" type="button">Publish</button>
         </div>
       </header>
       <div class="ad-editor">
         <div class="ad-write">
-          <input class="ad-title" id="edTitle" placeholder="Post title" maxlength="160">
-          <textarea class="ad-desc" id="edDesc" rows="2" maxlength="300" placeholder="One or two sentences that sum up the post. Shown under the title and in Google."></textarea>
-          <div class="ad-toolbar" id="edToolbar">
-            <button data-md="h2" title="Heading">H2</button><button data-md="h3" title="Sub-heading">H3</button><button data-md="b" title="Bold"><b>B</b></button><button data-md="i" title="Italic"><i>I</i></button><button data-md="link" title="Link">Link</button><button data-md="ul" title="Bullet list">• List</button><button data-md="ol" title="Numbered list">1. List</button><button data-md="quote" title="Quote">“ Quote</button><button data-md="img" title="Upload a picture">🖼 Image</button><button data-md="yt" title="YouTube video">▶ YouTube</button><button data-md="box" title="Highlighted tip">Tip box</button><button data-md="btn" title="Orange button">Button</button><button data-md="table" title="Table">Table</button><button data-md="hr" title="Divider">―</button><button data-md="help" title="Formatting help">?</button>
+          <ol class="ad-steps"><li>Give it a title</li><li>Write a short summary</li><li>Write the post</li><li>Add a cover picture, then press <b>Publish</b></li></ol>
+          <textarea class="ad-title" id="edTitle" rows="1" placeholder="Your post title" maxlength="160"></textarea>
+          <textarea class="ad-desc" id="edDesc" rows="2" maxlength="300" placeholder="Summary: one or two sentences about the post. Shown under the title and in Google."></textarea>
+          <div class="ad-toolbar" id="vToolbar" role="toolbar" aria-label="Formatting">
+            <button data-v="p" title="Normal text">Text</button><button data-v="h2" title="Heading (or type ## and space)">Heading</button><button data-v="h3" title="Smaller heading">Sub-heading</button><span class="ad-tsep"></span><button data-v="b" title="Bold (Ctrl+B)"><b>B</b></button><button data-v="i" title="Italic (Ctrl+I)"><i>I</i></button><button data-v="link" title="Link (Ctrl+K)">🔗 Link</button><span class="ad-tsep"></span><button data-v="ul" title="Bullet list (or type - and space)">• List</button><button data-v="ol" title="Numbered list">1. List</button><button data-v="quote" title="Quote">“ Quote</button><span class="ad-tsep"></span><button data-v="img" class="ad-tins" title="Add a picture (or paste / drop one)">🖼 Picture</button><button data-v="yt" class="ad-tins" title="Add a YouTube video">▶ Video</button><button data-v="box" class="ad-tins" title="Highlighted tip box">💡 Tip box</button><button data-v="btn" class="ad-tins" title="Orange button, e.g. Start a project">⬭ Button</button><button data-v="table" class="ad-tins" title="Table">▦ Table</button><button data-v="hr" title="Divider line">―</button><span class="ad-tsep"></span><button data-v="undo" title="Undo (Ctrl+Z)">↶</button><button data-v="redo" title="Redo">↷</button>
           </div>
           <div class="ad-pane">
-            <textarea id="edBody" class="ad-body" spellcheck="true" placeholder="Start writing… Use the buttons above, or drop / paste pictures straight in here."></textarea>
+            <div id="edVisual" class="ad-visual bp-content" contenteditable="true" spellcheck="true" data-placeholder="Start writing here. Paste from Google Docs or Word and the formatting comes along. Drop pictures straight in."></div>
+            <textarea id="edBody" class="ad-body" spellcheck="true" hidden placeholder="Markdown"></textarea>
             <div id="edPreview" class="ad-preview bp-content" hidden></div>
           </div>
-          <p class="ad-hint" id="edCount"></p>
+          <div class="ad-under"><p class="ad-hint" id="edCount"></p><button class="ad-link" type="button" id="edMode">Switch to Markdown</button></div>
+
         </div>
         <aside class="ad-meta">
           <div class="ad-card">
             <h3>Publish</h3>
-            <label>Status<select id="edState"><option value="draft">Draft (only you)</option><option value="published">Published</option></select></label>
-            <label>Publish date <small>(a future date schedules it)</small><input type="datetime-local" id="edDate"></label>
+            <select id="edState" hidden><option value="draft">Draft</option><option value="published">Published</option></select>
+            <p class="ad-hint" id="edWhere">Drafts are only visible to you here.</p>
+            <details class="ad-more"><summary>Publish later or change the date</summary><label>Date and time <small>(a future date schedules it)</small><input type="datetime-local" id="edDate"></label></details>
             <div class="ad-row"><a class="ad-btn ad-sm" id="edView" target="_blank" rel="noopener" hidden>View live ↗</a><button class="ad-btn ad-sm ad-danger" id="edDelete" type="button" hidden>Delete</button></div>
           </div>
           <div class="ad-card">
-            <h3>SEO <span class="ad-score" id="seoScore"></span></h3>
+            <h3>Cover picture</h3>
+            <div class="ad-cover" id="edCover"></div>
+            <div class="ad-row"><button class="ad-btn ad-sm ad-primary" id="edCoverUp" type="button">Upload</button><button class="ad-btn ad-sm" id="edCoverPick" type="button">From library</button><button class="ad-btn ad-sm" id="edCoverClear" type="button" hidden>Remove</button></div>
+            <label>What the picture shows <small>(for Google and screen readers)</small><input id="edCoverAlt" placeholder="e.g. Dashboard redesign, before and after"></label>
+          </div>
+          <details class="ad-card ad-fold">
+            <summary><h3>Google &amp; SEO <span class="ad-score" id="seoScore"></span></h3><small>Optional. A checklist that helps the post rank.</small></summary>
             <label>Focus keyword <small>what someone would type into Google</small><input id="edFocus" placeholder="e.g. saas dashboard design"></label>
             <div class="ad-serp" id="serp"></div>
             <label>Link (slug)<div class="ad-slug"><span>/blog/</span><input id="edSlug" placeholder="auto from title"></div></label>
             <label>Google title <small id="seoTitleCount"></small><input id="edSeoTitle" maxlength="70" placeholder="Leave empty to use the post title"></label>
             <ul class="ad-checks" id="seoChecks"></ul>
             <label class="ad-check"><input type="checkbox" id="edNoindex"> Hide this post from Google (noindex)</label>
-          </div>
+          </details>
+</div>
           <div class="ad-card">
-            <h3>Cover image</h3>
-            <div class="ad-cover" id="edCover"></div>
-            <div class="ad-row"><button class="ad-btn ad-sm" id="edCoverUp" type="button">Upload</button><button class="ad-btn ad-sm" id="edCoverPick" type="button">From library</button><button class="ad-btn ad-sm" id="edCoverClear" type="button" hidden>Remove</button></div>
-            <label>Describe the image (alt text)<input id="edCoverAlt" placeholder="What the picture shows"></label>
+            <h3>Topics</h3>
+            <input id="edTags" placeholder="e.g. UX design, SaaS, Dashboards">
+            <p class="ad-hint">Separate with commas. Posts with the same topic link to each other.</p>
           </div>
-          <div class="ad-card">
-            <h3>Tags</h3>
-            <input id="edTags" placeholder="UX design, SaaS, Dashboards">
-            <p class="ad-hint">Separate with commas. The first tag is the main topic. Tag pages appear once two posts share a tag.</p>
-          </div>
-          <div class="ad-card">
-            <h3>FAQ <small>(shows in Google and AI answers)</small></h3>
+          <details class="ad-card ad-fold">
+            <summary><h3>Questions &amp; answers</h3><small>Optional. Shown at the end and in Google / AI answers.</small></summary>
             <div id="edFaq"></div>
             <button class="ad-btn ad-sm" id="edFaqAdd" type="button">+ Add a question</button>
-          </div>
+          </details>
         </aside>
       </div>
     </section>
@@ -213,6 +218,7 @@ Highlighted box (also :::note, :::warning)
 </div>
 <div class="ad-toast" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="filePick" accept="image/*" multiple hidden>
+<dialog id="ask" class="ad-dialog ad-ask"><form method="dialog" id="askForm"><header><h3 id="askTitle"></h3><button value="cancel" aria-label="Close" formnovalidate>×</button></header><div class="ad-ask-body" id="askBody"></div><footer><button class="ad-btn" value="cancel" formnovalidate>Cancel</button><button class="ad-btn ad-primary" value="ok">Add</button></footer></form></dialog>
 <dialog id="picker" class="ad-dialog"><form method="dialog"><header><h3>Choose an image</h3><button value="x" aria-label="Close">×</button></header><div id="pickerGrid" class="ad-media"></div></form></dialog>
 <script type="module" src="/admin/admin.js"></script>
 </body>

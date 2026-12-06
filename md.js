@@ -27,6 +27,7 @@ const safeUrl = (u) => {
 function inline(s) {
   const keep = [];
   const stash = (html) => { keep.push(html); return `\u0000${keep.length - 1}\u0000`; };
+  s = s.replace(/\\([*_\[\]`~#>|\\])/g, (_, c) => stash(esc(c))); // \* \_ etc. stay literal
   s = s.replace(/`([^`]+)`/g, (_, c) => stash(`<code>${esc(c)}</code>`));
   s = esc(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, alt, src) => stash(`<img src="${esc(safeUrl(src.replace(/&amp;/g, '&')))}" alt="${alt}" loading="lazy" decoding="async">`));
@@ -53,7 +54,9 @@ function figure(alt, src, cap) {
 }
 
 // Returns { html, headings:[{id,text,level}], words, firstImage }
-export function renderMarkdown(src) {
+// opts.editor wraps special blocks (pictures, videos, boxes, tables, buttons, code) so the
+// admin's visual editor can keep their exact Markdown.
+export function renderMarkdown(src, opts = {}) {
   const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
   const out = [];
   const headings = [];
@@ -63,8 +66,10 @@ export function renderMarkdown(src) {
   let i = 0;
   const isBlockStart = (l) => /^(#{1,6}\s|```|>|\s*([-*+]|\d+[.)])\s|:::|@youtube\s|\|.*\||---+\s*$|\*\*\*+\s*$|!\[[^\]]*\]\([^)]+\)\s*$)/.test(l);
 
+  const blk = (html, from) => (opts.editor ? `<div class="ad-blk" contenteditable="false" data-md="${esc(lines.slice(from, i).join('\n').trim())}">${html}<span class="ad-blk-x" title="Remove">×</span></div>` : html);
   while (i < lines.length) {
     const line = lines[i];
+    const start = i;
     if (!line.trim()) { i++; continue; }
 
     let m;
@@ -73,7 +78,7 @@ export function renderMarkdown(src) {
       i++;
       while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
       i++;
-      out.push(`<pre><code${m[1] ? ` class="lang-${esc(m[1])}"` : ''}>${esc(buf.join('\n'))}</code></pre>`);
+      out.push(blk(`<pre><code${m[1] ? ` class="lang-${esc(m[1])}"` : ''}>${esc(buf.join('\n'))}</code></pre>`, start));
       continue;
     }
     if ((m = line.match(/^(#{1,6})\s+(.*?)\s*#*$/))) {
@@ -90,8 +95,8 @@ export function renderMarkdown(src) {
     if ((m = line.match(/^@youtube\s+([\w-]{6,20})(?:\s+(.*))?$/))) {
       const id = m[1];
       const t = m[2] || 'Video';
-      out.push(`<figure class="bp-yt"><button type="button" class="bp-yt-btn" data-yt="${id}" aria-label="Play video: ${esc(t)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span aria-hidden="true">▶</span></button>${m[2] ? `<figcaption>${esc(t)}</figcaption>` : ''}</figure>`);
       i++;
+      out.push(blk(`<figure class="bp-yt"><button type="button" class="bp-yt-btn" data-yt="${id}" aria-label="Play video: ${esc(t)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span aria-hidden="true">▶</span></button>${m[2] ? `<figcaption>${esc(t)}</figcaption>` : ''}</figure>`, start));
       continue;
     }
     if ((m = line.match(/^:::\s*(note|tip|warning|cta)?\s*(.*)$/))) {
@@ -103,13 +108,13 @@ export function renderMarkdown(src) {
       i++;
       const inner = renderMarkdown(buf.join('\n'));
       words += inner.words;
-      out.push(`<aside class="bp-box bp-${kind}">${title ? `<p class="bp-box-title">${inline(title)}</p>` : ''}${inner.html}</aside>`);
+      out.push(blk(`<aside class="bp-box bp-${kind}">${title ? `<p class="bp-box-title">${inline(title)}</p>` : ''}${inner.html}</aside>`, start));
       continue;
     }
     if ((m = line.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)\s*$/))) {
       if (!firstImage) firstImage = m[2];
-      out.push(figure(m[1], m[2], m[3]));
       i++;
+      out.push(blk(figure(m[1], m[2], m[3]), start));
       continue;
     }
     if (/^>/.test(line)) {
@@ -126,7 +131,7 @@ export function renderMarkdown(src) {
       i += 2;
       const rows = [];
       while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
-      out.push(`<div class="bp-table"><table><thead><tr>${head.map((h) => `<th>${inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      out.push(blk(`<div class="bp-table"><table><thead><tr>${head.map((h) => `<th>${inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`, start));
       continue;
     }
     if ((m = line.match(/^\s*([-*+]|\d+[.)])\s+/))) {
@@ -153,7 +158,7 @@ export function renderMarkdown(src) {
     while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) buf.push(lines[i++]);
     const text = buf.join('\n');
     words += text.split(/\s+/).filter(Boolean).length;
-    out.push(`<p>${inline(text)}</p>`);
+    out.push(/^\[[^\]]+\]\([^)\s]+\)\{button\}$/.test(text.trim()) ? blk(`<p>${inline(text)}</p>`, start) : `<p>${inline(text)}</p>`);
   }
   return { html: out.join('\n'), headings, words, firstImage };
 }

@@ -1,6 +1,7 @@
 // /admin/: blog editor, page text, sections, projects, reviews and images.
 // Talks only to /api/admin (netlify/functions/admin.mjs). Nothing here triggers a deploy.
 import { renderMarkdown, readMinutes, slugify, esc } from '/md.js';
+import { createVisualEditor } from '/admin/visual.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -125,9 +126,13 @@ function openEditor(p) {
   cover = src.cover || '';
   renderFaq(src.faq || []);
   setPreview(false);
+  mdMode = false; $('#edVisual').hidden = false; ed.body.hidden = true; $('#vToolbar').classList.remove('ad-off'); $('#edMode').textContent = 'Switch to Markdown';
+  visual.load(ed.body.value);
+  setTimeout(grow, 0);
   refresh();
   $('#edDelete').hidden = !p;
   if (!p) ed.title.focus();
+  $('.ad-steps').hidden = !!(p || src.body || src.title);
 }
 function readEditor() {
   return {
@@ -143,6 +148,7 @@ function refresh() {
   $('#edStatus').textContent = cur ? `${st === 'draft' ? 'Draft' : st === 'scheduled' ? 'Scheduled for ' + when(cur.publishedAt) : 'Published ' + when(cur.publishedAt)} · last saved ${when(cur.updatedAt)}${dirty ? ' · unsaved changes' : ''}` : dirty ? 'New post · not saved yet' : 'New post';
   $('#edPublish').textContent = cur && cur.status === 'published' ? 'Update' : ed.date.value && new Date(ed.date.value) > new Date() ? 'Schedule' : 'Publish';
   $('#edDraft').textContent = cur && cur.status === 'published' ? 'Unpublish' : 'Save draft';
+  $('#edWhere').innerHTML = cur && cur.status === 'published' ? (st === 'scheduled' ? `Goes live ${esc(when(cur.publishedAt))} at <b>/blog/${esc(cur.slug)}/</b>` : `Live at <a href="/blog/${esc(cur.slug)}/" target="_blank" rel="noopener">/blog/${esc(cur.slug)}/</a>. Press <b>Update</b> after changes.`) : 'Drafts are only visible to you here. Press <b>Publish</b> when it is ready.';
   const view = $('#edView'); view.hidden = !(cur && cur.status === 'published'); if (cur) view.href = `/blog/${cur.slug}/`;
   if (!slugTouched) ed.slug.placeholder = slugify(p.title) || 'auto from title';
   $('#edCover').innerHTML = cover ? `<img src="${esc(cover)}" alt="">` : 'No cover yet. 1200×630 or larger works best.';
@@ -219,8 +225,7 @@ $('#edDelete').onclick = async () => {
   try { await api({ action: 'deletePost', slug: cur.slug }); dirty = false; toast('Deleted'); show('blog'); } catch (err) { toast(err.message, true); }
 };
 function setPreview(on) {
-  $('#edPreview').hidden = !on; ed.body.hidden = on; $('#edPreviewBtn').textContent = on ? 'Write' : 'Preview';
-  $('#edToolbar').style.visibility = on ? 'hidden' : '';
+  $('#edPreview').hidden = !on; $('#edPreviewBtn').textContent = on ? 'Write' : 'Preview';
   if (on) refresh();
 }
 $('#edPreviewBtn').onclick = () => setPreview($('#edPreview').hidden);
@@ -235,69 +240,53 @@ $('#edFaqAdd').onclick = () => { renderFaq([...readFaq(), { q: '', a: '' }]); $$
 $('#edFaq').addEventListener('input', changed);
 $('#edFaq').addEventListener('click', (e) => { if (e.target.closest('[data-faq-del]')) { e.target.closest('.ad-faq').remove(); changed(); } });
 
-// Markdown toolbar
-function wrap(before, after = '', placeholder = '') {
-  const t = ed.body; const s = t.selectionStart, e = t.selectionEnd;
-  const sel = t.value.slice(s, e) || placeholder;
-  t.setRangeText(before + sel + after, s, e, 'end');
-  if (!t.value.slice(s, e).length) { t.selectionStart = s + before.length; t.selectionEnd = s + before.length + sel.length; }
-  t.focus(); changed();
+// Visual editor (default) with a Markdown view for advanced use.
+function ask({ title, fields, ok = 'Add' }) {
+  return new Promise((resolve) => {
+    const d = $('#ask');
+    $('#askTitle').textContent = title;
+    $('#askBody').innerHTML = fields.map((f) => `<label>${esc(f.label)}${f.type === 'textarea' ? `<textarea data-id="${f.id}" rows="${f.id === 'md' ? 10 : 4}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea>` : f.type === 'select' ? `<select data-id="${f.id}">${f.options.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>` : `<input data-id="${f.id}" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}">`}</label>`).join('');
+    $('#askForm button[value=ok]').textContent = ok;
+    d.returnValue = '';
+    d.showModal();
+    setTimeout(() => { const first = $('#askBody [data-id]'); if (first) { first.focus(); if (first.select) first.select(); } }, 30);
+    d.onclose = () => {
+      if (d.returnValue !== 'ok') return resolve(null);
+      const out = {}; $$('#askBody [data-id]').forEach((x) => (out[x.dataset.id] = x.value.trim()));
+      resolve(out);
+    };
+  });
 }
-function block(text) {
-  const t = ed.body; const s = t.selectionStart;
-  const pre = t.value.slice(0, s); const nl = !pre || pre.endsWith('\n\n') ? '' : pre.endsWith('\n') ? '\n' : '\n\n';
-  t.setRangeText(nl + text + '\n\n', s, t.selectionEnd, 'end'); t.focus(); changed();
+async function imageFlow(cb, files) {
+  const go = async (list) => {
+    for (const f of list) {
+      const a = await ask({ title: 'Add this picture', ok: 'Upload', fields: [{ id: 'alt', label: 'What does it show? (helps Google and screen readers)', value: f.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ') }, { id: 'cap', label: 'Caption under the picture (optional)' }] });
+      if (!a) continue;
+      toast('Uploading ' + f.name + '…');
+      try { const up = await upload(f, a.alt); cb(`![${(a.alt || '').replace(/[\[\]]/g, '')}](${up.url}${a.cap ? ` "${a.cap.replace(/"/g, "'")}"` : ''})`); toast('Picture added ✓'); } catch (err) { toast(err.message, true); }
+    }
+  };
+  if (files && files.length) go(files); else pickFiles(go);
 }
-function linePrefix(prefix) {
-  const t = ed.body; let s = t.selectionStart; const e = t.selectionEnd;
-  s = t.value.lastIndexOf('\n', s - 1) + 1;
-  const sel = t.value.slice(s, e) || 'Text';
-  t.setRangeText(sel.split('\n').map((l, i) => (typeof prefix === 'function' ? prefix(i) : prefix) + l.replace(/^(#{1,6}\s|[-*]\s|\d+\.\s|>\s)/, '')).join('\n'), s, e, 'end'); t.focus(); changed();
-}
-$('#edToolbar').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b) return; e.preventDefault();
-  const k = b.dataset.md;
-  if (k === 'h2') linePrefix('## ');
-  if (k === 'h3') linePrefix('### ');
-  if (k === 'b') wrap('**', '**', 'bold text');
-  if (k === 'i') wrap('*', '*', 'italic text');
-  if (k === 'link') { const u = prompt('Link address (https://… or /work/…)'); if (u) wrap('[', `](${u.trim()})`, 'link text'); }
-  if (k === 'ul') linePrefix('- ');
-  if (k === 'ol') linePrefix((i) => `${i + 1}. `);
-  if (k === 'quote') linePrefix('> ');
-  if (k === 'img') pickFiles(async (files) => { for (const f of files) await insertImage(f); });
-  if (k === 'yt') { const u = prompt('YouTube link or video ID'); const id = u && (u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{6,20})/) || [, u.trim()])[1]; if (id) block(`@youtube ${id} Video caption`); }
-  if (k === 'box') block(':::tip Tip\nWrite the tip here.\n:::');
-  if (k === 'btn') block('[Start a project](/?contact=1){button}');
-  if (k === 'table') block('| Column | Column |\n|---|---|\n| Cell | Cell |');
-  if (k === 'hr') block('---');
-  if (k === 'help') show('help');
+const visual = createVisualEditor($('#edVisual'), { onChange: (md) => { ed.body.value = md; changed(); }, onImage: imageFlow, ask });
+let mdMode = false;
+$('#vToolbar').addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+$('#vToolbar').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b || mdMode) return; visual.cmds[b.dataset.v](); syncToolbar(); };
+function syncToolbar() { const st = visual.state(); $$('#vToolbar [data-v]').forEach((b) => b.classList.toggle('on', !!st[b.dataset.v])); }
+document.addEventListener('selectionchange', () => { if (view() === 'editor' && !mdMode && $('#edVisual').contains(getSelection().anchorNode)) syncToolbar(); });
+$('#edMode').onclick = () => {
+  mdMode = !mdMode;
+  if (!mdMode) visual.load(ed.body.value);
+  $('#edVisual').hidden = mdMode; ed.body.hidden = !mdMode;
+  $('#vToolbar').classList.toggle('ad-off', mdMode);
+  $('#edMode').textContent = mdMode ? 'Back to the visual editor' : 'Switch to Markdown';
+  (mdMode ? ed.body : $('#edVisual')).focus();
 };
-ed.body.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'b') { e.preventDefault(); wrap('**', '**', 'bold text'); }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'i') { e.preventDefault(); wrap('*', '*', 'italic text'); }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); const u = prompt('Link address'); if (u) wrap('[', `](${u.trim()})`, 'link text'); }
-  // Continue lists on Enter.
-  if (e.key === 'Enter' && !e.shiftKey) {
-    const t = ed.body; const ls0 = t.value.lastIndexOf('\n', t.selectionStart - 1) + 1; const line = t.value.slice(ls0, t.selectionStart);
-    const m = line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
-    if (m) { e.preventDefault(); if (!m[3]) { t.setRangeText('', ls0, t.selectionStart, 'end'); } else { const next = /\d/.test(m[2]) ? parseInt(m[2], 10) + 1 + '.' : m[2]; t.setRangeText('\n' + m[1] + next + ' ', t.selectionStart, t.selectionEnd, 'end'); } changed(); }
-  }
-});
-// Paste or drop pictures into the text.
-ed.body.addEventListener('paste', async (e) => { const files = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/')); if (!files.length) return; e.preventDefault(); for (const f of files) await insertImage(f); });
-ed.body.addEventListener('dragover', (e) => { e.preventDefault(); ed.body.classList.add('drop'); });
-ed.body.addEventListener('dragleave', () => ed.body.classList.remove('drop'));
-ed.body.addEventListener('drop', async (e) => { e.preventDefault(); ed.body.classList.remove('drop'); const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/')); for (const f of files) await insertImage(f); });
-async function insertImage(file) {
-  const alt = prompt(`Describe “${file.name}” in a few words (helps Google and screen readers):`, file.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ')) || '';
-  const t = ed.body; const at = t.selectionStart; const mark = `![Uploading ${file.name}…]()`;
-  t.setRangeText(`\n\n${mark}\n\n`, at, t.selectionEnd, 'end'); changed();
-  try {
-    const up = await upload(file, alt);
-    t.value = t.value.replace(mark, `![${alt.replace(/[\[\]]/g, '')}](${up.url})`); changed();
-  } catch (err) { t.value = t.value.replace(mark, ''); toast(err.message, true); }
-}
+// Title: one line that grows.
+const grow = () => { ed.title.style.height = 'auto'; ed.title.style.height = ed.title.scrollHeight + 'px'; };
+ed.title.addEventListener('input', grow);
+ed.title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ed.desc.focus(); } });
+ed.desc.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#edVisual').focus(); } });
 
 // Cover image
 $('#edCoverUp').onclick = () => pickFiles(async ([f]) => { try { toast('Uploading…'); const up = await upload(f, ed.alt.value, 1600); cover = up.url; if (!ed.alt.value) ed.alt.value = ed.title.value; changed(); toast('Cover added ✓'); } catch (err) { toast(err.message, true); } }, false);
