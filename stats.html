@@ -103,6 +103,9 @@ tr:last-child td{border-bottom:0}
 #groups{max-height:720px;overflow:auto}
 [hidden]{display:none!important}
 .mini{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.draft{padding:12px 0;border-top:1px solid var(--line)}.draft:first-child{border-top:0;padding-top:4px}
+.draft-msg{margin:0 0 8px;white-space:pre-wrap;font-size:14px;line-height:1.5}.draft-msg.empty{color:var(--faint)}
+.draft .btn{padding:5px 12px;font-size:12px}
 /* Phones: compact header and hidden-bots note */
 @media (max-width:600px){
   h1{font-size:26px}
@@ -133,6 +136,12 @@ tr:last-child td{border-bottom:0}
 
     <p class="bots-note" id="botsNote" hidden></p>
     <div class="grid kpis" id="kpis"></div>
+
+    <div class="card full" id="draftsCard" hidden>
+      <h2>Unsent messages</h2>
+      <p class="sub">People who typed into the contact form but never pressed Send. Saved a few seconds after they stopped typing.</p>
+      <div id="drafts"></div>
+    </div>
 
     <div class="card full">
       <h2>Visitors per day</h2>
@@ -235,7 +244,7 @@ tr:last-child td{border-bottom:0}
         <h2>Messages and notes</h2>
         <p class="note">Contact form messages are stored in Netlify under <strong>Forms → contact</strong>, and emailed to you if form notifications are on. A message sent from an application link includes that link's name in its <em>ref</em> field.</p>
         <p class="note">Your own visits: open the site once with <code>?notrack=1</code> in each browser you use, so you don't count yourself. <code>?notrack=0</code> turns it back on.</p>
-        <p class="note">No cookies, IP addresses or personal details are stored. Location is the country and city Netlify detects.</p>
+        <p class="note">No cookies or IP addresses are stored. Location is the country and city Netlify detects. The only personal details kept are what someone types into the contact form (the form says drafts are saved); they show under Unsent messages until sent or hidden.</p>
       </div>
     </div>
   </main>
@@ -283,6 +292,14 @@ tr:last-child td{border-bottom:0}
       n.innerHTML=h.sessions?(d.showAll
         ?`<span>Showing everything, including <strong>${h.sessions}</strong> visit${h.sessions===1?'':'s'} with no sign of a person.</span><button type="button" data-bots="0">Hide them</button>`
         :`<span>Hidden: <strong>${h.sessions}</strong> visit${h.sessions===1?'':'s'} (${h.visitors} visitor${h.visitors===1?'':'s'}) that never scrolled, tapped or clicked. These are mostly email link scanners, chat-app previews and bots.</span><button type="button" data-bots="1">Show them</button>`):'';}
+
+    // Unsent contact-form drafts
+    {const ds=d.drafts||[];$('#draftsCard').hidden=!ds.length;
+      $('#drafts').innerHTML=ds.map(x=>`<div class="draft">
+        <div class="draft-head"><strong>${esc(x.name||'No name')}</strong>${x.email?` · <a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:''}${x.company?` · ${esc(x.company)}`:''}</div>
+        <div class="sub" style="margin:2px 0 6px">${fmtTime(x.updated)}${x.city||x.country?' · '+esc([x.city,x.country].filter(Boolean).join(', ')):''}${x.topic?' · '+esc(x.topic):''}${x.ref?' · link: '+esc(x.ref):''}${x.mode==='recruiter'?' · recruiter version':''}</div>
+        ${x.message?`<p class="draft-msg">${esc(x.message)}</p>`:'<p class="draft-msg empty">No message yet.</p>'}
+        <button type="button" class="btn" data-draft="${esc(x.key)}">Hide</button></div>`).join('');}
 
     // Daily bars, with empty days filled in
     const map=Object.fromEntries(d.daily.map(x=>[x.day,x]));const daysArr=[];
@@ -422,6 +439,8 @@ tr:last-child td{border-bottom:0}
   $('#reviews').onclick=async e=>{const b=e.target.closest('button[data-key]');if(!b)return;b.disabled=true;b.textContent='…';
     try{const r=await fetch('/.netlify/functions/stats',{method:'POST',headers:{'x-stats-key':key,'content-type':'application/json'},body:JSON.stringify({key:b.dataset.key,status:b.dataset.status})});if(!r.ok)throw 0;load()}catch(_){b.textContent='Failed';b.disabled=false}};
   $('#logout').onclick=()=>{ls.del('pf_stats_key');key='';showGate('')};
+  $('#drafts').onclick=async e=>{const b=e.target.closest('[data-draft]');if(!b)return;b.disabled=true;b.textContent='Hiding…';
+    try{const r=await fetch('/.netlify/functions/stats',{method:'POST',headers:{'x-stats-key':key,'content-type':'application/json'},body:JSON.stringify({draft:b.dataset.draft,hidden:true})});if(!r.ok)throw 0;b.closest('.draft').remove();if(!$('#drafts').children.length)$('#draftsCard').hidden=true}catch(_){b.textContent='Failed';b.disabled=false}};
   $('#botsNote').onclick=e=>{const b=e.target.closest('[data-bots]');if(!b)return;showBots=b.dataset.bots==='1';load()};
   // Phones have no hover: tapping a bar shows its number underneath.
   const pick=(bars,read)=>{$(bars).onclick=e=>{const b=e.target.closest('div[data-read]');if(!b)return;[...$(bars).children].forEach(x=>x.classList.toggle('sel',x===b));$(read).textContent=b.dataset.read}};

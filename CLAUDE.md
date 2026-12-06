@@ -46,7 +46,8 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |
 | `track.js` → `netlify/functions/track.mjs` | Event tracking (allowed event types are listed in `TYPES`) |
-| `netlify/functions/stats.mjs` + `stats.html` | Private dashboard, including approving reviews |
+| `netlify/functions/stats.mjs` + `stats.html` | Private dashboard, including approving reviews and **Unsent messages** (contact drafts, with Hide) |
+| `netlify/functions/draft.mjs` (`/api/draft`) | Unsent contact-form drafts (6 Dec): `contact.js` saves name, email, company, topic and message (never the file) 3 s after typing stops and on leaving, once there is an email or 20+ characters; marked sent on submit. Blobs store `drafts`. The form says so under Send (`.contact-form-draft`); keep that note if this stays. Off on localhost and with `?notrack=1`. |
 | `netlify/functions/rate.mjs` + `netlify/lib/ratings.mjs` | Ratings and reviews API at `/api/ratings`, plus the public summary |
 | `analytics.js` | GoatCounter |
 | `work/<slug>/index.html`, `work.css`, `work.js`, `work/pages.js` | One page per case study, **generated**: run `node tools/build-work-pages.mjs` after changing a project. It reads `projects` + renderers from `script.js` and extras from `case-extras.js`, and rewrites `sitemap.xml`, `llms.txt` links and `index.html` `?project=` hrefs. Page titles, descriptions, slugs and the paid/unpaid type live in `PAGES` in that script. |

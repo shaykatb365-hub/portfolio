@@ -33,6 +33,24 @@
     if(f&&f.size>MAXB){file.value='';fname.textContent='Too big, keep it under 8 MB';fclear.hidden=true;file.closest('label').classList.add('bad');return}
     file.closest('label').classList.remove('bad');fname.textContent=f?`${f.name} · ${(f.size/1048576).toFixed(1)} MB`:'Attach a file';fclear.hidden=!f;file.closest('label').classList.toggle('has',!!f)}
   if(file){file.addEventListener('change',fileUI);fclear.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();file.value='';fileUI()})}
+  // Unsent drafts: what they've typed is saved a few seconds after they stop typing
+  // (and when they leave), so a message that never gets sent isn't lost. The note
+  // under the Send button says so. Not on localhost or with ?notrack=1.
+  const draft=(()=>{
+    let off=false;try{off=localStorage.getItem('pf_notrack')==='1'||/^(localhost|127\.)/.test(location.hostname)&&!/[?&]trackdev/.test(location.search)}catch(e){}
+    if(off)return{save(){},sent(){}};
+    let id='';try{id=sessionStorage.getItem('pf_draft')||''}catch(e){}
+    if(!id){id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{sessionStorage.setItem('pf_draft',id)}catch(e){}}
+    let last='',t=0,typed=false;
+    const post=body=>{const s=JSON.stringify(body);try{if(navigator.sendBeacon&&navigator.sendBeacon('/api/draft',new Blob([s],{type:'application/json'})))return}catch(e){}fetch('/api/draft',{method:'POST',body:s,headers:{'content-type':'application/json'},keepalive:true}).catch(()=>{})};
+    function save(){if(!typed)return;const f=new FormData(form),v=k=>String(f.get(k)||'').trim();
+      const d={id,name:v('name'),email:v('email'),company:v('company'),topic:v('topic'),message:v('message'),ref:window.pfRef||'',mode:window.pfMode||'freelance',page:location.pathname};
+      if(!/.+@.+\..+/.test(d.email)&&d.message.length<20)return;
+      const k=JSON.stringify(d);if(k===last)return;last=k;post(d)}
+    form.addEventListener('input',e=>{if(e.target.type==='file')return;typed=true;clearTimeout(t);t=setTimeout(save,3000)});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(t);save()}});
+    return{save,sent(){clearTimeout(t);if(last)post({id,sent:true});typed=false;last='';id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{sessionStorage.setItem('pf_draft',id)}catch(e){}}};
+  })();
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(!form.reportValidity())return;
@@ -43,6 +61,7 @@
       form.reset();fileUI();if(ref&&window.pfRef)ref.value=window.pfRef;
       status.textContent='Thanks! Your message is on its way. I’ll get back to you soon.';status.className='contact-form-status ok';
       if(window.pfTrack)window.pfTrack('contact_sent');
+      draft.sent();
     }catch(err){
       status.innerHTML='Sorry, that didn’t go through. Please email <a href="mailto:shaikatb365@gmail.com">shaikatb365@gmail.com</a>.';status.className='contact-form-status err';
     }finally{btn.disabled=false}

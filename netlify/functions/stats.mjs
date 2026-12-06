@@ -1,7 +1,7 @@
 // Private stats for stats.html. Requires the STATS_KEY environment variable
 // (set it in Netlify: Site configuration > Environment variables) and the same
 // value sent as the x-stats-key header.
-import { eventStore } from '../lib/store.mjs';
+import { eventStore, draftStore } from '../lib/store.mjs';
 import { viewStore, seedViews } from '../lib/views.mjs';
 import { purgeCache } from '@netlify/cache';
 import { ratingStore, rebuildSummary } from '../lib/ratings.mjs';
@@ -314,6 +314,15 @@ export default async (req, context) => {
   if (req.method === 'POST') {
     let body;
     try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
+    // Hide an unsent contact draft: POST {draft, hidden}
+    if (typeof body?.draft === 'string') {
+      if (!/^d\/[a-z0-9]{8,24}$/.test(body.draft)) return json({ error: 'Bad request' }, 400);
+      const ds = draftStore(context);
+      const d = await ds.get(body.draft, { type: 'json' });
+      if (!d) return json({ error: 'Not found' }, 404);
+      await ds.setJSON(body.draft, { ...d, hidden: body.hidden !== false });
+      return json({ ok: true });
+    }
     if (!/^r\/[a-z0-9-]{1,40}\/[a-z0-9]{6,24}$/.test(body?.key || '') || !['approved', 'hidden', 'pending'].includes(body?.status)) return json({ error: 'Bad request' }, 400);
     const rs = ratingStore(context);
     const r = await rs.get(body.key, { type: 'json' });
@@ -346,11 +355,20 @@ export default async (req, context) => {
     }
     ratings.reviews.sort((a, b) => (a.at < b.at ? 1 : -1));
   } catch {}
+  // Unsent contact-form drafts in this window (sent or hidden ones are left out).
+  let drafts = [];
+  try {
+    const ds = draftStore(context);
+    const since = new Date(Date.now() - days * 864e5).toISOString();
+    const { blobs } = await ds.list({ prefix: 'd/' });
+    const all = await Promise.all(blobs.map(async (b) => ({ key: b.key, ...((await ds.get(b.key, { type: 'json' }).catch(() => null)) || {}) })));
+    drafts = all.filter((d) => d.updated && d.updated >= since && !d.sent && !d.hidden).sort((a, b) => (a.updated < b.updated ? 1 : -1)).slice(0, 100);
+  } catch {}
   // Public view counts: make sure every case study opened in this window is counted
   // (catches views from before the counter existed). Cheap: only new pairs are written.
   try {
     const pairs = split.people.filter((e) => e.vid && e.project && (e.type === 'case_open' || e.type === 'pageview')).map((e) => [e.project, e.vid]);
     await seedViews(viewStore(context), pairs);
   } catch {}
-  return json({ days, generatedAt: new Date().toISOString(), showAll, hidden: split.hidden, ...summarize(events), ratings });
+  return json({ days, generatedAt: new Date().toISOString(), showAll, hidden: split.hidden, ...summarize(events), ratings, drafts });
 };
