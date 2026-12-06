@@ -90,6 +90,7 @@
       else if(box){box.dataset.yt=e.youtube;if(e.poster){const im=box.querySelector('img');if(im)im.src=e.poster}}
       else{const sec=document.createElement('section');sec.className='case-video-section';sec.innerHTML=`<div class="case-video-heading"><div><p class="eyebrow">WATCH THE WALKTHROUGH</p><h3>${esc(name)}, in 90 seconds.</h3><p>A guided overview of the problem framing, design decisions and proposed experience.</p></div></div><div class="case-video-frame case-yt" data-yt="${esc(e.youtube)}"><button type="button" class="case-yt-play" aria-label="Play the ${esc(name)} video"><img src="${esc(e.poster||e.img||'')}" alt="" loading="lazy"><span class="case-yt-btn"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 24 L36 76 L80 50 Z"/></svg></span></button></div>`;media.prepend(sec)}
     } else if(e.poster){const im=media.querySelector('.case-yt img');if(im)im.src=e.poster}
+    applyCompare(media,e,name);
     if(Array.isArray(e.slides)&&e.slides.length){
       const stack=media.querySelector('.case-slide-stack');if(!stack)return;
       const clean=u=>String(u||'').replace(/^\//,'');
@@ -107,6 +108,27 @@
       stack.replaceChildren(frag);
       const lab=media.querySelector('.case-slide-toolbar span');if(lab)lab.textContent=lab.textContent.replace(/\d+ SLIDES/,total+' SLIDES');
     }
+  }
+  // Before/after sliders on a case-study page: rebuilt from the edits, falling back to what the page already shows.
+  function applyCompare(media,e,name){
+    const keys=['compare','compareTitle','compareText','compareTags','compareWide'];
+    if(!keys.some(k=>e[k]!==undefined))return;
+    const sec=media.querySelector('.case-compare');
+    const txt=sel=>{const n=sec&&sec.querySelector(sel);return n?n.textContent:''};
+    const pairs=e.compare===null?[]:Array.isArray(e.compare)?e.compare:sec?[...sec.querySelectorAll('figure.cmp')].map(f=>({label:(f.querySelector('figcaption strong')||{}).textContent||'',note:(f.querySelector('figcaption span')||{}).textContent||'',before:(f.querySelector('.cmp-before')||{}).getAttribute?.('src')||'',after:(f.querySelector('.cmp-after')||{}).getAttribute?.('src')||'',beforeAlt:(f.querySelector('.cmp-before')||{}).alt,afterAlt:(f.querySelector('.cmp-after')||{}).alt,ratio:((f.querySelector('.cmp-frame')||{}).style||{}).aspectRatio||''})):[];
+    const ok=pairs.filter(c=>c.before&&c.after);
+    if(!ok.length){if(sec)sec.remove();return}
+    const wide=e.compareWide!==undefined?e.compareWide:!!(sec&&sec.classList.contains('wide'));
+    const tags=e.compareTags||[txt('.cmp-tag-b')||'Before',txt('.cmp-tag-a')||'After'];
+    const title=e.compareTitle||txt('.case-video-heading h3')||'Before and after.',text=e.compareText||txt('.case-video-heading p:not(.eyebrow)');
+    const r=c=>{const m=String(c.ratio||'').replace(/\s/g,'').match(/^(\d+)\/(\d+)$/);return m?m[1]+'/'+m[2]:''};
+    const fig=(c,i)=>{const ra=r(c);return `<figure class="cmp${wide&&i?' cmp-off':''}" data-cmp="${i}"${ra?` style="--r:${ra.split('/')[0]/ra.split('/')[1]}"`:''}><div class="cmp-frame" style="--pos:50%${ra?`;aspect-ratio:${ra}`:''}"><img class="cmp-after" src="${esc(c.after)}" alt="${esc(c.afterAlt||`${c.label}, after: ${name}`)}" loading="lazy"><img class="cmp-before" src="${esc(c.before)}" alt="${esc(c.beforeAlt||`${c.label}, before: ${c.beforeName||'original'}`)}" loading="lazy"><span class="cmp-tag cmp-tag-b">${esc(tags[0])}</span><span class="cmp-tag cmp-tag-a">${esc(tags[1])}</span><span class="cmp-line" aria-hidden="true"><i>‹ ›</i></span><input type="range" min="0" max="100" value="50" aria-label="${esc(c.label)}: slide between before and after"></div><figcaption><strong>${esc(c.label)}</strong>${c.note?`<span>${esc(c.note)}</span>`:''}</figcaption></figure>`};
+    const tabs=wide&&ok.length>1?`<div class="cmp-tabs" role="tablist">${ok.map((c,i)=>`<button type="button" role="tab" class="cmp-tab${i?'':' is-on'}" aria-selected="${!i}" data-cmp-tab="${i}">${esc(c.label)}</button>`).join('')}</div>`:'';
+    const n=document.createElement('section');n.className='case-compare'+(wide?' wide':'');
+    n.innerHTML=`<div class="case-video-heading"><div><p class="eyebrow">BEFORE / AFTER</p><h3>${esc(title)}</h3><p>${esc(text)}</p></div></div>${tabs}<div class="cmp-grid">${ok.map(fig).join('')}</div>`;
+    if(sec)sec.replaceWith(n);
+    else{const at=media.querySelector('.case-slide-toolbar,.case-slide-stack');media.insertBefore(n,at||null)}
+    media.dataset.layout='compare';
   }
   function needCss(){if(!document.querySelector('link[href$="blog.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='/blog.css';document.head.appendChild(l)}}
   const fmt=iso=>new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});

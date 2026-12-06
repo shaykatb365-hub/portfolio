@@ -67,6 +67,22 @@ function cleanSite(input, prev) {
       if (typeof e.youtube === 'string' && (e.youtube === '' || /^[\w-]{6,20}$/.test(e.youtube))) x.youtube = e.youtube;
       if (typeof e.url === 'string' && (e.url === '' || /^https:\/\/[^"'<>\s]{1,300}$/.test(e.url))) x.url = e.url;
       if (Array.isArray(e.slides) && e.slides.length && e.slides.every(okImg)) x.slides = e.slides.slice(0, 80);
+      // Before/after sliders: null removes them; texts are plain (the page renders them as HTML).
+      const plain = (v, n) => line(v, n).replace(/[<>"`]/g, '');
+      if (e.compare === null) x.compare = null;
+      else if (Array.isArray(e.compare) && e.compare.length) {
+        const pairs = e.compare.filter((c) => c && okImg(c.before) && okImg(c.after)).slice(0, 20).map((c) => {
+          const o = { label: plain(c.label, 60) || 'Screen', before: c.before, after: c.after };
+          if (plain(c.note, 300)) o.note = plain(c.note, 300);
+          if (plain(c.beforeName, 60)) o.beforeName = plain(c.beforeName, 60);
+          if (typeof c.ratio === 'string' && /^\d{2,5}\/\d{2,5}$/.test(c.ratio)) o.ratio = c.ratio;
+          return o;
+        });
+        if (pairs.length) x.compare = pairs;
+      }
+      for (const f of ['compareTitle', 'compareText']) if (typeof e[f] === 'string' && e[f].trim()) x[f] = plain(e[f], f === 'compareTitle' ? 120 : 400);
+      if (Array.isArray(e.compareTags) && e.compareTags.length === 2) x.compareTags = e.compareTags.map((t) => plain(t, 24) || 'Before');
+      if (typeof e.compareWide === 'boolean') x.compareWide = e.compareWide;
       if (Object.keys(x).length) edits[id] = x;
     }
     s.projects = { order: ids(p.order), hidden: ids(p.hidden), edits };

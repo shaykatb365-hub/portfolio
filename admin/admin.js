@@ -413,7 +413,7 @@ function renderProjects() {
   const list = orderedProjects();
   $('#projList').innerHTML = list.map((p, i) => {
     const e = projState.edits[p.id] || {}; const c = cur$(p); const off = projState.hidden.includes(p.id); const open = openId === p.id;
-    const changed = Object.keys(e).map((k) => ({ title: 'title', meta: 'text', desc: 'text', tags: 'tags', img: 'cover', poster: 'video', youtube: 'video', url: 'Behance', slides: 'slides' }[k])).filter((v, j, a) => v && a.indexOf(v) === j);
+    const changed = Object.keys(e).map((k) => ({ title: 'title', meta: 'text', desc: 'text', tags: 'tags', img: 'cover', poster: 'video', youtube: 'video', url: 'Behance', slides: 'slides', compare: 'before/after', compareTitle: 'before/after', compareText: 'before/after', compareTags: 'before/after', compareWide: 'before/after' }[k])).filter((v, j, a) => v && a.indexOf(v) === j);
     return `<div class="ad-item ad-proj${off ? ' off' : ''}${open ? ' open' : ''}" draggable="${open ? 'false' : 'true'}" data-id="${p.id}">
       <div class="ad-arrows"><button type="button" data-mv="-1" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-mv="1" aria-label="Move down" ${i < list.length - 1 ? '' : 'disabled'}>↓</button></div>
       <img src="${esc(src$(c.img))}" alt=""><div class="ad-grow"><strong>${esc(c.title)}</strong><small>${esc(c.meta)}${c.youtube ? ' · ▶ video' : ''} · ${(c.slides || []).length} slides${changed.length ? ` · <span class="ad-badge draft">changed: ${changed.join(', ')}</span>` : ''}</small></div>
@@ -424,7 +424,10 @@ function renderProjects() {
 }
 function projEditor(p) {
   const e = projState.edits[p.id] || {}; const c = cur$(p);
-  const tabs = [['text', 'Text'], ['media', 'Cover & video'], ['slides', `Slides (${(c.slides || []).length})`]];
+  const pairs = pairsOf(p.id);
+  const tabs = [['text', 'Text'], ['media', 'Cover & video'], ['slides', `Slides (${(c.slides || []).length})`], ['compare', `Before / after (${pairs.length})`]];
+  const tb = (e.compareTags || p.compareTags || ['Before', 'After']);
+  const slot = (pr, i, k) => `<div class="ad-cslot"><small>${k === 'before' ? 'Before' : 'After'}</small>${pr[k] ? `<img src="${esc(src$(pr[k]))}" alt="">` : '<div class="ad-cempty">No picture yet</div>'}<span><button type="button" class="ad-btn ad-sm${pr[k] ? '' : ' ad-primary'}" data-cp="${k}-up" data-ci="${i}">Upload</button><button type="button" class="ad-btn ad-sm" data-cp="${k}-lib" data-ci="${i}">Library</button></span></div>`;
   const pane = {
     text: `<div class="ad-proj-edit"><label>Title<input data-f="title" value="${esc(e.title || '')}" placeholder="${esc(p.title)}"></label><label>Small line above (year · type)<input data-f="meta" value="${esc(e.meta || '')}" placeholder="${esc(p.meta)}"></label><label>Description<textarea data-f="desc" rows="3" placeholder="${esc(p.desc)}">${esc(e.desc || '')}</textarea></label><label>Tags (comma separated)<input data-f="tags" value="${esc((e.tags || []).join(', '))}" placeholder="${esc(p.tags.join(', '))}"></label><label>Behance link<input data-f="url" value="${esc(e.url !== undefined ? e.url : '')}" placeholder="${esc(p.url || 'https://www.behance.net/gallery/…')}"></label><p class="ad-hint">Leave a box empty to keep the original.</p></div>`,
     media: `<div class="ad-media2">
@@ -434,7 +437,23 @@ function projEditor(p) {
     slides: `<div class="ad-slides-head"><p class="ad-hint">Drag to reorder. Hover a slide to replace or remove it. Changes show on the case-study popup and page.</p><div class="ad-row"><button class="ad-btn ad-sm ad-primary" type="button" data-pm="sl-add">+ Add slides</button>${e.slides ? '<button class="ad-btn ad-sm" type="button" data-pm="sl-reset">Use original slides</button>' : ''}</div></div>
       <div class="ad-slides">${(c.slides || []).map((s, i) => `<figure class="ad-slide" draggable="true" data-i="${i}"><img src="${esc(src$(s))}" alt="" loading="lazy"><figcaption><b>${String(i + 1).padStart(2, '0')}</b><span><button type="button" data-sl="left" title="Move earlier" ${i ? '' : 'disabled'}>←</button><button type="button" data-sl="right" title="Move later" ${i < c.slides.length - 1 ? '' : 'disabled'}>→</button><button type="button" data-sl="replace" title="Replace with a new picture">Replace</button><button type="button" data-sl="del" title="Remove" class="ad-danger">×</button></span></figcaption></figure>`).join('')}</div>`,
   };
+  pane.compare = `<div class="ad-slides-head"><p class="ad-hint">${pairs.length ? 'Visitors drag a handle across each pair to compare. Use pictures of the same size for each pair.' : 'No before/after slider yet. Add a pair to show one above the slides.'}</p><div class="ad-row"><button class="ad-btn ad-sm ad-primary" type="button" data-cp="add">+ Add a pair</button>${e.compare !== undefined ? '<button class="ad-btn ad-sm" type="button" data-cp="reset">Use original</button>' : ''}${pairs.length ? '<button class="ad-btn ad-sm ad-danger" type="button" data-cp="remove">Remove slider</button>' : ''}</div></div>
+    ${pairs.length ? `<div class="ad-proj-edit"><label>Heading<input data-cf="compareTitle" value="${esc(e.compareTitle || '')}" placeholder="${esc(p.compareTitle || 'Before and after.')}"></label><label>Line under it<input data-cf="compareText" value="${esc(e.compareText || '')}" placeholder="${esc(p.compareText || 'Drag the handle to compare.')}"></label><div class="ad-row"><label>Left label<input data-ct="0" value="${esc(tb[0])}"></label><label>Right label<input data-ct="1" value="${esc(tb[1])}"></label></div><label class="ad-check"><input type="checkbox" data-cw ${(e.compareWide ?? p.compareWide) ? 'checked' : ''}> One pair at a time, with tabs (best for wide desktop screens). Off = all pairs side by side (best for phone screens).</label></div>
+    <div class="ad-pairs">${pairs.map((pr, i) => `<div class="ad-pair${pr.before && pr.after ? '' : ' incomplete'}" data-ci="${i}"><div class="ad-pair-imgs">${slot(pr, i, 'before')}${slot(pr, i, 'after')}</div><div class="ad-pair-txt"><label>Name of the screen<input data-cpf="label" data-ci="${i}" value="${esc(pr.label || '')}" placeholder="e.g. Home screen"></label><label>What changed (optional)<input data-cpf="note" data-ci="${i}" value="${esc(pr.note || '')}" placeholder="One sentence"></label><div class="ad-row"><button type="button" class="ad-btn ad-sm" data-cp="up" data-ci="${i}" ${i ? '' : 'disabled'}>↑</button><button type="button" class="ad-btn ad-sm" data-cp="down" data-ci="${i}" ${i < pairs.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="ad-btn ad-sm ad-danger" data-cp="del" data-ci="${i}">Remove pair</button>${pr.before && pr.after ? '' : '<span class="ad-badge draft">needs both pictures</span>'}</div></div></div>`).join('')}</div>` : ''}`;
   return `<div class="ad-proj-panel"><div class="ad-filter">${tabs.map(([k, t]) => `<button type="button" data-ptab="${k}" class="${openTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>${pane[openTab]}</div>`;
+}
+// Before/after pairs: edits.compare (null = removed) or the original p.compare.
+function pairsOf(id) { const p = base.find((x) => x.id === id); const e = projState.edits[id] || {}; return (e.compare === null ? [] : (e.compare || p.compare || [])).map((x) => ({ ...x })); }
+function setPairs(id, list) {
+  const p = base.find((x) => x.id === id); const orig = p.compare || [];
+  setEdit(id, { compare: JSON.stringify(list) === JSON.stringify(orig) ? undefined : list.length ? list : orig.length ? null : undefined });
+  renderProjects();
+}
+const ratioOf = (u) => { const m = String(u).match(/-(\d{2,5})x(\d{2,5})\.\w+$/); return m ? `${m[1]}/${m[2]}` : ''; };
+function setPairImg(id, i, k, url) {
+  const list = pairsOf(id); const pr = list[i]; if (!pr) return; pr[k] = url;
+  if (k === 'after') { const r = ratioOf(url); if (r) pr.ratio = r; else delete pr.ratio; }
+  setPairs(id, list);
 }
 function slidesOf(id) { const p = base.find((x) => x.id === id); return [...((projState.edits[id] || {}).slides || p.slides || [])]; }
 function setSlides(id, list) {
@@ -464,6 +483,20 @@ $('#projList').addEventListener('click', async (e) => {
   if (pm === 'poster-reset') { setEdit(id, { poster: undefined }); renderProjects(); }
   if (pm === 'sl-add') pickFiles(async (files) => { const urls = await uploadMany(files, 2000); if (urls.length) setSlides(id, [...slidesOf(id), ...urls]); });
   if (pm === 'sl-reset') { if (confirm('Go back to the original slides?')) setSlides(id, [...(p.slides || [])]); }
+  const cp = e.target.closest('[data-cp]');
+  if (cp) {
+    const i = Number(cp.dataset.ci); const list = pairsOf(id); const k = cp.dataset.cp;
+    if (k === 'add') { list.push({ label: 'Screen ' + (list.length + 1), before: '', after: '' }); setPairs(id, list); toast('Pair added. Upload its before and after pictures.'); }
+    if (k === 'reset') setPairs(id, (p.compare || []).map((x) => ({ ...x })));
+    if (k === 'remove' && confirm('Remove the before/after slider from this project?')) setPairs(id, []);
+    if (k === 'up' && i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; setPairs(id, list); }
+    if (k === 'down' && i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; setPairs(id, list); }
+    if (k === 'del' && confirm('Remove this pair?')) { list.splice(i, 1); setPairs(id, list); }
+    const m = k.match(/^(before|after)-(up|lib)$/);
+    if (m && m[2] === 'up') pickFiles(async ([f]) => { const [u] = await uploadMany([f], 2000); if (u) setPairImg(id, i, m[1], u); }, false);
+    if (m && m[2] === 'lib') openPicker((u) => setPairImg(id, i, m[1], u));
+    return;
+  }
   const sl = e.target.closest('[data-sl]');
   if (sl) {
     const i = Number(sl.closest('.ad-slide').dataset.i); const list = slidesOf(id);
@@ -475,10 +508,20 @@ $('#projList').addEventListener('click', async (e) => {
 });
 $('#projList').addEventListener('change', (e) => {
   const row = e.target.closest('.ad-proj'); if (!row) return;
+  if (e.target.matches('[data-cw]')) { const id = row.dataset.id; const p = base.find((x) => x.id === id); setEdit(id, { compareWide: e.target.checked === !!p.compareWide ? undefined : e.target.checked }); return; }
   if (e.target.matches('[data-show]')) { const id = row.dataset.id; projState.hidden = projState.hidden.filter((x) => x !== id); if (!e.target.checked) projState.hidden.push(id); row.classList.toggle('off', !e.target.checked); projDirty(true); }
 });
 $('#projList').addEventListener('input', (e) => {
-  const row = e.target.closest('.ad-proj'); const f = e.target.dataset.f; if (!row || !f) return;
+  const row = e.target.closest('.ad-proj'); if (!row) return;
+  const id = row.dataset.id; const p = base.find((x) => x.id === id);
+  if (e.target.dataset.cf) { setEdit(id, { [e.target.dataset.cf]: e.target.value.trim() || undefined }); return; }
+  if (e.target.dataset.ct !== undefined) { const t = $$('[data-ct]', row).map((x) => x.value.trim() || (x.dataset.ct === '0' ? 'Before' : 'After')); const o = p.compareTags || ['Before', 'After']; setEdit(id, { compareTags: t[0] === o[0] && t[1] === o[1] ? undefined : t }); return; }
+  if (e.target.dataset.cpf) {
+    const list = pairsOf(id); const pr = list[Number(e.target.dataset.ci)]; if (!pr) return;
+    const v = e.target.value.trim(); if (v) pr[e.target.dataset.cpf] = v; else delete pr[e.target.dataset.cpf];
+    const orig = p.compare || []; setEdit(id, { compare: JSON.stringify(list) === JSON.stringify(orig) ? undefined : list }); return;
+  }
+  const f = e.target.dataset.f; if (!f) return;
   const v = e.target.value.trim();
   setEdit(row.dataset.id, { [f]: f === 'tags' ? (v ? v.split(',').map((t) => t.trim()).filter(Boolean) : undefined) : v || undefined });
 });
@@ -514,6 +557,8 @@ $('#projList').addEventListener('dragend', (e) => {
 });
 $('#projReset').onclick = () => { projState.order = []; projDirty(true); renderProjects(); toast('Original order. Press Save to publish.'); };
 $('#saveProjects').onclick = async () => {
+  const half = Object.entries(projState.edits).filter(([, e]) => Array.isArray(e.compare) && e.compare.some((c) => !c.before || !c.after)).map(([id]) => base.find((x) => x.id === id)?.title || id);
+  if (half.length && !confirm(`A before/after pair in ${half.join(', ')} is missing a picture. It stays hidden until it has both. Save anyway?`)) return;
   if (projState.hidden.length && !confirm(`${projState.hidden.length} project(s) will be hidden from the home page. Continue?`)) return;
   try { await saveSite({ projects: projState }); projDirty(false); } catch (err) { toast(err.message, true); }
 };
