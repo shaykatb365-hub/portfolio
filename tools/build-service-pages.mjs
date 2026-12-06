@@ -226,6 +226,7 @@ function page(s) {
 <footer class="wp-foot"><p>© Shaykat Bhattacharjee · Freelance UI/UX and product designer · <a href="/">Portfolio</a> · <a href="https://www.linkedin.com/in/shaykat-bhattacharjee" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.behance.net/shaykat" target="_blank" rel="noopener">Behance</a></p></footer>
 <script src="analytics.js"></script>
 <script src="track.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
 `;

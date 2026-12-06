@@ -190,6 +190,7 @@ function page(p, i) {
 <script src="work.js"></script>
 <script src="analytics.js"></script>
 <script src="track.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
 `;

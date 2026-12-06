@@ -375,9 +375,12 @@ $('#saveSections').onclick = async () => {
   } catch (err) { toast(err.message, true); }
 };
 
-// Projects
+// Projects: order, hide, text, cover, video, Behance link and slides. Saved as edits on top of
+// the project list in script.js; site.js applies them on the home page and the case-study pages.
 let base = [];
 let projState = { order: [], hidden: [], edits: {} };
+let openId = null;
+let openTab = 'text';
 async function baseProjects() {
   if (base.length) return base;
   const t = await (await fetch('/script.js', { cache: 'no-store' })).text();
@@ -389,53 +392,130 @@ async function loadProjects() {
   const box = $('#projList'); box.innerHTML = '<p class="ad-hint">Loading…</p>';
   try { await Promise.all([getSite(), baseProjects()]); } catch (e) { box.innerHTML = `<p class="ad-err">${esc(e.message)}</p>`; return; }
   projState = JSON.parse(JSON.stringify(site.projects || { order: [], hidden: [], edits: {} }));
+  projDirty(false);
   renderProjects();
 }
+function projDirty(on) { $('#saveProjects').classList.toggle('ad-pulse', on); $('#saveProjects').textContent = on ? 'Save & publish •' : 'Save & publish'; }
 function orderedProjects() {
   const o = projState.order || [];
   return [...base].sort((a, b) => { const ia = o.indexOf(a.id), ib = o.indexOf(b.id); return (ia < 0 ? 999 + base.indexOf(a) : ia) - (ib < 0 ? 999 + base.indexOf(b) : ib); });
 }
+const cur$ = (p) => ({ ...p, ...(projState.edits[p.id] || {}) });
+const src$ = (u) => (!u ? '' : /^(https?:|\/)/.test(u) ? u : '/' + u);
+const ytId = (u) => { u = String(u || '').trim(); if (!u) return ''; const m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{6,20})/); return m ? m[1] : /^[\w-]{6,20}$/.test(u) ? u : null; };
+function setEdit(id, patch) {
+  const e = (projState.edits[id] = { ...(projState.edits[id] || {}), ...patch });
+  Object.keys(e).forEach((k) => e[k] === undefined && delete e[k]);
+  if (!Object.keys(e).length) delete projState.edits[id];
+  projDirty(true);
+}
 function renderProjects() {
   const list = orderedProjects();
   $('#projList').innerHTML = list.map((p, i) => {
-    const e = projState.edits[p.id] || {}; const off = projState.hidden.includes(p.id);
-    return `<div class="ad-item ad-proj${off ? ' off' : ''}" draggable="true" data-id="${p.id}"><div class="ad-arrows"><button type="button" data-mv="-1" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-mv="1" aria-label="Move down" ${i < list.length - 1 ? '' : 'disabled'}>↓</button></div><img src="/${p.img}" alt=""><div class="ad-grow"><strong>${esc(e.title || p.title)}</strong><small>${esc(e.meta || p.meta)}${Object.keys(e).length ? ' · <span class="ad-badge draft">edited</span>' : ''}</small></div><label class="ad-switch" title="Show on the site"><input type="checkbox" data-show ${off ? '' : 'checked'} aria-label="Show ${esc(p.title)}"><i></i></label><button class="ad-btn ad-sm" type="button" data-open>Edit text</button>
-    <div class="ad-proj-edit" hidden><label>Title<input data-f="title" value="${esc(e.title || '')}" placeholder="${esc(p.title)}"></label><label>Small line above (year · type)<input data-f="meta" value="${esc(e.meta || '')}" placeholder="${esc(p.meta)}"></label><label>Description<textarea data-f="desc" rows="3" placeholder="${esc(p.desc)}">${esc(e.desc || '')}</textarea></label><label>Tags (comma separated)<input data-f="tags" value="${esc((e.tags || []).join(', '))}" placeholder="${esc(p.tags.join(', '))}"></label><p class="ad-hint">Leave a box empty to keep the original.</p></div></div>`;
+    const e = projState.edits[p.id] || {}; const c = cur$(p); const off = projState.hidden.includes(p.id); const open = openId === p.id;
+    const changed = Object.keys(e).map((k) => ({ title: 'title', meta: 'text', desc: 'text', tags: 'tags', img: 'cover', poster: 'video', youtube: 'video', url: 'Behance', slides: 'slides' }[k])).filter((v, j, a) => v && a.indexOf(v) === j);
+    return `<div class="ad-item ad-proj${off ? ' off' : ''}${open ? ' open' : ''}" draggable="${open ? 'false' : 'true'}" data-id="${p.id}">
+      <div class="ad-arrows"><button type="button" data-mv="-1" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-mv="1" aria-label="Move down" ${i < list.length - 1 ? '' : 'disabled'}>↓</button></div>
+      <img src="${esc(src$(c.img))}" alt=""><div class="ad-grow"><strong>${esc(c.title)}</strong><small>${esc(c.meta)}${c.youtube ? ' · ▶ video' : ''} · ${(c.slides || []).length} slides${changed.length ? ` · <span class="ad-badge draft">changed: ${changed.join(', ')}</span>` : ''}</small></div>
+      <label class="ad-switch" title="Show on the site"><input type="checkbox" data-show ${off ? '' : 'checked'} aria-label="Show ${esc(p.title)}"><i></i></label>
+      <button class="ad-btn ad-sm${open ? ' ad-primary' : ''}" type="button" data-open>${open ? 'Close' : 'Edit'}</button>
+      ${open ? projEditor(p) : ''}</div>`;
   }).join('');
 }
-$('#projList').addEventListener('click', (e) => {
+function projEditor(p) {
+  const e = projState.edits[p.id] || {}; const c = cur$(p);
+  const tabs = [['text', 'Text'], ['media', 'Cover & video'], ['slides', `Slides (${(c.slides || []).length})`]];
+  const pane = {
+    text: `<div class="ad-proj-edit"><label>Title<input data-f="title" value="${esc(e.title || '')}" placeholder="${esc(p.title)}"></label><label>Small line above (year · type)<input data-f="meta" value="${esc(e.meta || '')}" placeholder="${esc(p.meta)}"></label><label>Description<textarea data-f="desc" rows="3" placeholder="${esc(p.desc)}">${esc(e.desc || '')}</textarea></label><label>Tags (comma separated)<input data-f="tags" value="${esc((e.tags || []).join(', '))}" placeholder="${esc(p.tags.join(', '))}"></label><label>Behance link<input data-f="url" value="${esc(e.url !== undefined ? e.url : '')}" placeholder="${esc(p.url || 'https://www.behance.net/gallery/…')}"></label><p class="ad-hint">Leave a box empty to keep the original.</p></div>`,
+    media: `<div class="ad-media2">
+      <div class="ad-mcard"><h4>Card picture</h4><p class="ad-hint">Shown on the work grid, the hero cards and the reel.</p><div class="ad-thumb"><img src="${esc(src$(c.img))}" alt=""></div><div class="ad-row"><button class="ad-btn ad-sm ad-primary" type="button" data-pm="img-up">Upload new</button><button class="ad-btn ad-sm" type="button" data-pm="img-lib">From library</button>${e.img ? '<button class="ad-btn ad-sm" type="button" data-pm="img-reset">Use original</button>' : ''}</div></div>
+      <div class="ad-mcard"><h4>YouTube video</h4><p class="ad-hint">Paste the video link (unlisted is fine). It plays above the slides.</p><input data-yt value="${esc(c.youtube ? 'https://youtu.be/' + c.youtube : '')}" placeholder="https://youtu.be/…"><div class="ad-row"><button class="ad-btn ad-sm ad-primary" type="button" data-pm="yt-set">Use this video</button>${c.youtube ? '<button class="ad-btn ad-sm ad-danger" type="button" data-pm="yt-remove">Remove video</button>' : ''}${e.youtube !== undefined ? '<button class="ad-btn ad-sm" type="button" data-pm="yt-reset">Use original</button>' : ''}</div>
+        ${c.youtube ? `<p class="ad-hint" style="margin-top:14px">Picture before the video plays:</p><div class="ad-thumb ad-thumb-sm"><img src="${esc(src$(c.poster || c.img))}" alt=""></div><div class="ad-row"><button class="ad-btn ad-sm" type="button" data-pm="poster-up">Upload</button><button class="ad-btn ad-sm" type="button" data-pm="poster-lib">From library</button><button class="ad-btn ad-sm" type="button" data-pm="poster-yt">Use YouTube's</button>${e.poster ? '<button class="ad-btn ad-sm" type="button" data-pm="poster-reset">Use original</button>' : ''}</div>` : ''}</div></div>`,
+    slides: `<div class="ad-slides-head"><p class="ad-hint">Drag to reorder. Hover a slide to replace or remove it. Changes show on the case-study popup and page.</p><div class="ad-row"><button class="ad-btn ad-sm ad-primary" type="button" data-pm="sl-add">+ Add slides</button>${e.slides ? '<button class="ad-btn ad-sm" type="button" data-pm="sl-reset">Use original slides</button>' : ''}</div></div>
+      <div class="ad-slides">${(c.slides || []).map((s, i) => `<figure class="ad-slide" draggable="true" data-i="${i}"><img src="${esc(src$(s))}" alt="" loading="lazy"><figcaption><b>${String(i + 1).padStart(2, '0')}</b><span><button type="button" data-sl="left" title="Move earlier" ${i ? '' : 'disabled'}>←</button><button type="button" data-sl="right" title="Move later" ${i < c.slides.length - 1 ? '' : 'disabled'}>→</button><button type="button" data-sl="replace" title="Replace with a new picture">Replace</button><button type="button" data-sl="del" title="Remove" class="ad-danger">×</button></span></figcaption></figure>`).join('')}</div>`,
+  };
+  return `<div class="ad-proj-panel"><div class="ad-filter">${tabs.map(([k, t]) => `<button type="button" data-ptab="${k}" class="${openTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>${pane[openTab]}</div>`;
+}
+function slidesOf(id) { const p = base.find((x) => x.id === id); return [...((projState.edits[id] || {}).slides || p.slides || [])]; }
+function setSlides(id, list) {
+  const p = base.find((x) => x.id === id);
+  setEdit(id, { slides: JSON.stringify(list) === JSON.stringify(p.slides || []) ? undefined : list });
+  renderProjects();
+}
+async function uploadMany(files, max) { const out = []; for (const f of files) { toast('Uploading ' + f.name + '…'); try { out.push((await upload(f, '', max)).url); } catch (err) { toast(err.message, true); } } if (out.length) toast(`${out.length} uploaded ✓`); return out; }
+$('#projList').addEventListener('click', async (e) => {
   const row = e.target.closest('.ad-proj'); if (!row) return;
   const id = row.dataset.id;
-  if (e.target.closest('[data-open]')) { const ed2 = $('.ad-proj-edit', row); ed2.hidden = !ed2.hidden; return; }
+  if (e.target.closest('[data-open]')) { openId = openId === id ? null : id; openTab = 'text'; renderProjects(); return; }
+  const tab = e.target.closest('[data-ptab]'); if (tab) { openTab = tab.dataset.ptab; renderProjects(); return; }
   const mv = e.target.closest('[data-mv]');
-  if (mv) { const ids = orderedProjects().map((p) => p.id); const i = ids.indexOf(id); const j = i + Number(mv.dataset.mv); [ids[i], ids[j]] = [ids[j], ids[i]]; projState.order = ids; renderProjects(); }
+  if (mv) { const ids = orderedProjects().map((p) => p.id); const i = ids.indexOf(id); const j = i + Number(mv.dataset.mv); [ids[i], ids[j]] = [ids[j], ids[i]]; projState.order = ids; projDirty(true); renderProjects(); return; }
+  const pm = e.target.closest('[data-pm]')?.dataset.pm;
+  const p = base.find((x) => x.id === id);
+  if (pm === 'img-up') pickFiles(async ([f]) => { const [u] = await uploadMany([f], 1600); if (u) { setEdit(id, { img: u }); renderProjects(); } }, false);
+  if (pm === 'img-lib') openPicker((u) => { setEdit(id, { img: u }); renderProjects(); });
+  if (pm === 'img-reset') { setEdit(id, { img: undefined }); renderProjects(); }
+  if (pm === 'yt-set') { const v = ytId($('[data-yt]', row).value); if (v === null) return toast('That does not look like a YouTube link.', true); setEdit(id, { youtube: v === (p.youtube || '') ? undefined : v }); renderProjects(); toast(v ? 'Video set. Press Save & publish.' : 'Video removed. Press Save & publish.'); }
+  if (pm === 'yt-remove') { setEdit(id, { youtube: p.youtube ? '' : undefined }); renderProjects(); }
+  if (pm === 'yt-reset') { setEdit(id, { youtube: undefined }); renderProjects(); }
+  if (pm === 'poster-up') pickFiles(async ([f]) => { const [u] = await uploadMany([f], 1600); if (u) { setEdit(id, { poster: u }); renderProjects(); } }, false);
+  if (pm === 'poster-lib') openPicker((u) => { setEdit(id, { poster: u }); renderProjects(); });
+  if (pm === 'poster-yt') { const v = cur$(p).youtube; if (v) { setEdit(id, { poster: `https://i.ytimg.com/vi/${v}/maxresdefault.jpg` }); renderProjects(); } }
+  if (pm === 'poster-reset') { setEdit(id, { poster: undefined }); renderProjects(); }
+  if (pm === 'sl-add') pickFiles(async (files) => { const urls = await uploadMany(files, 2000); if (urls.length) setSlides(id, [...slidesOf(id), ...urls]); });
+  if (pm === 'sl-reset') { if (confirm('Go back to the original slides?')) setSlides(id, [...(p.slides || [])]); }
+  const sl = e.target.closest('[data-sl]');
+  if (sl) {
+    const i = Number(sl.closest('.ad-slide').dataset.i); const list = slidesOf(id);
+    if (sl.dataset.sl === 'left' && i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; setSlides(id, list); }
+    if (sl.dataset.sl === 'right' && i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; setSlides(id, list); }
+    if (sl.dataset.sl === 'del') { if (list.length < 2) return toast('Keep at least one slide.', true); list.splice(i, 1); setSlides(id, list); }
+    if (sl.dataset.sl === 'replace') pickFiles(async ([f]) => { const [u] = await uploadMany([f], 2000); if (u) { list[i] = u; setSlides(id, list); } }, false);
+  }
 });
 $('#projList').addEventListener('change', (e) => {
   const row = e.target.closest('.ad-proj'); if (!row) return;
-  if (e.target.matches('[data-show]')) { const id = row.dataset.id; projState.hidden = projState.hidden.filter((x) => x !== id); if (!e.target.checked) projState.hidden.push(id); row.classList.toggle('off', !e.target.checked); }
+  if (e.target.matches('[data-show]')) { const id = row.dataset.id; projState.hidden = projState.hidden.filter((x) => x !== id); if (!e.target.checked) projState.hidden.push(id); row.classList.toggle('off', !e.target.checked); projDirty(true); }
 });
 $('#projList').addEventListener('input', (e) => {
   const row = e.target.closest('.ad-proj'); const f = e.target.dataset.f; if (!row || !f) return;
-  const id = row.dataset.id; const ed2 = (projState.edits[id] = projState.edits[id] || {});
   const v = e.target.value.trim();
-  if (f === 'tags') ed2.tags = v ? v.split(',').map((t) => t.trim()).filter(Boolean) : undefined; else ed2[f] = v || undefined;
-  Object.keys(ed2).forEach((k) => ed2[k] === undefined && delete ed2[k]);
-  if (!Object.keys(ed2).length) delete projState.edits[id];
+  setEdit(row.dataset.id, { [f]: f === 'tags' ? (v ? v.split(',').map((t) => t.trim()).filter(Boolean) : undefined) : v || undefined });
 });
-let dragId = null;
-$('#projList').addEventListener('dragstart', (e) => { const row = e.target.closest('.ad-proj'); if (!row || e.target.closest('input,textarea')) return; dragId = row.dataset.id; row.classList.add('dragging'); });
-$('#projList').addEventListener('dragend', () => { dragId = null; renderProjects(); });
+// Drag: whole projects (closed rows) and slides (inside an open project).
+let dragId = null, dragSlide = null;
+$('#projList').addEventListener('dragstart', (e) => {
+  const s = e.target.closest('.ad-slide');
+  if (s) { dragSlide = Number(s.dataset.i); s.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; return; }
+  const row = e.target.closest('.ad-proj'); if (!row || e.target.closest('input,textarea') || row.classList.contains('open')) return;
+  dragId = row.dataset.id; row.classList.add('dragging');
+});
 $('#projList').addEventListener('dragover', (e) => {
+  if (dragSlide !== null) {
+    e.preventDefault(); const over = e.target.closest('.ad-slide'); if (!over) return;
+    const to = Number(over.dataset.i); if (to === dragSlide) return;
+    const grid = over.parentNode; const dragged = grid.querySelector(`.ad-slide[data-i="${dragSlide}"]`);
+    const r = over.getBoundingClientRect(); grid.insertBefore(dragged, e.clientX > r.left + r.width / 2 ? over.nextSibling : over);
+    return;
+  }
   e.preventDefault(); const over = e.target.closest('.ad-proj'); if (!over || !dragId || over.dataset.id === dragId) return;
   const ids = orderedProjects().map((p) => p.id); const from = ids.indexOf(dragId); const to = ids.indexOf(over.dataset.id);
   ids.splice(to, 0, ids.splice(from, 1)[0]); projState.order = ids;
   const rows = $$('#projList .ad-proj'); const dragged = rows.find((r) => r.dataset.id === dragId);
   over.parentNode.insertBefore(dragged, from < to ? over.nextSibling : over);
 });
-$('#projReset').onclick = () => { projState.order = []; renderProjects(); toast('Original order. Press Save to publish.'); };
+$('#projList').addEventListener('dragend', (e) => {
+  if (dragSlide !== null) {
+    const row = e.target.closest('.ad-proj'); const id = row.dataset.id; const list = slidesOf(id);
+    const order = $$('.ad-slide', row).map((f) => Number(f.dataset.i));
+    dragSlide = null; setSlides(id, order.map((i) => list[i])); return;
+  }
+  if (dragId) { dragId = null; projDirty(true); renderProjects(); }
+});
+$('#projReset').onclick = () => { projState.order = []; projDirty(true); renderProjects(); toast('Original order. Press Save to publish.'); };
 $('#saveProjects').onclick = async () => {
   if (projState.hidden.length && !confirm(`${projState.hidden.length} project(s) will be hidden from the home page. Continue?`)) return;
-  try { await saveSite({ projects: projState }); } catch (err) { toast(err.message, true); }
+  try { await saveSite({ projects: projState }); projDirty(false); } catch (err) { toast(err.message, true); }
 };
 
 // Reviews

@@ -51,6 +51,7 @@
     }
   }
   function applySections(s){
+    if(PAGE!=='/')return;
     for(const [id,on] of Object.entries(s||{})){
       if(on!==false)continue;
       const sec=document.getElementById(id);if(sec&&sec.matches('section,div'))sec.remove();
@@ -67,7 +68,45 @@
       if(order.length)list.sort((a,b)=>{const ia=order.indexOf(a.id),ib=order.indexOf(b.id);return (ia<0?999:ia)-(ib<0?999:ib)});
       projects.splice(0,projects.length,...list);
       if(typeof renderProjects==='function'&&document.getElementById('projectGrid'))renderProjects(typeof activeCat!=='undefined'?activeCat:undefined);
+      // A case study already open (e.g. from a ?project= link) re-opens with the edited slides/video.
+      if(typeof openCase==='function'&&typeof activeCaseId!=='undefined'&&activeCaseId&&p.edits&&p.edits[activeCaseId])openCase(activeCaseId,{updateUrl:false});
     }catch(e){}
+  }
+  // Covers, videos and slides changed in /admin/ > Projects: the hero fan / reel thumbnails
+  // and, on a case-study page (/work/<slug>/), the video and the slide stack.
+  let reelObs=null;
+  function applyMedia(p){
+    const edits=(p&&p.edits)||{};
+    const swap=root=>{for(const [id,e] of Object.entries(edits)){if(!e.img)continue;root.querySelectorAll&&root.querySelectorAll(`img[src="thumbs/reel/${id}.webp"],img[src="/thumbs/reel/${id}.webp"]`).forEach(i=>{i.src=e.img})}};
+    swap(document);
+    if(!reelObs&&Object.values(edits).some(e=>e.img)){reelObs=new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)swap(n.parentNode||n)})));reelObs.observe(document.body,{childList:true,subtree:true})}
+    const id=document.body.dataset.project,e=id&&edits[id];
+    if(!e||!document.body.classList.contains('work-page'))return;
+    const media=document.querySelector('.wp-media');if(!media)return;
+    const name=(document.querySelector('.wp-hero h1')||{}).textContent||'Case study';
+    if(typeof e.youtube==='string'){
+      let box=media.querySelector('.case-yt');
+      if(!e.youtube){const sec=media.querySelector('.case-video-section');if(sec&&box)sec.remove()}
+      else if(box){box.dataset.yt=e.youtube;if(e.poster){const im=box.querySelector('img');if(im)im.src=e.poster}}
+      else{const sec=document.createElement('section');sec.className='case-video-section';sec.innerHTML=`<div class="case-video-heading"><div><p class="eyebrow">WATCH THE WALKTHROUGH</p><h3>${esc(name)}, in 90 seconds.</h3><p>A guided overview of the problem framing, design decisions and proposed experience.</p></div></div><div class="case-video-frame case-yt" data-yt="${esc(e.youtube)}"><button type="button" class="case-yt-play" aria-label="Play the ${esc(name)} video"><img src="${esc(e.poster||e.img||'')}" alt="" loading="lazy"><span class="case-yt-btn"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 24 L36 76 L80 50 Z"/></svg></span></button></div>`;media.prepend(sec)}
+    } else if(e.poster){const im=media.querySelector('.case-yt img');if(im)im.src=e.poster}
+    if(Array.isArray(e.slides)&&e.slides.length){
+      const stack=media.querySelector('.case-slide-stack');if(!stack)return;
+      const clean=u=>String(u||'').replace(/^\//,'');
+      const old=new Map();[...stack.children].forEach(c=>{const im=c.querySelector('img');if(im)old.set(clean(im.getAttribute('src')),c)});
+      const total=e.slides.length,pad=v=>String(v).padStart(2,'0');
+      const frag=document.createDocumentFragment();
+      e.slides.forEach((src,i)=>{
+        let node=old.get(clean(src));
+        if(node){node=node.cloneNode(true)}
+        else{node=document.createElement('button');node.className='case-slide';node.type='button';node.innerHTML=`<img src="${esc(src)}" alt="${esc(name)} case study slide ${i+1} of ${total}" loading="lazy"><span></span>`}
+        const b=node.matches('.case-slide')?node:node.querySelector('.case-slide');
+        if(b){b.setAttribute('aria-label',`View slide ${i+1} larger`);const sp=b.querySelector('span');if(sp)sp.textContent=`${pad(i+1)} / ${pad(total)}`}
+        frag.appendChild(node);
+      });
+      stack.replaceChildren(frag);
+      const lab=media.querySelector('.case-slide-toolbar span');if(lab)lab.textContent=lab.textContent.replace(/\d+ SLIDES/,total+' SLIDES');
+    }
   }
   function needCss(){if(!document.querySelector('link[href$="blog.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='/blog.css';document.head.appendChild(l)}}
   const fmt=iso=>new Date(iso).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -107,6 +146,7 @@
     if(!cfg)return;const sig=JSON.stringify(cfg);if(sig===current)return;current=sig;
     try{applySections(cfg.sections)}catch(e){}
     try{applyProjects(cfg.projects)}catch(e){}
+    try{applyMedia(cfg.projects)}catch(e){}
     try{applyOverrides(cfg.overrides)}catch(e){}
     try{applyBlog(cfg.blog)}catch(e){}
     try{applyBanner(cfg.banner)}catch(e){}

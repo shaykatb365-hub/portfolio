@@ -60,6 +60,13 @@ function cleanSite(input, prev) {
       const x = {};
       for (const f of ['title', 'meta', 'desc']) if (typeof e[f] === 'string' && e[f].trim()) x[f] = line(e[f], 600);
       if (Array.isArray(e.tags)) x.tags = e.tags.map((t) => line(t, 40)).filter(Boolean).slice(0, 10);
+      // Media: cover thumbnail, video poster, YouTube video ('' removes it), Behance link, slides.
+      const okImg = (u) => typeof u === 'string' && /^(assets\/|thumbs\/|\/media\/|https:\/\/)[^"'<>\s]{1,300}$/.test(u);
+      if (okImg(e.img)) x.img = e.img;
+      if (okImg(e.poster)) x.poster = e.poster;
+      if (typeof e.youtube === 'string' && (e.youtube === '' || /^[\w-]{6,20}$/.test(e.youtube))) x.youtube = e.youtube;
+      if (typeof e.url === 'string' && (e.url === '' || /^https:\/\/[^"'<>\s]{1,300}$/.test(e.url))) x.url = e.url;
+      if (Array.isArray(e.slides) && e.slides.length && e.slides.every(okImg)) x.slides = e.slides.slice(0, 80);
       if (Object.keys(x).length) edits[id] = x;
     }
     s.projects = { order: ids(p.order), hidden: ids(p.hidden), edits };
