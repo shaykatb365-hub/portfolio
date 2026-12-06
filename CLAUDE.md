@@ -8,6 +8,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 | Live site | https://shaykat-portfolio-2026.netlify.app/ |
 | Recruiter version | `/cv` (short link) or `/?for=recruiters` |
 | Back to freelance version | `/?for=clients` |
+| Behance profile link | `/be` (freelance version, tagged `utm_source=behance`) |
 | Per-company link | `/?for=recruiters&ref=acme` (tags visits for 30 days) |
 | Don't count my visits | `/?notrack=1` once per browser |
 | Private stats | `/stats.html` (needs the `STATS_KEY` env var in Netlify) |
@@ -47,7 +48,8 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 | `ratings.js` | Star ratings and notes inside each case study |
 | `views.js` | View and like counts |
 | `track.js` → `netlify/functions/track.mjs` | Event tracking (allowed event types are listed in `TYPES`) |
-| `netlify/functions/stats.mjs` + `stats.html` | Private dashboard, including approving reviews |
+| `netlify/functions/stats.mjs` + `stats.html` | Private dashboard, including approving reviews and **Unsent messages** (contact drafts, with Hide) |
+| `netlify/functions/draft.mjs` (`/api/draft`) | Unsent contact-form drafts (6 Dec): `contact.js` saves name, email, company, topic and message (never the file) 3 s after typing stops and on leaving, once there is an email or 20+ characters; marked sent on submit. Blobs store `drafts`. The form says so under Send (`.contact-form-draft`); keep that note if this stays. Off on localhost and with `?notrack=1`. |
 | `netlify/functions/rate.mjs` + `netlify/lib/ratings.mjs` | Ratings and reviews API at `/api/ratings`, plus the public summary |
 | `analytics.js` | GoatCounter |
 | `admin/` (`index.html`, `admin.js`, `admin.css`, `visual.js`, `editor.js`) + `netlify/functions/admin.mjs` | Admin panel: blog editor (visual editor in `visual.js` that keeps a Markdown copy in sync; paste from Google Docs keeps headings/bold/links/lists; Markdown view optional; SEO checks, FAQ, cover, scheduling), page text, sections + announcement bar, projects (order, hide, text, card picture, YouTube video + poster, Behance link, slides: reorder/replace/add/remove, before/after slider pairs + heading, labels, tabs), reviews, image library. `editor.js` is the click-to-edit mode loaded by `site.js` on `?edit=1`. Saves go to Netlify Blobs (`content`, `media` stores) and clear CDN cache tags; **no deploy**. |
@@ -69,6 +71,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 ## Tracking
 - Every event carries `mode`, `ref`, `vid` and `sid`. Events: pageview, case_open/close, video_play, interact, category, resume_open/download, certs_open, cert_download, share, click (outbound), contact_open/start/sent, rate, reel_open, `ui` (any other click, by label or `data-track`), service_click, faq_open, review_start, review_sent, leave (sections seen and scroll depth).
 - To track a new event, add its type to `TYPES` in `track.mjs` or it gets rejected with a 400.
+- **Bots are hidden by default** (6 Dec): `splitPeople()` in `stats.mjs` drops every visit with no sign of a person (no tap, click, key, wheel or scroll, no action event; `case_open` on a `/work/` page doesn't count, it fires on load) and any visit with `navigator.webdriver`. These are mostly email link scanners (Microsoft Safe Links etc. open `/cv` links from data centres, ~27 s, 0% scroll) and Meta/WhatsApp link checkers. `stats.html` shows how many were hidden, with "Show them" (`?all=1`). `leave` now carries `acts` (real input count), `pageview` carries `wd`; `contact_start` fires on the first typed character, not on focus.
 - `stats.html` has the freelance-vs-recruiter table, top clicks per version, services → project and FAQ opens.
 - Latest activity on `stats.html` groups events (last 1,200, built in the browser from `recent`): **By visitor** (a company `ref` merges all its devices, otherwise one browser `vid`; each visit `sid` inside, `ui` clicks counted not listed, 🔥 = contact started/sent, resume opened or 3+ visits), **By source** (company links, search, social, portfolio sites, other, direct) and **Timeline**.
 
