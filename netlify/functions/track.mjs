@@ -53,6 +53,8 @@ export default async (req, context) => {
     slides: num(body.slides, 500),
     video: num(body.video, 100),
     engaged: num(body.engaged, 6 * 3600),
+    acts: body.type === 'leave' ? num(body.acts, 100000) : undefined,
+    wd: isView && body.wd === 1 ? true : undefined,
     layout: ['compare', 'chapters', 'slides'].includes(body.layout) ? body.layout : '',
     sliders: num(body.sliders, 50),
     tabs: num(body.tabs, 500),

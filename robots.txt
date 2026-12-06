@@ -2,6 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /stats.html
+Disallow: /admin/
 
 # AI crawlers, listed explicitly so the intent is clear.
 # OpenAI (ChatGPT search + training)
@@ -39,5 +40,7 @@ User-agent: Amazonbot
 User-agent: YouBot
 Allow: /
 Disallow: /stats.html
+Disallow: /admin/
 
 Sitemap: https://shaykat-portfolio-2026.netlify.app/sitemap.xml
+Sitemap: https://shaykat-portfolio-2026.netlify.app/blog-sitemap.xml

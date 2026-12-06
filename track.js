@@ -52,7 +52,9 @@
   const utm=['source','medium','campaign'].map(k=>clean(url.searchParams.get('utm_'+k))).join('|').replace(/^\|+$/,'');
   const visits=(parseInt(store.get('pf_visits')||'0',10)||0)+1;store.set('pf_visits',String(visits));
   let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-  send('pageview',{referrer,firstVisit,project:url.searchParams.get('project')||'',w:innerWidth,sh:screen.height,utm,visits,lang:(navigator.language||'').slice(0,12),tz,page:location.pathname});
+  send('pageview',{referrer,firstVisit,project:url.searchParams.get('project')||'',w:innerWidth,sh:screen.height,utm,visits,lang:(navigator.language||'').slice(0,12),tz,page:location.pathname,wd:navigator.webdriver?1:0});
+  // Real input (tap, click, key, wheel). Link scanners and bots never produce any.
+  let acts=0;['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{acts++},{passive:true,capture:true}));
 
   // Home page: how far down people scroll and which sections they actually see.
   let maxScroll=0;const seen=new Set();
@@ -66,7 +68,8 @@
   let engaged=0,since=document.visibilityState==='visible'?Date.now():0;
   // First interaction with the contact form (shows interest even without sending).
   const cf=document.getElementById('contactForm');
-  if(cf)cf.addEventListener('focusin',()=>send('contact_start'),{once:true});
+  // Counted on the first typed character, not on focus: some link scanners focus form fields.
+  if(cf)cf.addEventListener('input',()=>send('contact_start'),{once:true});
 
   // 2. Case studies: open, how far they got, how long they stayed
   const overlay=document.getElementById('caseOverlay');
@@ -204,7 +207,7 @@
     closeCurrent();
     if(since){engaged+=Date.now()-since;since=0}
     const s=Math.round((Date.now()-started)/1000);
-    if(s-lastSent>=5){lastSent=s;send('leave',{seconds:s,engaged:Math.round(engaged/1000),depth:maxScroll,detail:[...seen].join(',')})}
+    if(s-lastSent>=5){lastSent=s;send('leave',{seconds:s,engaged:Math.round(engaged/1000),depth:maxScroll,acts,detail:[...seen].join(',')})}
   });
 
   // Closing or leaving a case-study page (some browsers skip visibilitychange on unload).

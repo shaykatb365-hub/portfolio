@@ -34,7 +34,7 @@
   const count=document.getElementById('reelCount');if(count)count.textContent=projects.length;
 
   reel.addEventListener('error',e=>{const img=e.target;if(img.tagName==='IMG'&&img.dataset.fallback&&img.src.indexOf(img.dataset.fallback)<0)img.src=img.dataset.fallback},true);
-  reel.addEventListener('click',e=>{const c=e.target.closest('.reel-card');if(c&&typeof openCase==='function')openCase(c.dataset.id)});
+  reel.addEventListener('click',e=>{const c=e.target.closest('.reel-card');if(c&&typeof pfGo==='function')pfGo(c.dataset.id)});
 
   // Pause when off-screen or when the visitor presses Pause.
   const toggle=document.getElementById('reelToggle');let userPaused=false;
@@ -109,7 +109,7 @@
   }
   function closePreview(){prev.classList.remove('on');previewOpen=false;hot=null;setTimeout(()=>{if(!hot)fan.classList.remove('fan-paused')},380)}
   fan.addEventListener('click',e=>{const c=e.target.closest('.fan-card');if(c){e.stopPropagation();openPreview(c)}});
-  prev.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.target.closest('.fp-close'))return closePreview();closePreview();if(typeof openCase==='function')openCase(prev.dataset.id)});
+  prev.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.target.closest('.fp-close'))return closePreview();closePreview();if(typeof pfGo==='function')pfGo(prev.dataset.id)});
   document.addEventListener('click',e=>{if(previewOpen&&!prev.contains(e.target))closePreview()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&previewOpen)closePreview()});
 })();

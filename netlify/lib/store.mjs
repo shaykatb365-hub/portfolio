@@ -6,3 +6,9 @@ export function eventStore(context) {
   const env = context?.deploy?.context;
   return getStore(!env || env === 'production' ? 'events' : 'events-preview');
 }
+
+// Unsent contact-form drafts (see functions/draft.mjs).
+export function draftStore(context) {
+  const env = context?.deploy?.context;
+  return getStore(!env || env === 'production' ? 'drafts' : 'drafts-preview');
+}

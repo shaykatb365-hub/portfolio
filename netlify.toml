@@ -25,10 +25,28 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+# Admin panel (/admin/): never indexed. Edits there save to Netlify Blobs, so they need no deploy.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
+[[redirects]]
+  from = "/admin"
+  to = "/admin/"
+  status = 301
+  force = true
+
 # Short recruiter link for the resume and job applications: /cv opens the recruiter version.
 [[redirects]]
   from = "/cv"
   to = "/?for=recruiters"
+  status = 302
+
+# Short link for the Behance profile: freelance version, tagged so stats show visits from Behance.
+[[redirects]]
+  from = "/be"
+  to = "/?for=clients&utm_source=behance&utm_campaign=profile"
   status = 302
 
 # Repo notes are not part of the public site.

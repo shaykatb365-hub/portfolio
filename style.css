@@ -1394,3 +1394,6 @@ body.cta-bar-on .m-fabs,body.cta-bar-on .doc-fab{opacity:0;pointer-events:none;t
   .lm-replay{display:none}
 }
 .cx-logo-view img[hidden]{display:none}
+
+/* Contact form: note that drafts are saved (6 Dec) */
+.contact-form-draft{margin:12px 0 0;color:var(--faint);font-size:12px;line-height:1.45}

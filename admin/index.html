@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · Shaykat Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/blog.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div class="ad-login" id="login" hidden>
+  <form id="loginForm" class="ad-card">
+    <img src="/assets/inkdec-logo.png" alt="" width="54">
+    <h1>Admin</h1>
+    <p>Use the same password as your stats page (<code>STATS_KEY</code>, or <code>ADMIN_KEY</code> if you set one in Netlify).</p>
+    <label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
+    <label class="ad-check"><input type="checkbox" id="remember" checked> Keep me signed in on this device</label>
+    <button class="ad-btn ad-primary" type="submit">Sign in</button>
+    <p class="ad-err" id="loginErr" role="alert"></p>
+  </form>
+</div>
+
+<div class="ad-app" id="app" hidden>
+  <aside class="ad-side">
+    <a class="ad-logo" href="/" target="_blank" rel="noopener"><img src="/assets/inkdec-logo.png" alt=""><span>Admin</span></a>
+    <nav id="tabs">
+      <button data-tab="home" class="on"><span>⌂</span>Home</button>
+      <button data-tab="blog"><span>✎</span>Blog</button>
+      <button data-tab="pagetext"><span>T</span>Page text</button>
+      <button data-tab="sections"><span>▤</span>Sections &amp; bar</button>
+      <button data-tab="projects"><span>▦</span>Projects</button>
+      <button data-tab="reviews"><span>★</span>Reviews <b id="pendingBadge" hidden></b></button>
+      <button data-tab="media"><span>▣</span>Images</button>
+      <button data-tab="help"><span>?</span>Help</button>
+    </nav>
+    <div class="ad-side-foot">
+      <a href="/stats.html" target="_blank" rel="noopener">Visitor stats ↗</a>
+      <a href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button id="logout" type="button">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="ad-main">
+    <!-- HOME -->
+    <section data-view="home" class="ad-view on">
+      <header class="ad-head"><div><p class="ad-eyebrow">WELCOME BACK</p><h1>What do you want to change?</h1></div></header>
+      <div class="ad-tiles">
+        <button class="ad-tile" data-go="blog-new"><b>✎</b><strong>Write a blog post</strong><small>Goes live in seconds. No deploy, no credits.</small></button>
+        <a class="ad-tile" href="/?edit=1" target="_blank" rel="noopener"><b>T</b><strong>Edit text on the home page</strong><small>Click any heading, paragraph or button and type.</small></a>
+        <button class="ad-tile" data-go="sections"><b>▤</b><strong>Show or hide sections</strong><small>And the announcement bar at the top.</small></button>
+        <button class="ad-tile" data-go="projects"><b>▦</b><strong>Reorder or edit projects</strong><small>Titles, descriptions, tags, order, hide.</small></button>
+        <button class="ad-tile" data-go="reviews"><b>★</b><strong>Approve reviews</strong><small id="homeReviews">New reviews wait here for you.</small></button>
+        <button class="ad-tile" data-go="media"><b>▣</b><strong>Images</strong><small>Upload once, use anywhere in posts.</small></button>
+      </div>
+      <div class="ad-card ad-note">
+        <h3>Everything here is free to use</h3>
+        <p>Saving in this panel never redeploys the site, so it uses no deploy credits. Pages are kept at Netlify's cache and refreshed only when you save. Only code changes (new case studies, new page designs) still need a deploy.</p>
+      </div>
+      <div class="ad-card" id="homePosts"></div>
+    </section>
+
+    <!-- BLOG LIST -->
+    <section data-view="blog" class="ad-view">
+      <header class="ad-head"><div><p class="ad-eyebrow">BLOG</p><h1>Posts</h1></div><div class="ad-head-actions"><a class="ad-btn" href="/blog/" target="_blank" rel="noopener">View blog ↗</a><button class="ad-btn ad-primary" data-go="blog-new">+ New post</button></div></header>
+      <div class="ad-filter" id="postFilter"><button class="on" data-f="all">All</button><button data-f="published">Published</button><button data-f="scheduled">Scheduled</button><button data-f="draft">Drafts</button></div>
+      <div id="postList" class="ad-list"></div>
+    </section>
+
+    <!-- POST EDITOR -->
+    <section data-view="editor" class="ad-view">
+      <header class="ad-head ad-editor-head">
+        <div><button class="ad-link" data-go="blog">← All posts</button><p class="ad-status" id="edStatus"></p></div>
+        <div class="ad-head-actions">
+          <button class="ad-btn" id="edPreviewBtn" type="button" hidden>Preview</button>
+          <button class="ad-btn" id="edDraft" type="button">Save draft</button>
+          <button class="ad-btn ad-primary" id="edPublish" type="button">Publish</button>
+        </div>
+      </header>
+      <div class="ad-editor">
+        <div class="ad-write">
+          <ol class="ad-steps"><li>Give it a title</li><li>Write a short summary</li><li>Write the post</li><li>Add a cover picture, then press <b>Publish</b></li></ol>
+          <textarea class="ad-title" id="edTitle" rows="1" placeholder="Your post title" maxlength="160"></textarea>
+          <textarea class="ad-desc" id="edDesc" rows="2" maxlength="300" placeholder="Summary: one or two sentences about the post. Shown under the title and in Google."></textarea>
+          <div class="ad-toolbar" id="vToolbar" role="toolbar" aria-label="Formatting">
+            <button data-v="p" title="Normal text">Text</button><button data-v="h2" title="Heading (or type ## and space)">Heading</button><button data-v="h3" title="Smaller heading">Sub-heading</button><span class="ad-tsep"></span><button data-v="b" title="Bold (Ctrl+B)"><b>B</b></button><button data-v="i" title="Italic (Ctrl+I)"><i>I</i></button><button data-v="link" title="Link (Ctrl+K)">🔗 Link</button><span class="ad-tsep"></span><button data-v="ul" title="Bullet list (or type - and space)">• List</button><button data-v="ol" title="Numbered list">1. List</button><button data-v="quote" title="Quote">“ Quote</button><span class="ad-tsep"></span><button data-v="img" class="ad-tins" title="Add a picture (or paste / drop one)">🖼 Picture</button><button data-v="yt" class="ad-tins" title="Add a YouTube video">▶ Video</button><button data-v="box" class="ad-tins" title="Highlighted tip box">💡 Tip box</button><button data-v="btn" class="ad-tins" title="Orange button, e.g. Start a project">⬭ Button</button><button data-v="table" class="ad-tins" title="Table">▦ Table</button><button data-v="hr" title="Divider line">―</button><span class="ad-tsep"></span><button data-v="undo" title="Undo (Ctrl+Z)">↶</button><button data-v="redo" title="Redo">↷</button>
+          </div>
+          <div class="ad-pane">
+            <div id="edVisual" class="ad-visual bp-content" contenteditable="true" spellcheck="true" data-placeholder="Start writing here. Paste from Google Docs or Word and the formatting comes along. Drop pictures straight in."></div>
+            <textarea id="edBody" class="ad-body" spellcheck="true" hidden placeholder="Markdown"></textarea>
+            <div id="edPreview" class="ad-preview bp-content" hidden></div>
+          </div>
+          <div class="ad-under"><p class="ad-hint" id="edCount"></p><button class="ad-link" type="button" id="edMode">Switch to Markdown</button></div>
+
+        </div>
+        <aside class="ad-meta">
+          <div class="ad-card">
+            <h3>Publish</h3>
+            <select id="edState" hidden><option value="draft">Draft</option><option value="published">Published</option></select>
+            <p class="ad-hint" id="edWhere">Drafts are only visible to you here.</p>
+            <details class="ad-more"><summary>Publish later or change the date</summary><label>Date and time <small>(a future date schedules it)</small><input type="datetime-local" id="edDate"></label></details>
+            <div class="ad-row"><a class="ad-btn ad-sm" id="edView" target="_blank" rel="noopener" hidden>View live ↗</a><button class="ad-btn ad-sm ad-danger" id="edDelete" type="button" hidden>Delete</button></div>
+          </div>
+          <div class="ad-card">
+            <h3>Cover picture</h3>
+            <div class="ad-cover" id="edCover"></div>
+            <div class="ad-row"><button class="ad-btn ad-sm ad-primary" id="edCoverUp" type="button">Upload</button><button class="ad-btn ad-sm" id="edCoverPick" type="button">From library</button><button class="ad-btn ad-sm" id="edCoverClear" type="button" hidden>Remove</button></div>
+            <label>What the picture shows <small>(for Google and screen readers)</small><input id="edCoverAlt" placeholder="e.g. Dashboard redesign, before and after"></label>
+          </div>
+          <details class="ad-card ad-fold">
+            <summary><h3>Google &amp; SEO <span class="ad-score" id="seoScore"></span></h3><small>Optional. A checklist that helps the post rank.</small></summary>
+            <label>Focus keyword <small>what someone would type into Google</small><input id="edFocus" placeholder="e.g. saas dashboard design"></label>
+            <div class="ad-serp" id="serp"></div>
+            <label>Link (slug)<div class="ad-slug"><span>/blog/</span><input id="edSlug" placeholder="auto from title"></div></label>
+            <label>Google title <small id="seoTitleCount"></small><input id="edSeoTitle" maxlength="70" placeholder="Leave empty to use the post title"></label>
+            <ul class="ad-checks" id="seoChecks"></ul>
+            <label class="ad-check"><input type="checkbox" id="edNoindex"> Hide this post from Google (noindex)</label>
+          </details>
+</div>
+          <div class="ad-card">
+            <h3>Topics</h3>
+            <input id="edTags" placeholder="e.g. UX design, SaaS, Dashboards">
+            <p class="ad-hint">Separate with commas. Posts with the same topic link to each other.</p>
+          </div>
+          <details class="ad-card ad-fold">
+            <summary><h3>Questions &amp; answers</h3><small>Optional. Shown at the end and in Google / AI answers.</small></summary>
+            <div id="edFaq"></div>
+            <button class="ad-btn ad-sm" id="edFaqAdd" type="button">+ Add a question</button>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PAGE TEXT -->
+    <section data-view="pagetext" class="ad-view">
+      <header class="ad-head"><div><p class="ad-eyebrow">PAGE TEXT</p><h1>Text you changed on the site</h1></div><div class="ad-head-actions"><a class="ad-btn ad-primary" href="/?edit=1" target="_blank" rel="noopener">Edit the home page ↗</a></div></header>
+      <div class="ad-card ad-note"><p><b>How it works:</b> open the home page in edit mode, click any heading, paragraph, button or link and type. Press <b>Save &amp; publish</b> in the bar at the bottom. Your changes are listed here, and you can undo any of them.</p><p class="ad-hint">Tip: the freelance and recruiter versions show different text in some places. Open <a href="/?for=recruiters&amp;edit=1" target="_blank" rel="noopener">the recruiter version in edit mode</a> to change those (then <a href="/?for=clients" target="_blank" rel="noopener">switch back</a>).</p></div>
+      <div id="overrideList" class="ad-list"></div>
+    </section>
+
+    <!-- SECTIONS -->
+    <section data-view="sections" class="ad-view">
+      <header class="ad-head"><div><p class="ad-eyebrow">SECTIONS</p><h1>Sections, bar and blog</h1></div><div class="ad-head-actions"><button class="ad-btn ad-primary" id="saveSections">Save &amp; publish</button></div></header>
+      <div class="ad-grid2">
+        <div class="ad-card"><h3>Home page sections</h3><p class="ad-hint">Switch off to hide a section (and its menu link). Nothing is deleted.</p><div id="sectionToggles"></div></div>
+        <div class="ad-card"><h3>Announcement bar</h3><p class="ad-hint">A slim orange bar at the top of every page, e.g. “Booking projects for January”.</p>
+          <label class="ad-check"><input type="checkbox" id="bnOn"> Show the bar</label>
+          <label>Message<input id="bnText" maxlength="200" placeholder="Now booking new projects for January"></label>
+          <label>Button text<input id="bnLabel" maxlength="40" placeholder="Start a project"></label>
+          <label>Button link<input id="bnLink" placeholder="/?contact=1 or https://…"></label>
+        </div>
+        <div class="ad-card"><h3>Blog on the home page</h3>
+          <label class="ad-check"><input type="checkbox" id="blNav"> “Blog” link in the menu</label>
+          <label class="ad-check"><input type="checkbox" id="blHome"> “From the blog” section above Contact</label>
+          <label>Section title <small>last word turns orange</small><input id="blTitle" maxlength="80"></label>
+          <label>Posts to show<select id="blCount"><option>2</option><option>3</option><option>4</option><option>6</option></select></label>
+          <label>Blog intro (top of /blog/ and in Google)<textarea id="blIntro" rows="3" maxlength="300"></textarea></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section data-view="projects" class="ad-view">
+      <header class="ad-head"><div><p class="ad-eyebrow">PROJECTS</p><h1>Order, text and visibility</h1></div><div class="ad-head-actions"><button class="ad-btn" id="projReset">Reset order</button><button class="ad-btn ad-primary" id="saveProjects">Save &amp; publish</button></div></header>
+      <p class="ad-hint">Drag cards (or use the arrows) to reorder. Changes show on the home page cards. Case-study pages and slides still change with a deploy.</p>
+      <div id="projList" class="ad-list"></div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section data-view="reviews" class="ad-view">
+      <header class="ad-head"><div><p class="ad-eyebrow">REVIEWS</p><h1>Kind words</h1></div></header>
+      <div class="ad-filter" id="revFilter"><button class="on" data-f="pending">Waiting</button><button data-f="approved">Live</button><button data-f="hidden">Hidden</button><button data-f="spam">Spam</button></div>
+      <div id="revList" class="ad-list"></div>
+    </section>
+
+    <!-- MEDIA -->
+    <section data-view="media" class="ad-view">
+      <header class="ad-head"><div><p class="ad-eyebrow">IMAGES</p><h1>Image library</h1></div><div class="ad-head-actions"><button class="ad-btn ad-primary" id="mediaUp">Upload images</button></div></header>
+      <p class="ad-hint">Pictures are shrunk to WebP (max 1600px wide) before upload, so pages stay fast and use little bandwidth.</p>
+      <div id="mediaGrid" class="ad-media"></div>
+    </section>
+
+    <!-- HELP -->
+    <section data-view="help" class="ad-view">
+      <header class="ad-head"><div><p class="ad-eyebrow">HELP</p><h1>How this works</h1></div></header>
+      <div class="ad-card ad-prose">
+        <h3>Writing posts that rank</h3>
+        <ul>
+          <li>Pick one <b>focus keyword</b> per post, the phrase a client would search (“SaaS dashboard design tips”). Use it in the title, the first paragraph, one H2 and the link.</li>
+          <li>Aim for 800+ words with H2 sections. Posts with 3+ sections get a table of contents automatically.</li>
+          <li>Add 2 to 4 <b>FAQ</b> questions. They are marked up for Google and AI assistants.</li>
+          <li>Link to your case studies (e.g. <code>[OMAF ERP](/work/omaf-water-erp/)</code>) and end with a button (<code>[Start a project](/?contact=1){button}</code>).</li>
+          <li>Every image needs a short description (alt text).</li>
+        </ul>
+        <h3>What Google sees</h3>
+        <p>Each post is a real page at <code>/blog/your-link/</code> with its own title, description, share image, structured data (BlogPosting, FAQ, breadcrumbs), RSS feed (<code>/blog/feed.xml</code>) and sitemap (<code>/blog-sitemap.xml</code>, already listed in robots.txt). Add the blog sitemap once in Search Console.</p>
+        <h3>Credits</h3>
+        <p>Saving here costs no deploy. Visitors load pages from Netlify's cache; the server only rebuilds a page after you save. A normal month of posting should use well under 1 credit.</p>
+        <h3>Formatting cheat sheet</h3>
+        <pre>## Section heading
+**bold**  *italic*  [link text](https://…)
+- bullet      1. numbered
+&gt; quote
+![What the picture shows](/media/….webp "Caption")
+@youtube VIDEO_ID  Optional caption
+:::tip Title
+Highlighted box (also :::note, :::warning)
+:::
+[Button text](/?contact=1){button}</pre>
+        <h3>Password</h3>
+        <p>The admin uses <code>STATS_KEY</code>. To give it its own password, add <code>ADMIN_KEY</code> in Netlify (Site configuration → Environment variables). It works from the next deploy.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="ad-toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filePick" accept="image/*" multiple hidden>
+<dialog id="ask" class="ad-dialog ad-ask"><form method="dialog" id="askForm"><header><h3 id="askTitle"></h3><button value="cancel" aria-label="Close" formnovalidate>×</button></header><div class="ad-ask-body" id="askBody"></div><footer><button class="ad-btn" value="cancel" formnovalidate>Cancel</button><button class="ad-btn ad-primary" value="ok">Add</button></footer></form></dialog>
+<dialog id="picker" class="ad-dialog"><form method="dialog"><header><h3>Choose an image</h3><button value="x" aria-label="Close">×</button></header><div id="pickerGrid" class="ad-media"></div></form></dialog>
+<script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

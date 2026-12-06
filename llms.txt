@@ -43,6 +43,10 @@
 - [VIXII Pop-Up — Email & Invite Design](https://shaykat-portfolio-2026.netlify.app/work/vixii-email-design/): Social & marketing, 2026 · United Kingdom. Email marketing and digital invite design for VIXII Rooms — a pop-up in Marylebone, London.
 - [Art in Context](https://shaykat-portfolio-2026.netlify.app/work/art-in-context/): Social & marketing, 2026 · Design exercise. A curatorial design exercise for MeMeraki — placing Indian folk and craft artworks into three fully realised interior aesthetics.
 
+## Blog
+
+- [Blog](https://shaykat-portfolio-2026.netlify.app/blog/): articles on product design, UX, websites and SaaS dashboards. Feed: https://shaykat-portfolio-2026.netlify.app/blog/feed.xml
+
 ## FAQ
 
 - Do you work with clients outside India? Yes. I'm based in Kolkata, India, and work remotely. Past clients and employers are in the US, the UK, Germany, Indonesia (Bali) and Uzbekistan. My working hours overlap well with Europe and the Middle East, and I can make calls work for US time zones.
