@@ -35,7 +35,7 @@
   }
   render(null);
   if(!local)fetch(API).then(r=>r.ok?r.json():null).then(d=>{if(d)render(d)}).catch(()=>{});
-  grid.addEventListener('click',e=>{const b=e.target.closest('[data-case-open]');if(b&&typeof openCase==='function')openCase(b.dataset.caseOpen)});
+  grid.addEventListener('click',e=>{const b=e.target.closest('[data-case-open]');if(b&&typeof pfGo==='function')pfGo(b.dataset.caseOpen)});
 
   // The form stays folded behind a button so the section stays short.
   // Phones: it opens as a bottom sheet over the page (reviews stay visible above it),
