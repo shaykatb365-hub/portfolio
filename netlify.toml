@@ -31,11 +31,7 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-cache"
-[[redirects]]
-  from = "/admin"
-  to = "/admin/"
-  status = 301
-  force = true
+# No /admin -> /admin/ redirect: Netlify matches rules with or without the trailing slash, so it looped. Netlify adds the slash itself.
 
 # Short recruiter link for the resume and job applications: /cv opens the recruiter version.
 [[redirects]]
