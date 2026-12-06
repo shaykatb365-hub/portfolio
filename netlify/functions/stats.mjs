@@ -36,6 +36,36 @@ async function loadEvents(store, days) {
   return events;
 }
 
+// Link scanners and bots: email security (Microsoft Safe Links, Proofpoint...), chat apps
+// (WhatsApp, Facebook, LinkedIn) and crawlers open shared links in a real-looking Chrome,
+// sit ~25 s and leave without scrolling, tapping or clicking. A visit counts as a person
+// only once it shows a sign of one: a click/tap/key/scroll, or any action event.
+const PERSON_EVENTS = new Set([
+  'case_close', 'video_play', 'category', 'resume_open', 'resume_download', 'certs_open', 'cert_download',
+  'share', 'click', 'contact_open', 'contact_sent', 'rate', 'reel_open', 'interact', 'ui', 'faq_open',
+  'review_start', 'review_sent', 'service_click',
+]);
+export function splitPeople(events) {
+  const info = new Map(); // sid -> {person, webdriver, vid}
+  for (const e of events) {
+    if (!e.sid) continue;
+    const s = info.get(e.sid) || { person: false, webdriver: false, vid: e.vid };
+    info.set(e.sid, s);
+    if (e.type === 'pageview' && e.wd) s.webdriver = true;
+    if (PERSON_EVENTS.has(e.type)) s.person = true;
+    // A case-study page opens its case on load, so only a popup open counts.
+    if (e.type === 'case_open' && e.layout !== 'page') s.person = true;
+    // Newer visits report real input (acts); older ones only how far they scrolled.
+    if (e.type === 'leave' && (e.acts !== undefined ? e.acts > 0 : e.depth > 0)) s.person = true;
+  }
+  const bots = new Set();
+  for (const [sid, s] of info) if (s.webdriver || !s.person) bots.add(sid);
+  const people = events.filter((e) => !e.sid || !bots.has(e.sid));
+  const peopleVids = new Set(people.map((e) => e.vid).filter(Boolean));
+  const botVids = new Set([...bots].map((sid) => info.get(sid).vid).filter((v) => v && !peopleVids.has(v)));
+  return { people, hidden: { sessions: bots.size, visitors: botVids.size } };
+}
+
 const inc = (obj, key, by = 1) => {
   if (!key) return;
   obj[key] = (obj[key] || 0) + by;
@@ -298,7 +328,11 @@ export default async (req, context) => {
 
   const url = new URL(req.url);
   const days = Math.max(1, Math.min(90, parseInt(url.searchParams.get('days') || '30', 10) || 30));
-  const events = await loadEvents(eventStore(context), days);
+  const allEvents = await loadEvents(eventStore(context), days);
+  // By default the dashboard shows people only; ?all=1 includes link scanners and bots.
+  const split = splitPeople(allEvents);
+  const showAll = url.searchParams.get('all') === '1';
+  const events = showAll ? allEvents : split.people;
   let ratings = { projects: {}, reviews: [] };
   try {
     const rs = ratingStore(context);
@@ -315,8 +349,8 @@ export default async (req, context) => {
   // Public view counts: make sure every case study opened in this window is counted
   // (catches views from before the counter existed). Cheap: only new pairs are written.
   try {
-    const pairs = events.filter((e) => e.vid && e.project && (e.type === 'case_open' || e.type === 'pageview')).map((e) => [e.project, e.vid]);
+    const pairs = split.people.filter((e) => e.vid && e.project && (e.type === 'case_open' || e.type === 'pageview')).map((e) => [e.project, e.vid]);
     await seedViews(viewStore(context), pairs);
   } catch {}
-  return json({ days, generatedAt: new Date().toISOString(), ...summarize(events), ratings });
+  return json({ days, generatedAt: new Date().toISOString(), showAll, hidden: split.hidden, ...summarize(events), ratings });
 };

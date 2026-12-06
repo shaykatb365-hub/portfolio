@@ -34,9 +34,17 @@ h2{font-family:var(--display);font-size:20px;letter-spacing:-.02em;margin:0 0 4p
 .two{grid-template-columns:1fr;margin-bottom:14px}
 @media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
 .full{margin-bottom:14px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:14px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;margin-top:24px}
+@media (max-width:600px){.bars div[data-n]::after{font-size:9px}.bars.hours div[data-n]::after{display:none}.bars.hours div.sel[data-n]::after{display:block}}
 .bars div{flex:1;background:var(--orange-soft);border-top:2px solid var(--orange);border-radius:3px 3px 0 0;min-height:2px;position:relative}
 .bars div:hover{background:rgba(248,132,0,.3)}
+.bars div[data-n]::after{content:attr(data-n);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;font-size:10px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+.bars.dense div[data-n]::after{display:none}
+.bars.dense div.sel[data-n]::after,.bars div.sel[data-n]::after{display:block;color:var(--orange);font-weight:600}
+.bars div.sel{background:rgba(248,132,0,.32)}
+.bars-read{min-height:18px;font-size:12px;color:var(--muted);margin-top:6px}
+.bots-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--muted)}
+.bots-note button{background:none;border:0;padding:0;color:var(--orange);font:inherit;cursor:pointer;text-decoration:underline}
 .bars-x{display:flex;justify-content:space-between;color:var(--faint);font-size:11px;margin-top:6px}
 .table-wrap{overflow-x:auto;margin:0 -4px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -110,12 +118,14 @@ tr:last-child td{border-bottom:0}
       </div>
     </header>
 
+    <p class="bots-note" id="botsNote" hidden></p>
     <div class="grid kpis" id="kpis"></div>
 
     <div class="card full">
       <h2>Visitors per day</h2>
       <div class="bars" id="bars"></div>
       <div class="bars-x" id="barsX"></div>
+      <div class="bars-read" id="barsRead">Tap a bar to see its number.</div>
     </div>
 
     <div class="card full">
@@ -163,6 +173,7 @@ tr:last-child td{border-bottom:0}
         <h2>Busiest hours</h2>
         <p class="sub">When visits start, in your time zone.</p>
         <div class="bars hours" id="hours"></div>
+        <div class="bars-read" id="hoursRead">Tap a bar to see its number.</div>
         <div class="bars-x"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
       </div>
     </div>
@@ -221,13 +232,15 @@ tr:last-child td{border-bottom:0}
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-  let key=ls.get('pf_stats_key')||'';let days=30;let feedMode='visitor';let titles={};
+  let key=ls.get('pf_stats_key')||'';let days=30;let feedMode='visitor';let showBots=false;let titles={};
 
   // Project titles come straight from the site's own project list.
   fetch('script.js').then(r=>r.text()).then(t=>{for(const m of t.matchAll(/\{id:'([^']+)',title:'([^']+)'/g))titles[m[1]]=m[2]}).catch(()=>{});
   const title=id=>id==='client'?'Client / colleague review':(titles[id]||id);
 
   const fmtSec=s=>{if(s==null)return'–';if(s<60)return s+'s';const m=Math.floor(s/60);return m<60?m+'m '+(s%60)+'s':Math.floor(m/60)+'h '+(m%60)+'m'};
+  const fmtDay=k=>new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  const fmtHour=h=>new Date(2000,0,1,h).toLocaleTimeString(undefined,{hour:'numeric'});
   const fmtTime=iso=>{const d=new Date(iso);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
   const ACTION_LABELS={resume_open:'Opened resume',resume_download:'Downloaded resume',certs_open:'Opened certificates',cert_download:'Downloaded a certificate',contact_sent:'Sent the contact form',contact_open:'Opened the contact form',contact_start:'Started typing in the contact form',rate:'Rated a project',share:'Copied a project link',category:'Switched category',ui:'Other clicks',faq_open:'Opened an FAQ question',review_start:'Started a review',review_sent:'Sent a review',service_click:'Opened a project from Services'};
   const CLICK_LABELS={behance:'Clicked Behance',linkedin:'Clicked LinkedIn',email:'Clicked email'};
@@ -235,7 +248,7 @@ tr:last-child td{border-bottom:0}
   async function load(){
     $('#refresh').textContent='Loading…';
     try{
-      const res=await fetch('/.netlify/functions/stats?days='+days,{headers:{'x-stats-key':key}});
+      const res=await fetch('/.netlify/functions/stats?days='+days+(showBots?'&all=1':''),{headers:{'x-stats-key':key}});
       const data=await res.json().catch(()=>({error:'Unexpected response ('+res.status+')'}));
       if(!res.ok){if(res.status===401){ls.del('pf_stats_key');showGate(data.error)}else showGate(data.error||'Could not load stats.');return}
       ls.set('pf_stats_key',key);
@@ -252,11 +265,19 @@ tr:last-child td{border-bottom:0}
       ,['Engaged time',fmtSec(t.avgEngagedSeconds)],['Avg. scroll',t.avgScroll==null?'–':t.avgScroll+'%'],['New / returning',`${t.newVisitors||0} / ${t.returningVisits||0}`],['Contact started / sent',`${t.contactStarts||0} / ${t.contactSent||0}`]
     ].map(([l,v])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join('');
 
+    // Link scanners and bots (no scroll, tap or click) are hidden unless asked for.
+    {const h=d.hidden||{sessions:0,visitors:0},n=$('#botsNote');n.hidden=!h.sessions;
+      n.innerHTML=h.sessions?(d.showAll
+        ?`<span>Showing everything, including <strong>${h.sessions}</strong> visit${h.sessions===1?'':'s'} with no sign of a person.</span><button type="button" data-bots="0">Hide them</button>`
+        :`<span>Hidden: <strong>${h.sessions}</strong> visit${h.sessions===1?'':'s'} (${h.visitors} visitor${h.visitors===1?'':'s'}) that never scrolled, tapped or clicked. These are mostly email link scanners, chat-app previews and bots.</span><button type="button" data-bots="1">Show them</button>`):'';}
+
     // Daily bars, with empty days filled in
     const map=Object.fromEntries(d.daily.map(x=>[x.day,x]));const daysArr=[];
     for(let i=d.days-1;i>=0;i--){const k=new Date(Date.now()-i*864e5).toISOString().slice(0,10);daysArr.push({day:k,visitors:(map[k]||{}).visitors||0})}
     const max=Math.max(1,...daysArr.map(x=>x.visitors));
-    $('#bars').innerHTML=daysArr.map(x=>`<div style="height:${Math.max(1.5,x.visitors/max*100)}%" title="${x.day}: ${x.visitors} visitor${x.visitors===1?'':'s'}"></div>`).join('');
+    $('#bars').classList.toggle('dense',daysArr.length>31);
+    $('#bars').innerHTML=daysArr.map(x=>`<div style="height:${Math.max(1.5,x.visitors/max*100)}%"${x.visitors?` data-n="${x.visitors}"`:''} data-read="${fmtDay(x.day)}: ${x.visitors} visitor${x.visitors===1?'':'s'}" title="${x.day}: ${x.visitors} visitor${x.visitors===1?'':'s'}"></div>`).join('');
+    $('#barsRead').textContent=daysArr.length>31?'Tap a bar to see its number.':'Tap a bar for the date.';
     $('#barsX').innerHTML=`<span>${daysArr[0].day}</span><span>peak ${max}/day</span><span>today</span>`;
 
     // Projects
@@ -296,7 +317,8 @@ tr:last-child td{border-bottom:0}
 
     // Busiest hours (local time)
     const hrs=Array(24).fill(0);(d.starts||[]).forEach(iso=>hrs[new Date(iso).getHours()]++);const hmax=Math.max(1,...hrs);
-    $('#hours').innerHTML=hrs.map((n,h)=>`<div style="height:${Math.max(1.5,n/hmax*100)}%" title="${h}:00 – ${n} visit${n===1?'':'s'}"></div>`).join('');
+    $('#hours').innerHTML=hrs.map((n,h)=>`<div style="height:${Math.max(1.5,n/hmax*100)}%"${n?` data-n="${n}"`:''} data-read="${fmtHour(h)} – ${fmtHour((h+1)%24)}: ${n} visit${n===1?'':'s'}" title="${h}:00 – ${n} visit${n===1?'':'s'}"></div>`).join('');
+    $('#hoursRead').textContent='Tap a bar for the hour.';
 
     // Tech + campaigns
     const top2=(o,n=5)=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,n);
@@ -387,6 +409,10 @@ tr:last-child td{border-bottom:0}
   $('#reviews').onclick=async e=>{const b=e.target.closest('button[data-key]');if(!b)return;b.disabled=true;b.textContent='…';
     try{const r=await fetch('/.netlify/functions/stats',{method:'POST',headers:{'x-stats-key':key,'content-type':'application/json'},body:JSON.stringify({key:b.dataset.key,status:b.dataset.status})});if(!r.ok)throw 0;load()}catch(_){b.textContent='Failed';b.disabled=false}};
   $('#logout').onclick=()=>{ls.del('pf_stats_key');key='';showGate('')};
+  $('#botsNote').onclick=e=>{const b=e.target.closest('[data-bots]');if(!b)return;showBots=b.dataset.bots==='1';load()};
+  // Phones have no hover: tapping a bar shows its number underneath.
+  const pick=(bars,read)=>{$(bars).onclick=e=>{const b=e.target.closest('div[data-read]');if(!b)return;[...$(bars).children].forEach(x=>x.classList.toggle('sel',x===b));$(read).textContent=b.dataset.read}};
+  pick('#bars','#barsRead');pick('#hours','#hoursRead');
   $('#range').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;[...$('#range').children].forEach(x=>x.classList.toggle('on',x===b));load()};
   const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
   $('#refMake').onclick=async()=>{
