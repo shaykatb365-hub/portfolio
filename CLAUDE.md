@@ -8,6 +8,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 | Live site | https://shaykat-portfolio-2026.netlify.app/ |
 | Recruiter version | `/cv` (short link) or `/?for=recruiters` |
 | Back to freelance version | `/?for=clients` |
+| Behance profile link | `/be` (freelance version, tagged `utm_source=behance`) |
 | Per-company link | `/?for=recruiters&ref=acme` (tags visits for 30 days) |
 | Don't count my visits | `/?notrack=1` once per browser |
 | Private stats | `/stats.html` (needs the `STATS_KEY` env var in Netlify) |

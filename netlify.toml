@@ -31,6 +31,12 @@
   to = "/?for=recruiters"
   status = 302
 
+# Short link for the Behance profile: freelance version, tagged so stats show visits from Behance.
+[[redirects]]
+  from = "/be"
+  to = "/?for=clients&utm_source=behance&utm_campaign=profile"
+  status = 302
+
 # Repo notes are not part of the public site.
 [[redirects]]
   from = "/CLAUDE.md"
