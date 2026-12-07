@@ -9,7 +9,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 | Recruiter version | `/cv` (short link) or `/?for=recruiters` |
 | Back to freelance version | `/?for=clients` |
 | Behance profile link | `/be` (freelance version, tagged `utm_source=behance`) |
-| Per-company link | `/?for=recruiters&ref=acme` (tags visits for 30 days) |
+| Per-company link | `/?for=recruiters&ref=acme` (tags visits for 30 days). Make one in `/stats.html` → Application links (Recruiter version by default, or Client version) |
 | Don't count my visits | `/?notrack=1` once per browser |
 | Private stats | `/stats.html` (needs the `STATS_KEY` env var in Netlify) |
 | Admin panel | `/admin/` (password = `ADMIN_KEY`, else `STATS_KEY`). Edit page text live at `/?edit=1` |
