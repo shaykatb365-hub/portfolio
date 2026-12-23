@@ -1,6 +1,6 @@
 // Career map: an animated staircase driven by scroll. One ball climbs the years,
 // splits in two at OMAF (brand & visual in cream, product & UX in orange), the two
-// hop side by side, then merge into one ball at VIXII and land on "Next".
+// hop side by side, then merge into one ball at VIXII and land on the current role (Appsotix).
 // The section pins while you scroll; the card below shows each stop and its case studies.
 // Phones skip the pin (it made the page very long): arrows, taps and swipes move the ball instead.
 //
@@ -18,7 +18,7 @@
      chips:['Identity','Packaging','Signage'],cases:['tfs']},
     {id:'omaf',slot:2,line:'x',year:'2022',label:'OMAF Water',title:'Product Designer & Systems Lead',org:'OMAF Water · Uzbekistan · 2022 – 2025, continued into 2026',
      text:'The product line starts here. As the sole designer, I helped digitise a drinking-water plant: floor research, workflow mapping, product logic and wireframes for a live ERP, then rollout and staff training.',
-     chips:['20+ daily users','3,500+ invoices','3B+ UZS tracked'],cases:['omaf','byfn']},
+     chips:['20+ daily users','4,900+ invoices','3B+ UZS tracked'],cases:['omaf','byfn']},
     {id:'brand24',slot:3,line:'v',year:'2024',label:'Upsilon · Forus',title:'International identity systems',org:'Upsilon Estate, Bali · Forus Logistics, Germany',
      text:'A timeless luxury identity rooted in Balinese heritage, and a kinetic identity built for motion for a transport brand operating across Europe.',
      chips:['Luxury real estate','Logistics','Motion-ready'],cases:['upsilon','forus']},
@@ -31,9 +31,9 @@
     {id:'vixii',slot:5,line:'x',year:'Jun – Oct 2026',label:'VIXII',title:'UI/UX & Graphic Designer',org:'VIXII (Dawn Haven Jewellery) · UK · Remote',
      text:'Both lines in one role: mobile and web UI, an AI shopping concierge and post-sales support, plus packaging, pop-up store, emailers and e-vites for a UK demi-fine jewellery brand.',
      chips:['AI experiences','E-commerce','Brand system'],cases:['vixii']},
-    {id:'next',slot:6,line:'m',year:'2027',label:'Next stop',title:'Your team?',org:'Open to on-site, hybrid and remote product design roles',
-     text:'Looking for a team where research, structure and visual craft all matter. Finishing a BCA in January 2027.',
-     chips:['Product design','UI/UX'],cases:[],cta:true}
+    {id:'appsotix',slot:6,line:'m',year:'Dec 2026',label:'Appsotix',title:'Senior Product Designer',org:'Appsotix IT Hub · Pune, India · Full-time on-site · Dec 2026 – present',
+     text:'Sole product designer on a B2B SaaS business management app, revamping the mobile app, desktop web app and landing pages before launch. Simpler billing, invoicing and payment flows for busy counters at small and medium businesses, a reusable component library with a design system migration plan, and data-heavy screens that work for low-literacy users.',
+     chips:['B2B SaaS','Billing & invoicing','Design system'],cases:[],cta:true}
   ];
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const byId=id=>typeof projects!=='undefined'?projects.find(p=>p.id===id):null;
