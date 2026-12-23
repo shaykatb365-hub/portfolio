@@ -34,8 +34,8 @@
     {id:'vixii',slot:5,line:'x',year:'Jun – Oct 2026',label:'VIXII',title:'UI/UX & Graphic Designer',org:'VIXII (Dawn Haven Jewellery) · UK · Remote',
      text:'Both lines in one role: mobile and web UI, an AI shopping concierge and post-sales support, plus packaging, pop-up store, emailers and e-vites for a UK demi-fine jewellery brand.',
      chips:['AI experiences','E-commerce','Brand system'],cases:['vixii']},
-    {id:'appsotix',slot:6,line:'m',year:'Dec 2026',label:'Appsotix',title:'Senior Product Designer',org:'Appsotix IT Hub · Pune, India · Full-time on-site · Dec 2026 – present',
-     text:'Sole product designer on a B2B SaaS business management app, revamping the mobile app, desktop web app and landing pages before launch. Simpler billing, invoicing and payment flows for busy counters at small and medium businesses, a reusable component library with a design system migration plan, and data-heavy screens that work for low-literacy users.',
+    {id:'appsotix',slot:6,line:'m',year:'Dec 2026',label:'Appsotix · Bharat Cliq',title:'Senior Product Designer',org:'Bharat Cliq by Appsotix IT Hub · Pune, India · Full-time on-site · Dec 2026 – present',
+     text:'Sole product designer on Bharat Cliq, a B2B SaaS business management app, revamping the mobile app, desktop web app and landing pages before launch. Simpler billing, invoicing and payment flows for busy counters at small and medium businesses, a reusable component library with a design system migration plan, and data-heavy screens that work for low-literacy users.',
      chips:['B2B SaaS','Billing & invoicing','Design system'],cases:[],cta:true}
   ];
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
