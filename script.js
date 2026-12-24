@@ -78,7 +78,6 @@ window.addEventListener('load',playHero);
 // Reveal navigation once the visitor starts moving; the hero CTA remains the explicit
 // route to projects/categories.
 take.onclick=()=>{nav.classList.add('visible');openCategories(true)};
-$('#exploreButton').onclick=()=>{nav.classList.add('visible');$('#about').scrollIntoView({behavior:'smooth'})};
 window.addEventListener('scroll',()=>{if(scrollY>45)nav.classList.add('visible')},{passive:true});
 const overlay=$('#categoryOverlay');function openCategories(forceDefault=false){if(forceDefault){activeCat=DEFAULT_CAT;renderProjects(DEFAULT_CAT)}overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');document.body.classList.add('lock');renderCats()};function closeCategories(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');document.body.classList.remove('lock')}
 function renderCats(){const list=$('#categoryList');list.innerHTML=cats.map(c=>`<button class="category-option${c[0]===activeCat?' active':''}" data-cat="${c[0]}" aria-current="${c[0]===activeCat}"><span><strong>${c[1]}</strong><small>${c[2]}</small></span></button>`).join('');$$('.category-option').forEach(b=>b.onclick=()=>{introTriggered=true;scrollLock=true;closeCategories();renderProjects(b.dataset.cat);$('#work').scrollIntoView({behavior:'smooth'});setTimeout(()=>scrollLock=false,1200)})}
