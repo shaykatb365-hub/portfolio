@@ -1397,3 +1397,6 @@ body.cta-bar-on .m-fabs,body.cta-bar-on .doc-fab{opacity:0;pointer-events:none;t
 
 /* Contact form: note that drafts are saved (6 Dec) */
 .contact-form-draft{margin:12px 0 0;color:var(--faint);font-size:12px;line-height:1.45}
+
+/* Career map autoplay (23 Dec): pause / play button in the card nav */
+.cc-nav .cc-play{font-size:10px;letter-spacing:-1px}
