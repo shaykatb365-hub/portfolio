@@ -1,8 +1,11 @@
 // Career map: an animated staircase driven by scroll. One ball climbs the years,
 // splits in two at OMAF (brand & visual in cream, product & UX in orange), the two
-// hop side by side, then merge into one ball at VIXII and land on "Next".
-// The section pins while you scroll; the card below shows each stop and its case studies.
-// Phones skip the pin (it made the page very long): arrows, taps and swipes move the ball instead.
+// hop side by side, then merge into one ball at VIXII and land on the current role (Appsotix).
+// The card below shows each stop and its case studies.
+// Since 23 Dec (owner) the climb plays by itself once the map is on screen (a stop every
+// few seconds, then it starts over). Any tap, click, swipe or arrow key takes over and
+// pauses it; it carries on after a quiet spell. Hover holds it, the pause button stops it,
+// reduced motion never autoplays. The old scroll-pinned climb is off (pinned() is false).
 //
 // To add a stop: add an entry to STOPS (slot = step 0-6, line = v | p | x | m).
 (function(){
@@ -18,7 +21,7 @@
      chips:['Identity','Packaging','Signage'],cases:['tfs']},
     {id:'omaf',slot:2,line:'x',year:'2022',label:'OMAF Water',title:'Product Designer & Systems Lead',org:'OMAF Water · Uzbekistan · 2022 – 2025, continued into 2026',
      text:'The product line starts here. As the sole designer, I helped digitise a drinking-water plant: floor research, workflow mapping, product logic and wireframes for a live ERP, then rollout and staff training.',
-     chips:['20+ daily users','3,500+ invoices','3B+ UZS tracked'],cases:['omaf','byfn']},
+     chips:['20+ daily users','4,900+ invoices','3B+ UZS tracked'],cases:['omaf','byfn']},
     {id:'brand24',slot:3,line:'v',year:'2024',label:'Upsilon · Forus',title:'International identity systems',org:'Upsilon Estate, Bali · Forus Logistics, Germany',
      text:'A timeless luxury identity rooted in Balinese heritage, and a kinetic identity built for motion for a transport brand operating across Europe.',
      chips:['Luxury real estate','Logistics','Motion-ready'],cases:['upsilon','forus']},
@@ -31,15 +34,17 @@
     {id:'vixii',slot:5,line:'x',year:'Jun – Oct 2026',label:'VIXII',title:'UI/UX & Graphic Designer',org:'VIXII (Dawn Haven Jewellery) · UK · Remote',
      text:'Both lines in one role: mobile and web UI, an AI shopping concierge and post-sales support, plus packaging, pop-up store, emailers and e-vites for a UK demi-fine jewellery brand.',
      chips:['AI experiences','E-commerce','Brand system'],cases:['vixii']},
-    {id:'next',slot:6,line:'m',year:'2027',label:'Next stop',title:'Your team?',org:'Open to on-site, hybrid and remote product design roles',
-     text:'Looking for a team where research, structure and visual craft all matter. Finishing a BCA in January 2027.',
-     chips:['Product design','UI/UX'],cases:[],cta:true}
+    {id:'appsotix',slot:6,line:'m',year:'Dec 2026',label:'Appsotix · Bharat Cliq',title:'Senior Product Designer',org:'Bharat Cliq by Appsotix IT Hub · Pune, India · Full-time on-site · Dec 2026 – present',
+     text:'Sole product designer on Bharat Cliq, a B2B SaaS business management app, revamping the mobile app, desktop web app and landing pages before launch. Simpler billing, invoicing and payment flows for busy counters at small and medium businesses, a reusable component library with a design system migration plan, and data-heavy screens that work for low-literacy users.',
+     chips:['B2B SaaS','Billing & invoicing','Design system'],cases:[],cta:true}
   ];
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const byId=id=>typeof projects!=='undefined'?projects.find(p=>p.id===id):null;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N=STOPS.length,NSTEP=7;let active=-1,SG=null,cur=0,tw=0;
-  const phoneQ=matchMedia('(max-width:600px)'),pinned=()=>!!pin&&!phoneQ.matches;
+  const phoneQ=matchMedia('(max-width:600px)'),pinned=()=>false;
+  // Autoplay state: inView = map on screen, hold = pointer over it, stopped = pause button, idle = taken over by the visitor.
+  let inView=false,hold=false,stopped=reduce,taken=false,timer=0,idleT=0;
 
   const stepStops=k=>STOPS.map((s,n)=>({s,n})).filter(o=>o.s.slot===k);
   map.innerHTML=`<div class="cm-stairs" role="tablist" aria-label="Career stops">${Array.from({length:NSTEP},(_,k)=>{
@@ -91,7 +96,7 @@
     for(const k in vis){balls[k].style.opacity=vis[k];shadows[k].style.opacity=vis[k]*.5}
     const now=Math.min(N-1,Math.round(f));
     steps.forEach((el,k)=>{el.classList.toggle('reached',STOPS.some((s,n)=>s.slot===k&&n<=f+.001));el.classList.toggle('on',STOPS[now].slot===k)});
-    if(nextCue){nextCue.querySelector('i').style.transform=`scaleX(${f/(N-1)})`;const end=f>N-1.35;nextCue.classList.toggle('cn-end',end);const tx=end?'Up next: a little about me':pinned()?`Keep scrolling to climb · ${now+1} / ${N}`:`Tap → or swipe to climb · ${now+1} / ${N}`;const el=nextCue.querySelector('.cn-text');if(el.textContent!==tx)el.textContent=tx}
+    if(nextCue){nextCue.querySelector('i').style.transform=`scaleX(${f/(N-1)})`;const end=f>N-1.35;nextCue.classList.toggle('cn-end',end);const tx=end&&(stopped||taken)?'Up next: a little about me':`${stopped||taken?'Tap a step or → to climb':'Climbing'} · ${now+1} / ${N}`;const el=nextCue.querySelector('.cn-text');if(el.textContent!==tx)el.textContent=tx}
     if(now!==active||force){active=now;render()}
   }
   function render(){
@@ -104,7 +109,7 @@
       <div class="cc-chips">${s.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>
       ${cases.length?`<div class="cc-cases">${cases.map(p=>`<button type="button" class="cc-case" data-case="${esc(p.id)}"><img src="thumbs/reel/${esc(p.id)}.webp" onerror="this.onerror=null;this.src='${esc(p.img)}'" alt="" loading="lazy"><span>${esc(p.title.split(/\s[—–-]\s/)[0])}<small>View case study →</small></span></button>`).join('')}</div>`:''}
       ${s.cta?`<button type="button" class="cc-cta" data-contact-open>Let's talk <span aria-hidden="true">→</span></button>`:''}
-      <div class="cc-nav"><button type="button" data-step="-1" aria-label="Previous stop" ${active===0?'disabled':''}>←</button><span>${active+1} / ${N}</span><button type="button" data-step="1" aria-label="Next stop" ${active===N-1?'disabled':''}>→</button></div>`;
+      <div class="cc-nav"><button type="button" class="cc-play" data-play aria-label="${stopped?'Play the career climb':'Pause the career climb'}" title="${stopped?'Play':'Pause'}">${stopped?'▶':'❚❚'}</button><button type="button" data-step="-1" aria-label="Previous stop" ${active===0?'disabled':''}>←</button><span>${active+1} / ${N}</span><button type="button" data-step="1" aria-label="Next stop" ${active===N-1?'disabled':''}>→</button></div>`;
   }
   // Tapping a step, a name or an arrow scrolls the page to that stop.
   function goTo(i,focus){
@@ -117,21 +122,36 @@
     scrollTo({top:pin.getBoundingClientRect().top+scrollY-top+run*(i/(N-1))+1,behavior:reduce?'auto':'smooth'});
     if(focus){const b=names.find(x=>+x.dataset.i===i);if(b)b.focus({preventScroll:true})}
   }
-  if(nextCue)nextCue.addEventListener('click',()=>{if(nextCue.classList.contains('cn-end')){const a=document.getElementById('about');if(a)a.scrollIntoView({behavior:reduce?'auto':'smooth'})}else goTo(active+1)});
+    // Autoplay: next stop every few seconds while the map is on screen.
+  function schedule(delay){
+    clearTimeout(timer);
+    if(stopped||taken||hold||!inView||document.hidden)return;
+    timer=setTimeout(()=>{goTo(active>=N-1?0:active+1);schedule()},delay||(active>=N-1?6000:3400));
+  }
+  function takeOver(){ // the visitor is driving: pause, then carry on after 12 s of nothing
+    taken=true;clearTimeout(timer);clearTimeout(idleT);
+    idleT=setTimeout(()=>{taken=false;update(true);schedule()},12000);
+  }
+  function setStopped(v){stopped=v;taken=false;clearTimeout(idleT);render();update(true);schedule(900)}
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>{const was=inView;inView=es[0].isIntersecting;if(inView&&!was)schedule(active<=0?900:2000);else if(!inView)clearTimeout(timer)},{threshold:.55}).observe(map);
+  document.addEventListener('visibilitychange',()=>schedule());
+  [map,card].forEach(el=>{el.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hold=true;clearTimeout(timer)});el.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hold=false;schedule(1800)})}); // mouse only: a phone tap would never 'leave'
+  if(nextCue)nextCue.addEventListener('click',()=>{if(!nextCue.classList.contains('cn-end'))takeOver();if(nextCue.classList.contains('cn-end')){const a=document.getElementById('about');if(a)a.scrollIntoView({behavior:reduce?'auto':'smooth'})}else goTo(active+1)});
   stairs.addEventListener('click',e=>{
+    takeOver();
     const nm=e.target.closest('.st-name');if(nm)return goTo(+nm.dataset.i);
     const st=e.target.closest('.st-step');if(!st)return;
     const list=stepStops(+st.dataset.step),r=st.getBoundingClientRect(),right=e.clientX>r.left+r.width/2;
     const pick=list.find(o=>o.s.line===(right?'p':'v'))||list[0];goTo(pick.n);
   });
-  stairs.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();goTo(active+1,true)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();goTo(active-1,true)}});
-  card.addEventListener('click',e=>{const st=e.target.closest('[data-step]');if(st)return goTo(active+ +st.dataset.step);const c=e.target.closest('[data-case]');if(c&&typeof pfGo==='function')pfGo(c.dataset.case)});
+  stairs.addEventListener('keydown',e=>{if(/^Arrow/.test(e.key))takeOver();if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();goTo(active+1,true)}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();goTo(active-1,true)}});
+  card.addEventListener('click',e=>{if(e.target.closest('[data-play]'))return setStopped(!stopped);const st=e.target.closest('[data-step]');if(st){takeOver();return goTo(active+ +st.dataset.step)}const c=e.target.closest('[data-case]');if(c&&typeof pfGo==='function')pfGo(c.dataset.case)});
 
   // Phones: swipe left or right on the staircase or the card.
   let sx=0,sy=0;
   [map,card].forEach(el=>{
     el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
-    el.addEventListener('touchend',e=>{if(pinned())return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4)goTo(active+(dx<0?1:-1))},{passive:true});
+    el.addEventListener('touchend',e=>{if(pinned())return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.4){takeOver();goTo(active+(dx<0?1:-1))}},{passive:true});
   });
   phoneQ.addEventListener&&phoneQ.addEventListener('change',()=>{cur=Math.max(0,active);layout()});
 

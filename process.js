@@ -31,7 +31,7 @@
      q:'What did we learn, and what changes?',
      do:'Feed findings back into the design, ship, then audit after launch and keep improving.',
      ai:'Draft specs, changelogs and handoff notes so fixes ship faster.',
-     eg:'OMAF: post-launch audits and staff training; 3,500+ invoices processed since launch.'}
+     eg:'OMAF: post-launch audits and staff training; 4,900+ invoices processed since launch.'}
   ];
   // Line icons per phase: search, target, pen, user test, loop.
   const IC=[
