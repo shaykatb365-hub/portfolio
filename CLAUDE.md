@@ -95,7 +95,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Pages show the `compare` layout when a project has before/after, else slides. `track.js` measures them like the popup: `case_open` + `case_close` (time, scroll depth, slides seen, sliders, zooms) with `layout:'page'`. Before 4 Dec pages only sent `case_open`, so page visits showed no time or scroll in stats.
 
 ## Open items (update as they close)
-- Flipenny case study (29 Dec, not deployed): `/work/flipenny/`, 13 slides + a Home before/after. Inkdec's own unreleased app: never claim users or results, and only ever show its sample data. The app source and signing key stay out of this public repo.
+- Flipenny case study (29 Dec, deployed together with PR #23, the Appsotix resumes and career map): `/work/flipenny/`, 13 slides + a Home before/after. Inkdec's own unreleased app: never claim users or results, and only ever show its sample data. The app source and signing key stay out of this public repo.
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
 - PR #15 (case-study pages, service pages, slide captions, share images, Search Console tag) merged and deployed 2026-12-03. Search Console verified and `sitemap.xml` accepted (20 pages) the same day.
