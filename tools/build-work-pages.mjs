@@ -39,6 +39,8 @@ const sized = html => html.replace(/<img src="([^"]+)"/g, (m, src) => SIZES[src]
 const PAGES = {
   omaf:     { slug: 'omaf-water-erp', type: 'Client project (v1, live since 2022) + self-initiated v2 redesign concept', role: 'Sole product designer',
               title: 'OMAF Water ERP: Bottling-Plant ERP Product Design Case Study', desc: 'Case study: a bottling-plant ERP used daily by 20+ staff since 2022, then a data-led v2 redesign of ten screens after auditing four years of live data.' },
+  flipenny: { slug: 'flipenny', type: 'Self-initiated product (unpaid, not released)', role: 'Product designer and owner',
+              title: 'Flipenny: Personal Finance Tracker, Product Design Case Study', desc: 'Case study: a finance tracker that finds payments by itself, shows insights and warns before money runs short. With a review of 102 similar apps.' },
   easyorder:{ slug: 'easy-order', type: 'Self-initiated product design case study', role: 'Product designer',
               title: 'Easy Order: QR Ordering System for Restaurants and Hotels, UX Case Study', desc: 'Case study: one QR-first ordering system for restaurant dine-in and hotel room service, with five roles, one kitchen pipeline and allergy notes traced end to end.' },
   helium:   { slug: 'helium-air', type: 'Independent redesign exploration (unpaid)', role: 'UX/UI designer',

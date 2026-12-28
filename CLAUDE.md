@@ -26,7 +26,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 - Upsilon also shows under Social & Marketing (`also:['social']`, it has an Instagram template section).
 - Every project stays visible: no pager, no "show more", no UI-vs-product tabs.
 - Case-study popups use the `compare` layout (before/after slider) wherever a project has `compare` data, else slides (`CASE_LAYOUT='compare'` in `script.js` since 4 Dec, after the A/B test). `'test'` restarts the split; preview any layout with `?layout=`.
-- Never present unpaid work as client work. Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Unpaid case studies or self-initiated work: Serene, Hoomanely, Smart Food Safe, Sahi, Helium Air, Easy Order, Prism Pop, Art in Context.
+- Never present unpaid work as client work. Paid work: Inkdec clients (TFS, Upsilon, Forus, BYFN), OMAF, VIXII. Unpaid case studies or self-initiated work: Serene, Hoomanely, Smart Food Safe, Sahi, Helium Air, Easy Order, Prism Pop, Art in Context, Flipenny.
 - Never add fake reviews. Real ones go into `PF_CURATED` in `kind-words.js`.
 - Videos go on YouTube (unlisted) and get embedded. Self-hosted mp4 files burn bandwidth credits.
 
@@ -95,6 +95,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - Pages show the `compare` layout when a project has before/after, else slides. `track.js` measures them like the popup: `case_open` + `case_close` (time, scroll depth, slides seen, sliders, zooms) with `layout:'page'`. Before 4 Dec pages only sent `case_open`, so page visits showed no time or scroll in stats.
 
 ## Open items (update as they close)
+- Flipenny case study (29 Dec, deployed together with PR #23, the Appsotix resumes and career map): `/work/flipenny/`, 13 slides + a Home before/after. Inkdec's own unreleased app: never claim users or results, and only ever show its sample data. The app source and signing key stay out of this public repo.
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
 - PR #15 (case-study pages, service pages, slide captions, share images, Search Console tag) merged and deployed 2026-12-03. Search Console verified and `sitemap.xml` accepted (20 pages) the same day.
@@ -106,4 +107,5 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - PR #16 merged and deployed 2026-12-03: phones + compact sections below, reviews at 02 and on case pages, review-approval fix, sticky contact bar on both versions, prominent "Write a review" button.
 - Phones (3 Dec): services are a swipe row with dots, the career climb isn't pinned (arrows, taps, swipes animate the ball), tighter About spacing. Home went from ~21 to ~14 screens (freelance) and ~19 to ~12 (recruiter). Desktop unchanged. Then compact service cards, freelance drops tools list + Double Diamond, recruiter drops services: ~12.5 screens (freelance), ~11.7 (recruiter).
 - PR #20 (admin panel + blog, with PR #18 project clicks → full pages and PR #19 stats cleanup, unsent drafts, /be) merged 2026-12-06 in one deploy. After deploy: add `/blog-sitemap.xml` in Search Console; optionally set `ADMIN_KEY`.
+- 23 Dec: both resumes add Senior Product Designer at Appsotix IT Hub, Pune (Dec 2026 – Present, full-time on-site); career map's last stop is now "Appsotix · Bharat Cliq" (Bharat Cliq = the product; replaced "Next stop"), OMAF chip 4,900+ invoices. Resume `?v=20261223`. The career map now plays by itself when it scrolls into view (a stop every ~3.4 s, loops); a tap, click, swipe or arrow key takes over and it resumes after 12 s idle; mouse hover holds it; pause/play button in the card; no autoplay with reduced motion. The scroll-pinned climb on desktop is off (`pinned()` returns false), so the page is shorter there. 24 Dec: the hero's "See my work ↓" link is removed on both versions (owner).
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.

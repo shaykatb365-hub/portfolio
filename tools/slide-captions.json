@@ -16,6 +16,21 @@
   "Screen 10 of 10, components and recipes: recipe changes from the floor are versioned with a reason.",
   "Training and adoption: group training by stage, live demos and on-floor support led to 100% adoption among 20+ staff."
  ],
+ "flipenny": [
+  "Cover: money tracking made easy, so nobody has to remember every payment they made through the day.",
+  "The problem: one day holds seven payments, and the small ones slip away by night.",
+  "Research: of 102 similar apps, about 79 claim privacy and about 24 of those also cover investments.",
+  "Differentiators: it looks ahead, counts a payment once, holds all your money in one place and stays on the phone.",
+  "Tracking made easy: the app finds a payment in a message, you say yes, and it is remembered.",
+  "Problems solved: six edge cases from 4+ years of tracking, from double messages to wallet top-ups.",
+  "Insights: where the money went, what moved it, and what today allows.",
+  "The big insight: will my money last the month, answered with a yes or a date.",
+  "Iteration: Home in versions 1.8, 2.0.11 and 2.0.16 with the same data.",
+  "What I cut: an upright tank, a bar graph and a confusing switch, leaving one card for the month.",
+  "Privacy: every permission is explained before Android asks for it.",
+  "The name: why Fintrack became Flipenny, and where its i comes from.",
+  "Where it stands: a working Android build, not released, and the three things to do next."
+ ],
  "easyorder": [
   "Cover: one QR ordering system for two service contexts, restaurant dine-in and hotel room service.",
   "The brief: Table 12 and Room 304 share one system, with no app download, no account and order status always visible.",
