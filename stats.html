@@ -72,6 +72,7 @@ tr:last-child td{border-bottom:0}
 .builder{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .builder input{flex:1 1 200px;font:inherit;font-size:14px;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none}
 .builder input:focus{border-color:var(--orange)}
+.builder select{font:inherit;font-size:14px;color:var(--text);background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .link-out{margin-top:10px;font-size:13px;color:var(--muted);word-break:break-all}
 .feed{max-height:420px;overflow:auto}
 .feed li{justify-content:flex-start;gap:14px}
@@ -165,8 +166,8 @@ tr:last-child td{border-bottom:0}
 
     <div class="card full">
       <h2>Application links</h2>
-      <p class="sub">Send each company its own link. Everything that visitor does is tagged with the name for 30 days.</p>
-      <div class="builder"><input id="refName" placeholder="Company or job, e.g. asite-uiux" maxlength="60"><button class="btn primary" id="refMake">Copy link</button></div>
+      <p class="sub">Send each company its own link. Everything that visitor does is tagged with the name for 30 days. Job applications open the recruiter version; pick Client version for a freelance lead.</p>
+      <div class="builder"><input id="refName" placeholder="Company or job, e.g. asite-uiux" maxlength="60"><select id="refFor" aria-label="Which version the link opens"><option value="recruiters">Recruiter version</option><option value="clients">Client version</option></select><button class="btn primary" id="refMake">Copy link</button></div>
       <p class="link-out" id="refOut"></p>
       <div class="table-wrap" style="margin-top:12px"><table id="refs"></table></div>
     </div>
@@ -449,7 +450,7 @@ tr:last-child td{border-bottom:0}
   const slug=s=>s.toLowerCase().trim().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
   $('#refMake').onclick=async()=>{
     const s=slug($('#refName').value);if(!s){$('#refName').focus();return}
-    const link=location.origin+'/?ref='+encodeURIComponent(s);
+    const link=location.origin+'/?for='+$('#refFor').value+'&ref='+encodeURIComponent(s);
     try{await navigator.clipboard.writeText(link);$('#refOut').textContent='Copied: '+link}catch(e){$('#refOut').textContent=link}
   };
   if(key)load();else showGate('');
