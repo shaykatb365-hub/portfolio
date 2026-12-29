@@ -87,3 +87,6 @@ body.work-page{min-height:100vh}
 .svc-others a:hover{border-color:var(--orange);color:var(--text)}
 @media(max-width:860px){.svc-cols{grid-template-columns:1fr}.svc-proof{grid-template-columns:1fr}.svc-steps{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.svc-steps{grid-template-columns:1fr}}
+
+/* Link from the Flipenny case study to its early access page */
+.wp-early.hero-cta{display:inline-flex;margin-top:26px}
