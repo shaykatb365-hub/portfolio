@@ -210,7 +210,7 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
 ${list.map(p => `  <url><loc>${SITE}${pageUrl(p.id)}</loc><lastmod>${today}</lastmod><priority>0.8</priority><image:image><image:loc>${SITE}/${p.poster || p.img}</image:loc></image:image></url>`).join('\n')}
 ${(fs.existsSync(path.join(ROOT,'services/list.json'))?JSON.parse(read('services/list.json')):[]).map(v => `  <url><loc>${SITE}/services/${v.slug}/</loc><lastmod>${today}</lastmod><priority>0.9</priority></url>`).join('\n')}
-  <url><loc>${SITE}/llms.txt</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>
+${['privacy','terms'].filter(k => fs.existsSync(path.join(ROOT,`flipenny/${k}.html`))).map(k => `  <url><loc>${SITE}/flipenny/${k}</loc><lastmod>${today}</lastmod><priority>0.3</priority></url>\n`).join('')}  <url><loc>${SITE}/llms.txt</loc><lastmod>${today}</lastmod><priority>0.5</priority></url>
 </urlset>
 `);
 
