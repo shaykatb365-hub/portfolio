@@ -43,7 +43,7 @@ button[disabled]{opacity:.7;cursor:progress}
 .hero-phone{width:min(100%,340px);justify-self:center;transform:rotate(5deg);margin-bottom:-150px;box-shadow:0 30px 60px rgba(70,30,0,.35)}
 
 /* The liquid from the app. It rises when someone joins. */
-.waves{position:absolute;inset:auto 0 0;height:150px;transition:transform 1.4s cubic-bezier(.3,1.3,.5,1);transform-origin:bottom}
+.waves{position:absolute;z-index:3;pointer-events:none;inset:auto 0 0;height:150px;transition:transform 1.4s cubic-bezier(.3,1.3,.5,1);transform-origin:bottom}
 .waves svg{position:absolute;left:0;bottom:0;width:200%;max-width:none;height:100%;animation:drift 16s linear infinite}
 .waves svg:nth-child(1){fill:#ff9a22}
 .waves svg:nth-child(2){fill:#ffad49;height:70%;animation-duration:12s;animation-direction:reverse}
