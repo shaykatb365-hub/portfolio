@@ -162,7 +162,7 @@ function seo(p, r) {
   const title = p.seoTitle || p.title;
   const full = title + (/shaykat/i.test(title) ? '' : ' | Shaykat Bhattacharjee');
   const slug = p.slug || slugify(p.title);
-  $('#serp').innerHTML = `<small>shaykat-portfolio-2026.netlify.app › blog › ${esc(slug)}</small><b>${esc(full.length > 62 ? full.slice(0, 60) + '…' : full)}</b><p>${esc((p.description || 'Add a description so Google shows your words here.').slice(0, 158))}${(p.description || '').length > 158 ? '…' : ''}</p>`;
+  $('#serp').innerHTML = `<small>inkdec.in › blog › ${esc(slug)}</small><b>${esc(full.length > 62 ? full.slice(0, 60) + '…' : full)}</b><p>${esc((p.description || 'Add a description so Google shows your words here.').slice(0, 158))}${(p.description || '').length > 158 ? '…' : ''}</p>`;
   $('#seoTitleCount').textContent = `${title.length}/60`;
   const kw = p.focus.toLowerCase();
   const text = (p.body || '').toLowerCase();
