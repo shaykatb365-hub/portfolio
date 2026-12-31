@@ -33,6 +33,24 @@
     Cache-Control = "no-cache"
 # No /admin -> /admin/ redirect: Netlify matches rules with or without the trailing slash, so it looped. Netlify adds the slash itself.
 
+# One address for people and search engines: www and the old netlify.app address go to https://inkdec.in
+# (path and query kept). Netlify's primary-domain setting does the same; these rules make it certain.
+[[redirects]]
+  from = "https://www.inkdec.in/*"
+  to = "https://inkdec.in/:splat"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://www.inkdec.in/*"
+  to = "https://inkdec.in/:splat"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://shaykat-portfolio-2026.netlify.app/*"
+  to = "https://inkdec.in/:splat"
+  status = 301
+  force = true
+
 # Short recruiter link for the resume and job applications: /cv opens the recruiter version.
 [[redirects]]
   from = "/cv"
