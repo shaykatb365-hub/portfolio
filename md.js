@@ -34,7 +34,7 @@ function inline(s) {
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)\{button\}/g, (_, t, u) => stash(`<a class="bp-btn" href="${esc(safeUrl(u.replace(/&amp;/g, '&')))}">`) + t + stash('</a>'));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
     const url = safeUrl(u.replace(/&amp;/g, '&'));
-    const ext = /^https?:/i.test(url) && !/shaykat-portfolio-2026\.netlify\.app/.test(url);
+    const ext = /^https?:/i.test(url) && !/^https?:\/\/(www\.)?inkdec\.in(\/|$)|shaykat-portfolio-2026\.netlify\.app/i.test(url);
     return stash(`<a href="${esc(url)}"${ext ? ' target="_blank" rel="noopener"' : ''}>`) + t + stash('</a>');
   });
   s = s.replace(/(^|[\s(])(https?:\/\/[^\s<\u0000]+[^\s<.,;:!?)\u0000])/g, (_, pre, u) => pre + stash(`<a href="${u}" target="_blank" rel="noopener">${u}</a>`)); // bare URLs become links
