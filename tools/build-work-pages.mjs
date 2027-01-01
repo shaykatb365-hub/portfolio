@@ -10,7 +10,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const SITE = 'https://shaykat-portfolio-2026.netlify.app';
+const SITE = 'https://inkdec.in';
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s) };
 const today = new Date().toISOString().slice(0, 10);

@@ -10,7 +10,7 @@ const live = (context) => {
 export const contentStore = (context) => getStore({ name: live(context) ? 'content' : 'content-preview', consistency: 'strong' });
 export const mediaStore = (context) => getStore({ name: live(context) ? 'media' : 'media-preview', consistency: 'strong' });
 
-export const SITE = 'https://shaykat-portfolio-2026.netlify.app';
+export const SITE = 'https://inkdec.in';
 export const AUTHOR = 'Shaykat Bhattacharjee';
 
 // The admin password: ADMIN_KEY if set in Netlify, otherwise the existing STATS_KEY.

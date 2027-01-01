@@ -5,7 +5,7 @@ Read this first. It replaces re-reading old threads. Keep it current: update it 
 ## Links
 | What | Where |
 |---|---|
-| Live site | https://shaykat-portfolio-2026.netlify.app/ |
+| Live site | https://inkdec.in/ (custom domain since 31 Dec; the old https://shaykat-portfolio-2026.netlify.app/ redirects to it) |
 | Recruiter version | `/cv` (short link) or `/?for=recruiters` |
 | Back to freelance version | `/?for=clients` |
 | Behance profile link | `/be` (freelance version, tagged `utm_source=behance`) |
@@ -79,7 +79,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 
 ## SEO and AI search
 - The `<head>` of `index.html` holds the title, description, OG and Twitter tags, and the JSON-LD (Person, ProfessionalService, WebSite, FAQPage). `robots.txt` allows every AI crawler. `llms.txt` is a plain-text profile. A `<noscript>` project list gives crawlers that don't run JS something to read.
-- **When a custom domain is bought:** replace `shaykat-portfolio-2026.netlify.app` in `index.html`, `robots.txt`, `sitemap.xml`, `llms.txt` and this file. Then make the new domain primary in Netlify; the old URL redirects to it automatically.
+- **Domain (31 Dec): `inkdec.in`**, DNS on Netlify DNS (NS1), set as the primary domain in Netlify so the old netlify.app address 301s to it. The address is hard-coded as `SITE` in `tools/build-work-pages.mjs`, `tools/build-service-pages.mjs` and `netlify/lib/content.mjs`, plus `index.html`, `flipenny/index.html`, `robots.txt`, `llms.txt` and the admin SERP preview; rebuild the generated pages after changing it. `netlify.toml` 301s `www.inkdec.in` and the netlify.app address to `https://inkdec.in` (first redirect rules). Both resumes link to inkdec.in (`?v=20261231`).
 - When a project or service changes, update `llms.txt` and the noscript list too.
 - Keywords (3 Dec): titles and headlines stay global. "Product designer" / "UI/UX designer" are supporting words (meta description, JSON-LD `hasOccupation`, `llms.txt`). Location appears only once on the page (contact line "Based in Kolkata, India. Working with clients worldwide.") plus the JSON-LD address and `areaServed: Worldwide`.
 
@@ -101,7 +101,7 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - PR #13 (freelance positioning, services, reviews, recruiter version, SEO and AI search, new resume) merged and deployed 2026-12-02.
 - PR #14 (two resumes, toolkit strip on first screen, role/location keywords, brand case-study slides, Prism 3D box, BYFN logo switcher) merged and deployed 2026-12-03.
 - PR #15 (case-study pages, service pages, slide captions, share images, Search Console tag) merged and deployed 2026-12-03. Search Console verified and `sitemap.xml` accepted (20 pages) the same day.
-- Custom domain not bought yet. A .com from Porkbun or Cloudflare is recommended.
+- Custom domain `inkdec.in` connected in Netlify 31 Dec; site links switched in the next deploy. After it: add `https://inkdec.in` as a new Search Console property (sitemap + blog sitemap), use Change of Address from the old property, and refresh the links on LinkedIn/Behance.
 - Still need YouTube links for Sahi, Smart Food Safe and Serene. Hoomanely is on YouTube (`d2Iv_e2CMUo`); its self-hosted mp4 was removed.
 - Brand slides (3 Dec, PR #14): Upsilon, TFS, Prism Pop (long images sliced, `longform:true`), Art in Context (10 slides) and BYFN now open in the popup. BYFN added (6 slides + logo switcher). Forus added 4 Dec (8 section slides from a 1402px export, `longform`). TFS source is only 1000px wide (the 4 Dec re-upload was the same file). TFS re-sliced 4 Dec into 9 section slides (hero, Healthy Break, storefront, 02 menu, 03 sub-brands, 04 packaging, RAW fridge, 05 T-shirt, business card).
 - Need real testimonials or LinkedIn recommendations for `PF_CURATED`. Clients can also use the form at `/#reviews`; approving one on `/stats.html` now clears the reviews cache so it shows at once (`netlify-cache-tag: ratings` + `purgeCache`). WhatsApp feedback goes in `PF_CURATED` with `source:'Shared via WhatsApp'`, only with the client's OK and in their own words.
@@ -111,4 +111,5 @@ Plain static HTML, CSS and JS with no build step. Netlify publishes `.` and rede
 - PR #20 (admin panel + blog, with PR #18 project clicks → full pages and PR #19 stats cleanup, unsent drafts, /be) merged 2026-12-06 in one deploy. After deploy: add `/blog-sitemap.xml` in Search Console; optionally set `ADMIN_KEY`.
 - 23 Dec: both resumes add Senior Product Designer at Appsotix IT Hub, Pune (Dec 2026 – Present, full-time on-site); career map's last stop is now "Appsotix · Bharat Cliq" (Bharat Cliq = the product; replaced "Next stop"), OMAF chip 4,900+ invoices. Resume `?v=20261223`. The career map now plays by itself when it scrolls into view (a stop every ~3.4 s, loops); a tap, click, swipe or arrow key takes over and it resumes after 12 s idle; mouse hover holds it; pause/play button in the card; no autoplay with reduced motion. The scroll-pinned climb on desktop is off (`pinned()` returns false), so the page is shorter there. 24 Dec: the hero's "See my work ↓" link is removed on both versions (owner).
 - 29 Dec, PR #26 (one merge with #22 and #25, owner's word): Flipenny early access page, demo video, redrawn slides, privacy and terms, stats link builder. After the deploy: send a test sign-up on `/flipenny/`, check it in Netlify → Forms, turn on email notifications there.
+- 31 Dec: `/flipenny/privacy` and `/flipenny/terms` match app version 2.1.0 (Google sign-in for Gmail, Flipenny Plus). Google compares them with the app, so take both files from each new app version (`Privacy policy.html`, `Terms of use.html`).
 - FAQ pricing line ("fixed price per project after a 20-minute call") hasn't been confirmed by the owner.

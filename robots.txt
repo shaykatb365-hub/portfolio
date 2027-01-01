@@ -42,5 +42,5 @@ Allow: /
 Disallow: /stats.html
 Disallow: /admin/
 
-Sitemap: https://shaykat-portfolio-2026.netlify.app/sitemap.xml
-Sitemap: https://shaykat-portfolio-2026.netlify.app/blog-sitemap.xml
+Sitemap: https://inkdec.in/sitemap.xml
+Sitemap: https://inkdec.in/blog-sitemap.xml
